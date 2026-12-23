@@ -5,10 +5,11 @@ export function createGuide(btn, { fireworks }) {
   el.id = 'hd'; el.setAttribute('aria-label', 'Hướng dẫn cách dùng');
   el.innerHTML = `<button class="dong" type="button" aria-label="Đóng hướng dẫn"><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
     <h2>Cách chơi</h2>
+    <p class="can">Mục có dấu 🐱 cần thêm ảnh mèo trước</p>
     <h3>Chuột và bàn phím</h3>${rows([
-      ['Phím cách', 'Tung hoa lên trời, bấm lần nữa để tụ lại thành cây'],
-      ['Bấm ảnh', 'Xem ảnh mèo trên cây, <b>←</b> <b>→</b> để đổi ảnh'],
-      ['Phím 1–9', 'Hoa xếp thành mặt bé mèo số đó'],
+      ['Phím cách', 'Tung hoa lên trời, bấm nữa để tụ lại'],
+      ['Bấm ảnh 🐱', 'Xem ảnh mèo trên cây, <b>←</b> <b>→</b> để đổi ảnh'],
+      ['Phím 1–9 🐱', 'Hoa xếp thành mặt bé mèo số đó'],
       ['Esc', 'Đóng ảnh, đóng thiệp, về lại cây'],
       ...(fireworks ? [['Bấm đúp', 'Bắn pháo hoa']] : []),
     ])}
@@ -17,11 +18,11 @@ export function createGuide(btn, { fireworks }) {
       ['🖐 Xoè tay', 'Tung hoa, đưa qua lại để thổi gió'],
       ['✊ Nắm tay', 'Tụ lại thành cây'],
       ['☝️ Một ngón', 'Đưa qua lại để xoay cây'],
-      ['✌️ Hai ngón', 'Mặt mèo, làm lại để sang bé khác'],
-      ['🤏 Chụm', 'Xem ảnh, chụm nữa để sang ảnh khác'],
+      ['✌️ Hai ngón 🐱', 'Mặt mèo, làm lại để sang bé khác'],
+      ['🤏 Chụm 🐱', 'Xem ảnh, chụm nữa để sang ảnh khác'],
     ])}
-    <h3>Thêm mèo của bạn 🐱</h3>
-    <p>Bấm nút 🐱 rồi chọn ảnh, ảnh sẽ thành hoa trên cây. Có mèo rồi mới xem được ảnh và mặt mèo. Ảnh chỉ lưu trong trình duyệt này, người khác không thấy.</p>
+    <h3>Thêm ảnh mèo 🐱</h3>
+    <p>Bấm nút 🐱 rồi chọn ảnh, ảnh sẽ thành hoa trên cây. Ảnh chỉ lưu trong trình duyệt này, người khác không thấy.</p>
     <h3>Các nút khác</h3>${rows([['💌', 'Đọc lại thiệp'], ['☀️ / 🌙', 'Đổi ngày và đêm'], ['↻', 'Xem lại cảnh hoa tụ thành cây'], ['Nút nhạc', 'Dừng, phát tiếp hoặc phát lại']])}
     <p class="ky">Bảo Minh làm tặng bạn</p>`;
   document.body.append(el);
