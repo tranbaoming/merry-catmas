@@ -1561,7 +1561,7 @@ addEventListener('resize', () => {
 const G = {
   on: false, worker: null, ready: null, busy: false, pending: false, video: $('#camvideo'),
   lastRec: 0, lastDet: 0, catHits: 0, lastCat: -99,
-  cand: 'None', candSince: 0, stable: 'None', lastX: null,
+  cand: 'None', candSince: 0, stable: 'None', lastX: null, handAt: 0, openSince: 0,
 };
 let treeRotVel = 0, skyRotVel = 0, skyPush = 0, windBoost = 0, faceYawVel = 0, faceYawPush = 0;
 
@@ -1569,7 +1569,8 @@ let treeRotVel = 0, skyRotVel = 0, skyPush = 0, windBoost = 0, faceYawVel = 0, f
 const photoOrder = [...Array(NP).keys()].sort(() => Math.random() - 0.5);
 let photoCursor = -1;
 function nextPhoto() {
-  if (!NP) return;
+  if (!NP) { toast('Chưa có ảnh nào, bấm 🐱 để thêm ảnh'); return; }
+  if (NP === 1 && viewer.open) toast('Mới có 1 ảnh, bấm 🐱 để thêm ảnh khác');
   photoCursor = (photoCursor + 1) % NP;
   viewer.show(photoOrder[photoCursor], true);
   if (!NO_PHOTO) preload(allPhotos[photoOrder[(photoCursor + 1) % NP]].l);   // tải trước ảnh tiếp theo
@@ -1638,16 +1639,25 @@ function handleResult(m) {
   const now = clockNow;
   if (!G.on) return;
   if (!m.hand) {
-    G.lastX = null; G.cand = 'None';
+    G.lastX = null; G.cand = 'None'; G.openSince = 0;
+    if (now - G.handAt > 0.3) G.stable = 'None';          // tay ra khỏi khung hình: lần sau đưa tay vào tính là cử chỉ mới
   } else {
+    G.handAt = now;
     // m.hand lần lượt gồm: cổ tay, đầu ngón cái, khớp giữa ngón trỏ, đầu ngón trỏ, gốc ngón giữa
     const [wrist, thumb, indexMid, indexTip, midBase] = m.hand;
     let name = m.name || 'None';
     const size = dist2(wrist, midBase);
-    const pinch = dist2(thumb, indexTip) / size < 0.3 && dist2(indexTip, wrist) > dist2(indexMid, wrist);
+    const gap = dist2(thumb, indexTip) / size;
+    // Đang chụm thì phải mở hẳn ra (0.42) mới tính là thả, để ngón tay rung quanh ngưỡng không bị đếm thành nhiều lần
+    const pinch = gap < (G.stable === 'Pinch' || G.cand === 'Pinch' ? 0.42 : 0.3) && dist2(indexTip, wrist) > dist2(indexMid, wrist);
+    // Vừa thả ngón là sẵn sàng cho lần chụm tiếp theo, không cần chờ nhận ra cử chỉ khác
+    if (G.stable !== 'Pinch' || pinch) G.openSince = 0;
+    else if (!G.openSince) G.openSince = now;
+    else if (now - G.openSince > 0.06) { G.stable = 'None'; G.openSince = 0; }
     if (pinch && name !== 'Closed_Fist') name = 'Pinch';
     if (name !== G.cand) { G.cand = name; G.candSince = now; }
-    const hold = name === 'Pinch' ? 0.15 : 0.25;          // phải giữ cử chỉ đủ lâu mới tính, tránh nhận nhầm
+    // Đang xem ảnh: xoè tay lâu hơn mới đóng, vì thả ngón chụm rất giống xoè tay
+    const hold = name === 'Pinch' ? 0.15 : viewer.open && name === 'Open_Palm' ? 0.7 : 0.25;   // phải giữ cử chỉ đủ lâu mới tính, tránh nhận nhầm
     if (now - G.candSince > hold && G.stable !== name) { G.stable = name; onGesture(name); }
     // Động tác liên tục: xoè tay đưa trái phải = thổi gió; giơ ngón trỏ đưa trái phải = xoay cây (hình bị lật gương nên phải đảo x)
     const hx = 1 - midBase[0];
