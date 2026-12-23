@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,7 +8,7 @@
   html, body {
     margin: 0; height: 100%; overflow: hidden;
     background: linear-gradient(180deg, #a3a9c9 0%, #bdb0d0 22%, #dcb6cc 40%, #f2bcc0 52%, #f8cdb9 60%, #efdcdf 70%, #f2eaef 85%, #f7f4f8 100%);
-    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    font-family: "Palatino Linotype", "Times New Roman", serif;
   }
   canvas { display: block; position: relative; z-index: 1; }
   canvas.hover { cursor: pointer; }
@@ -34,7 +34,7 @@
     position: fixed; left: 0; right: 0; bottom: 0; height: 18vh; z-index: 2; pointer-events: none;
     background: linear-gradient(180deg, rgba(244, 238, 243, 0) 0%, rgba(244, 238, 243, 0.35) 55%, rgba(248, 245, 249, 0.75) 100%);
   }
-  /* 夜晚版：深蓝紫夜空 + 星星 + 月光（白天版的天空、落日、晚霞渐隐） */
+  /* Bản ban đêm: trời đêm xanh tím + sao + ánh trăng (bầu trời, hoàng hôn và ráng chiều của bản ban ngày mờ dần) */
   #nightsky {
     position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 1.8s ease;
     background:
@@ -68,7 +68,7 @@
   }
   #nbtn { right: 98px; }
   #cbtn { right: 140px; }
-  /* 树下的 Q 版小猫（按访问者选的品种画） */
+  /* Mèo chibi dưới gốc cây (vẽ theo giống mà người xem chọn) */
   #sitcats { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
   .sitcat { position: absolute; left: 0; top: 0; will-change: transform; }
   .sitcat svg { width: 100%; height: 100%; overflow: visible; }
@@ -95,7 +95,7 @@
     font-size: clamp(26px, max(3.6vw, 3.4vh), 72px); letter-spacing: 0.06em;
     background: linear-gradient(90deg, #95506f, #a8783f 50%, #6f5f98);
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 3px rgba(255, 250, 251, 1)) drop-shadow(0 0 14px rgba(255, 248, 250, 0.95));   /* 奶白色柔光，让字从花上浮出来 */
+    filter: drop-shadow(0 0 3px rgba(255, 250, 251, 1)) drop-shadow(0 0 14px rgba(255, 248, 250, 0.95));   /* ánh sáng dịu màu trắng sữa, giúp chữ nổi lên trên nền hoa */
   }
   .pill {
     position: fixed; top: 14px; z-index: 4; width: 34px; height: 34px; padding: 0;
@@ -106,19 +106,19 @@
   }
   .pill:hover { opacity: 1; }
   #replay { right: 14px; }
-  /* 桌面 mini 版：背景透明，只留花树和雪 */
+  /* Bản mini cho máy tính: nền trong suốt, chỉ giữ cây hoa và tuyết */
   html.mini, html.mini body { background: transparent !important; }
   html.mini #halo, html.mini #clouds, html.mini #nightsky, html.mini #paper, html.mini #mist, html.mini #title, html.mini .pill { display: none !important; }
   #minix { display: none; position: fixed; top: 6px; right: 8px; z-index: 30; width: 22px; height: 22px; border: none; border-radius: 50%;
     background: rgba(40, 30, 60, 0.55); color: #fde; font-size: 14px; line-height: 22px; padding: 0; cursor: pointer; opacity: 0; transition: opacity .3s; }
   html.mini #minix { display: block; }
   html.mini body:hover #minix { opacity: 1; }
-  /* 桌面版：有新版本时，花树下方出现的小提示 */
+  /* Bản desktop: thông báo nhỏ hiện dưới cây hoa khi có bản mới */
   #upd { display: none; position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 30; padding: 5px 12px; border: none; border-radius: 14px;
-    background: rgba(255, 214, 230, 0.92); color: #6a3a55; font-size: 12px; font-family: -apple-system, "PingFang SC", sans-serif; cursor: pointer; white-space: nowrap;
+    background: rgba(255, 214, 230, 0.92); color: #6a3a55; font-size: 12px; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; white-space: nowrap;
     box-shadow: 0 2px 10px rgba(80, 30, 60, 0.25); }
   #upd.show { display: block; }
-  body.rec .pill { display: none; }   /* 录制视频时隐藏按钮 */
+  body.rec .pill { display: none; }   /* ẩn các nút khi quay video */
   #gbtn { right: 56px; }
   #gbtn.on { opacity: .95; background: rgba(255, 214, 226, 0.65); }
   #toast {
@@ -128,7 +128,7 @@
     box-shadow: 0 6px 24px rgba(120, 70, 90, 0.15);
   }
   #toast.show { opacity: 1; }
-  /* 猫脸旁边的拍立得 */
+  /* Ảnh polaroid cạnh mặt mèo */
   #catcard {
     position: fixed; right: 6vw; top: 50%; z-index: 3; pointer-events: none;
     width: min(20vw, 260px); background: #fffdfb; padding: 10px 10px 0;
@@ -138,8 +138,8 @@
   }
   #catcard.show { opacity: 1; transform: translateY(-50%) rotate(4deg) scale(1); }
   #catcard img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #f6e3e6; }
-  #catcard .nm { text-align: center; padding: 8px 0 12px; color: #8d5f74; font-family: "Snell Roundhand", "Bradley Hand", "Songti SC", cursive; font-size: 26px; }
-  /* 拍立得大图 */
+  #catcard .nm { text-align: center; padding: 8px 0 12px; color: #8d5f74; font-family: "Palatino Linotype", "Times New Roman", serif; font-style: italic; font-size: 26px; }
+  /* Ảnh polaroid phóng to */
   #viewer {
     position: fixed; inset: 0; z-index: 10; display: none;
     align-items: center; justify-content: center;
@@ -154,7 +154,7 @@
   @keyframes pop { from { opacity: 0; transform: rotate(-1.5deg) scale(.9); } }
   #viewer img { display: block; max-width: min(70vw, 900px); max-height: 70vh; }
   #viewer .cap { text-align: center; padding: 10px 0 14px; color: #8d5f74; }
-  #viewer .nm { font-family: "Snell Roundhand", "Bradley Hand", "Songti SC", cursive; font-size: 30px; }
+  #viewer .nm { font-family: "Palatino Linotype", "Times New Roman", serif; font-style: italic; font-size: 30px; }
   #viewer .ct { display: block; font-size: 12px; letter-spacing: .2em; color: #b393a2; margin-top: 2px; }
   #viewer .nav {
     position: absolute; top: 50%; transform: translateY(-50%);
@@ -163,7 +163,7 @@
   }
   #viewer .prev { left: 4vw; } #viewer .next { right: 4vw; }
   #viewer .nav:hover { background: #fff; }
-  /* 手势：只显示当前手势的小标签（摄像头画面不显示） */
+  /* Cử chỉ tay: chỉ hiện nhãn nhỏ của cử chỉ hiện tại (không hiện hình camera) */
   #camvideo { position: fixed; left: -10px; top: -10px; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
   #cam {
     position: fixed; right: 18px; bottom: 16px; z-index: 6; display: none;
@@ -200,11 +200,11 @@
 <div id="nightsky"></div>
 <div id="paper"></div>
 <div id="mist"></div>
-<button id="replay" class="pill" title="重播">↻</button>
-<button id="minix" title="关闭">×</button>
-<button id="gbtn" class="pill" title="开启手势">✋</button>
-<button id="nbtn" class="pill" title="切换到夜晚">🌙</button>
-<button id="cbtn" class="pill" title="加入你的猫">🐱</button>
+<button id="replay" class="pill" title="Phát lại">↻</button>
+<button id="minix" title="Đóng">×</button>
+<button id="gbtn" class="pill" title="Bật điều khiển bằng tay">✋</button>
+<button id="nbtn" class="pill" title="Chuyển sang ban đêm">🌙</button>
+<button id="cbtn" class="pill" title="Thêm mèo của bạn">🐱</button>
 <div id="toast"></div>
 <div id="catcard"><img alt=""><div class="nm"></div></div>
 <div id="viewer">
@@ -214,8 +214,8 @@
 </div>
 <video id="camvideo" playsinline muted></video>
 <div id="cam">
-  <div class="lbl">正在启动…</div>
-  <div class="legend">🖐 散开　✊ 聚合　☝️ 左右转树<br>✌️ 猫脸 / 下一只　🤏 摘照片</div>
+  <div class="lbl">Đang khởi động…</div>
+  <div class="legend">🖐 Tung hoa · ✊ Tụ lại · ☝️ Xoay cây<br>✌️ Mặt mèo / bé tiếp theo · 🤏 Xem ảnh</div>
 </div>
 <div id="cursor"></div>
 <div id="sitcats"></div>
@@ -224,14 +224,14 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { loadMyCats, setupPanel, track } from './mycats.js?v=5';   // ?v= 版本号：更新后改一下，浏览器就不会用旧缓存
-import { makeSpec, drawCat, lum } from './qcat.js?v=5';
+import { loadMyCats, setupPanel, track } from './mycats.js?v=6';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
+import { makeSpec, drawCat, lum } from './qcat.js?v=6';
 import { createFireworks, isXmas } from './fireworks.js?v=20';
 
-// ================= 基础场景 =================
+// ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-const REC = new URLSearchParams(location.search).has('record');   // ?record：录制视频模式，由 Python 一帧一帧推进
-const DPR = REC ? 1 : Math.min(window.devicePixelRatio, 1.5);      // 最多 1.5 倍像素，减轻显卡压力
+const REC = new URLSearchParams(location.search).has('record');   // ?record: chế độ quay video, Python đẩy từng khung hình một
+const DPR = REC ? 1 : Math.min(window.devicePixelRatio, 1.5);      // tối đa 1.5 lần điểm ảnh để giảm tải cho card đồ hoạ
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 document.body.prepend(renderer.domElement);
@@ -242,10 +242,10 @@ const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.1, 1
 camera.position.set(0, 2.2, 20.5);
 
 const params = new URLSearchParams(location.search);
-// 桌面 mini 版：在 Tauri 桌面软件里打开时自动进入；浏览器里加 ?mini 也能预览
+// Bản mini: tự bật khi mở trong ứng dụng desktop Tauri; trên trình duyệt thêm ?mini để xem trước
 const MINI = params.has('mini') || !!window.__TAURI_INTERNALS__;
 if (MINI) document.documentElement.classList.add('mini');
-const NO_PHOTO = params.has('nophoto');   // 检查用：不加载照片，猫脸用假数据
+const NO_PHOTO = params.has('nophoto');   // dùng để kiểm tra: không tải ảnh, mặt mèo dùng dữ liệu giả
 const rand = (a, b) => a + Math.random() * (b - a);
 const lerp = THREE.MathUtils.lerp;
 const ss = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
@@ -261,22 +261,22 @@ const shared = {
   uFog: { value: new THREE.Color('#e6c4c8') },
   uWind: { value: 0.35 },
   uDrift: { value: 0 },
-  uForm: { value: 0 },       // 满天花 0 ⇄ 1 花树
-  uFace: { value: 0 },       // 花花猫脸 0 → 1
-  uSwap: { value: 1 },       // 换另一只猫的脸 0 → 1
+  uForm: { value: 0 },       // trời hoa 0 ⇄ 1 cây hoa
+  uFace: { value: 0 },       // mặt mèo bằng hoa 0 → 1
+  uSwap: { value: 1 },       // đổi sang mặt của bé mèo khác 0 → 1
   uTreeRot: { value: 0 },
   uSkyRot: { value: 0 },
   uStar: { value: 0 },
   uNearFade: { value: 1 },
-  uNight: { value: 0 },      // 白天 0 ⇄ 1 夜晚
-  uReveal: { value: 1 },     // 开场：花一朵朵亮起来 0→1
-  uYaw: { value: 0 },        // 猫脸左右转动的角度
+  uNight: { value: 0 },      // ban ngày 0 ⇄ 1 ban đêm
+  uReveal: { value: 1 },     // mở màn: từng bông hoa sáng dần 0→1
+  uYaw: { value: 0 },        // góc xoay trái / phải của mặt mèo
 };
 
-// ================= 花材 =================
-//  0 白桔梗  1 粉桔梗  2 绿桔梗  3 粉玫瑰
-//  4 浅紫玫瑰 5 白荔枝  6 黑巴克拉 7 巧克力波斯菊
-//  8 烟灰紫玫瑰 9 银叶菊 10 尤加利 11 满天星
+// ================= Chất liệu hoa =================
+//  0 cát tường trắng  1 cát tường hồng  2 cát tường xanh  3 hồng phấn
+//  4 hồng tím nhạt 5 hồng trắng White Litchi  6 hồng đen Black Baccara 7 cúc sô-cô-la
+//  8 hồng tím khói 9 cúc lá bạc 10 khuynh diệp 11 hoa baby
 const F = { eWhite:0, ePink:1, eGreen:2, rPink:3, rLav:4, rLychee:5, rBlack:6, cosmos:7, rSmoky:8, dusty:9, euca:10, gyps:11 };
 function weighted(table) {
   const total = table.reduce((s, [, w]) => s + w, 0);
@@ -290,7 +290,7 @@ const hedgePick = weighted([[F.euca,14],[F.dusty,10],[F.eGreen,10],[F.gyps,9],[F
 const frontPick = weighted([[F.rPink,10],[F.ePink,9],[F.rLychee,8],[F.eWhite,7],[F.rLav,7],[F.eGreen,6],[F.euca,8],[F.gyps,5],[F.dusty,4]]);
 const PETAL_STYLES = [F.ePink, F.rLychee, F.rLav, F.eWhite, F.rPink];
 
-// ================= 静态花层（花海、灌木、近景花框）=================
+// ================= Lớp hoa tĩnh (biển hoa, bụi cây, khung hoa cận cảnh) =================
 function flowerLayer(list, tex, opt) {
   const n = list.length;
   const P = new Float32Array(n * 3), I = new Float32Array(n), S = new Float32Array(n), R = new Float32Array(n), D = new Float32Array(n);
@@ -329,7 +329,7 @@ function flowerLayer(list, tex, opt) {
         vFog = smoothstep(uFogNear, uFogFar, -mv.z);
         vNear = uNearOn * uNearFade * smoothstep(6.0, 8.0, position.z);
         float dt = length(position.xz - vec2(0.0, ${TREE_Z.toFixed(2)}));
-        vTreeLit = exp(-dt * dt / 30.0);                                 // 离花树越近，越被树的光照亮
+        vTreeLit = exp(-dt * dt / 30.0);                                 // càng gần cây hoa càng được ánh sáng của cây chiếu rõ
       }
     `,
     fragmentShader: /* glsl */`
@@ -348,17 +348,17 @@ function flowerLayer(list, tex, opt) {
         if (uSoft > 0.5) { a = t.a; if (a < 0.02) discard; }
         else { if (t.a < 0.45) discard; a = 1.0; }
         vec3 rgb = mix(t.rgb, uFog, vFog * uTint);
-        if (uSoft < 0.5) {   // 只给清晰的花加积雪，虚化的花（近景花框、远处灌木）不加
-        float capY = gl_PointCoord.y - 0.5;                                 // 画面上的上下（不随花旋转）
+        if (uSoft < 0.5) {   // chỉ thêm tuyết đọng cho hoa rõ nét, không thêm cho hoa mờ (khung cận cảnh, bụi cây phía xa)
+        float capY = gl_PointCoord.y - 0.5;                                 // trên / dưới theo khung hình (không xoay theo hoa)
           float cap = smoothstep(-0.04, -0.34, capY);
           vec2 cell = gl_PointCoord * 18.0;
           float rnd = fract(sin(dot(floor(cell), vec2(12.9898, 78.233)) + vIdx * 7.0) * 43758.5453);
-          float spark = step(0.97, rnd) * smoothstep(0.35, 0.0, length(fract(cell) - 0.5));   // 小圆点，不是方块
-          rgb = mix(rgb, vec3(0.97, 0.98, 1.0), cap * 0.42) + spark * cap * 0.25;   // 积雪
+          float spark = step(0.97, rnd) * smoothstep(0.35, 0.0, length(fract(cell) - 0.5));   // chấm tròn nhỏ, không phải ô vuông
+          rgb = mix(rgb, vec3(0.97, 0.98, 1.0), cap * 0.42) + spark * cap * 0.25;   // tuyết đọng
         }
-        a *= (1.0 - vFog) * uAlpha * (1.0 - vNear) * (1.0 - 0.4 * uFace);   // 猫脸出现时，花海和灌木变淡
+        a *= (1.0 - vFog) * uAlpha * (1.0 - vNear) * (1.0 - 0.4 * uFace);   // khi mặt mèo xuất hiện, biển hoa và bụi cây nhạt đi
         if (a < 0.02) discard;
-        vec3 night = rgb * vec3(0.5, 0.48, 0.66) * (0.55 + 0.9 * vTreeLit) + vec3(0.2, 0.08, 0.14) * vTreeLit;   // 夜色 + 树的暖粉光
+        vec3 night = rgb * vec3(0.5, 0.48, 0.66) * (0.55 + 0.9 * vTreeLit) + vec3(0.2, 0.08, 0.14) * vTreeLit;   // sắc đêm + ánh hồng ấm của cây
         gl_FragColor = vec4(mix(rgb, night, uNight), a);
       }
     `,
@@ -370,13 +370,13 @@ function flowerLayer(list, tex, opt) {
 }
 
 const TREE_H = 9.0, TREE_BOTTOM = -3.4, TREE_R = 3.0;
-const TREE_Z = 2.5;   // 树往镜头方向挪近的距离
+const TREE_Z = 2.5;   // khoảng cách dời cây lại gần ống kính
 const GROUND = -3.7;
-const FACE_S = 3.4, FACE_Y = 0.35, FACE_Z = 1.6, FACE_DEPTH = 2.4;   // 猫脸的大小、高度、前后位置、厚度
+const FACE_S = 3.4, FACE_Y = 0.35, FACE_Z = 1.6, FACE_DEPTH = 2.4;   // kích thước, độ cao, vị trí trước sau và độ dày của mặt mèo
 const GOLD = Math.PI * (3 - Math.sqrt(5));
 const byDepth = (a, b) => a.z - b.z;
 
-// 地面花海
+// Biển hoa trên mặt đất
 const fieldList = [];
 const FIELD = isSmall ? 1300 : 2300;
 while (fieldList.length < FIELD) {
@@ -385,10 +385,10 @@ while (fieldList.length < FIELD) {
   if (d < 2.4) continue;
   fieldList.push({ x, y: GROUND + rand(-0.1, 0.15), z, idx: fieldPick(), size: rand(0.38, 0.68) });
 }
-// 树下的"花裙"：一圈微微隆起的花，让树像长在花丛里
+// "Váy hoa" dưới gốc cây: một vòng hoa hơi nhô lên, để cây như mọc giữa khóm hoa
 const skirtPick = weighted([[F.ePink,9],[F.eWhite,8],[F.rPink,6],[F.rLychee,5],[F.rLav,5],[F.eGreen,7],[F.euca,12],[F.gyps,8],[F.dusty,7],[F.rSmoky,2]]);
 {
-  // 越靠近树干越密、往外慢慢变稀；边缘不规则；一簇一簇地长
+  // Càng gần thân cây càng dày, ra ngoài thưa dần; mép không đều; hoa mọc thành từng cụm
   const wobble = (a) => 1 + 0.22 * Math.sin(3 * a + 1.3) + 0.12 * Math.sin(5 * a + 0.4);
   const N = isSmall ? 320 : 520;
   for (let c = 0; c < N / 8; c++) {
@@ -400,14 +400,14 @@ const skirtPick = weighted([[F.ePink,9],[F.eWhite,8],[F.rPink,6],[F.rLychee,5],[
       const x = cx + rand(-0.55, 0.55), z = cz + rand(-0.45, 0.45);
       const d = Math.hypot(x, (z - TREE_Z) / 0.9);
       if (d < 1.4) continue;
-      const lift = Math.max(0, 3.0 - d) * 0.12;                        // 只有贴近树根的地方微微隆起
+      const lift = Math.max(0, 3.0 - d) * 0.12;                        // chỉ hơi nhô lên ở sát gốc cây
       fieldList.push({ x, y: GROUND + 0.05 + lift + rand(-0.05, 0.08), z, idx: skirtPick(), size: rand(0.42, 0.8) * (d < 3 ? 1.1 : 0.9) });
     }
   }
 }
 fieldList.sort(byDepth);
 
-// 中景灌木丛
+// Bụi cây ở trung cảnh
 const hedgeList = [], hedgeLeafList = [];
 const hedgeTop = (x) => GROUND + 0.6 + THREE.MathUtils.smoothstep(Math.abs(x), 4.2, 15) * 6.4;
 const BUSHES = [];
@@ -428,13 +428,13 @@ for (const b of BUSHES) {
 }
 hedgeLeafList.sort(byDepth); hedgeList.sort(byDepth);
 
-// 竖屏（手机、竖屏视频）：镜头自动拉远，保证花树和树下 7 只小猫都在画面里
+// Màn hình dọc (điện thoại, video dọc): máy quay tự lùi ra xa để cả cây hoa và 7 chú mèo dưới gốc đều nằm trong khung hình
 const PORTRAIT = camera.aspect < 1;
 const fitZ = () => MINI
   ? TREE_Z + Math.max(7.0 / Math.tan(THREE.MathUtils.degToRad(FOV / 2)), 3.9 / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * camera.aspect))
   : Math.max(18.5, TREE_Z + 2.9 + 3.5 / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * camera.aspect));
 const CAM_Z0 = fitZ();
-// 近景花框：按实际镜头位置，贴在画面左右边缘
+// Khung hoa cận cảnh: áp sát hai mép trái / phải theo vị trí thực của máy quay
 const frontList = [];
 const FRONT = PORTRAIT ? 24 : (isSmall ? 34 : 50);
 while (frontList.length < FRONT) {
@@ -447,20 +447,20 @@ while (frontList.length < FRONT) {
 }
 frontList.sort(byDepth);
 
-// ================= 会飞的花：天空 ⇄ 花树（⇄ 猫脸）=================
-// 满天花：分布在一个包围场景的立体空间里（以树后方一点为中心的"圆柱"，前后左右上下都有）
-const SKY_CZ = -2;            // 这团花的中心（z）
+// ================= Hoa biết bay: bầu trời ⇄ cây hoa (⇄ mặt mèo) =================
+// Trời hoa: phân bố trong không gian bao quanh cảnh ("hình trụ" có tâm ở phía sau cây, đủ trước sau, trái phải, trên dưới)
+const SKY_CZ = -2;            // tâm của đám hoa này (z)
 function skySpot(rMin = 2.5, rMax = 17) {
   if (MINI) { rMin = Math.min(rMin, 1.2); rMax = Math.min(rMax, 6.5); }
   for (;;) {
     const r = Math.sqrt(rand(rMin * rMin, rMax * rMax)), a = rand(-Math.PI, Math.PI);
     const x = Math.cos(a) * r, z = Math.sin(a) * r + SKY_CZ;
-    if (z > 6.5) continue;                                         // 离镜头太近的不放
-    if (z > 4 && Math.abs(x) < 3) continue;                        // 镜头正前方留出视线
+    if (z > 6.5) continue;                                         // không đặt hoa quá gần ống kính
+    if (z > 4 && Math.abs(x) < 3) continue;                        // chừa tầm nhìn ngay trước ống kính
     return [x, rand(-3, 10.5), z];
   }
 }
-// 天空位置用"半径、角度、高度"记录；角度提前展开，保证飞向目标时至少绕 1/4 圈
+// Vị trí trên trời lưu bằng "bán kính, góc, độ cao"; góc được trải sẵn để khi bay về đích hoa lượn ít nhất 1/4 vòng
 function setSky(arr, i, sx, sy, sz, tx, tz) {
   const rS = Math.hypot(sx, sz - SKY_CZ), aS = Math.atan2(sz - SKY_CZ, sx), aT = Math.atan2(tz, tx);
   const d = (((aT - aS - Math.PI / 2) % TAU) + TAU) % TAU + Math.PI / 2;
@@ -469,29 +469,29 @@ function setSky(arr, i, sx, sy, sz, tx, tz) {
 
 const MOTION = /* glsl */`
   attribute vec3 aSky;
-  attribute vec4 aMotion;           // x 顺序, y 随机种子, z 是否在树上
+  attribute vec4 aMotion;           // x thứ tự, y hạt giống ngẫu nhiên, z có nằm trên cây hay không
   #define aOrder aMotion.x
   #define aSeed aMotion.y
   #define aOnTree aMotion.z
   uniform float uTime, uForm, uTreeRot, uSkyRot, uFace, uReveal;
-  float revealAmt() {                     // 离画面中心近的先亮，再加一点随机
+  float revealAmt() {                     // hoa gần tâm khung hình sáng trước, cộng thêm chút ngẫu nhiên
     float k = clamp(aSky.x / 18.0, 0.0, 1.0) * 0.6 + aSeed * 0.3;
     return smoothstep(k, k + 0.1, uReveal);
   }
   vec3 flowerPos(vec3 target, out float air, out float e, out float sky) {
     float st = aOrder * 0.35 + aSeed * 0.1;
     e = smoothstep(st, st + 0.45, uForm);
-    // 天空中的位置（随整体缓慢旋转 + 各自漂浮）
+    // Vị trí trên trời (xoay chậm theo tổng thể + mỗi bông tự trôi)
     float sa = aSky.y + uSkyRot;
     vec3 sp = vec3(cos(sa) * aSky.x, aSky.z, sin(sa) * aSky.x + ${SKY_CZ.toFixed(2)});
     sp += vec3(sin(uTime * 0.15 + aSeed * 20.0) * 0.8,
                sin(uTime * 0.19 + aSeed * 7.0) * 0.45,
                cos(uTime * 0.12 + aSeed * 13.0) * 0.8);
-    // 目标位置（树上的花跟着树转）
+    // Vị trí đích (hoa trên cây xoay theo cây)
     float ta = atan(target.z, target.x) + uTreeRot * aOnTree;
     float rT = length(target.xz);
     vec3 tp = vec3(cos(ta) * rT, target.y, sin(ta) * rT + ${TREE_Z.toFixed(2)} * aOnTree);
-    // 直线飞过去，路上轻轻飘
+    // Bay thẳng tới đích, dọc đường hơi đung đưa
     float fly = sin(e * 3.14159);
     vec3 p = mix(sp, tp, e);
     p += fly * 0.35 * vec3(sin(uTime * (2.1 + aSeed * 1.3) + aSeed * 17.0),
@@ -512,7 +512,7 @@ const MOTION = /* glsl */`
   }
 `;
 
-// ---- 树上的花（其中 704 朵也负责拼猫脸）----
+// ---- Hoa trên cây (704 bông trong số đó còn tham gia ghép mặt mèo) ----
 const treeList = [];
 for (let k = 0, N = 1000; k < N; k++) {
   const h = 1 - Math.sqrt(1 - (k + 0.5) / N);
@@ -530,10 +530,10 @@ function helixOrder(x, y, z) {
   const h = Math.min(Math.max((y - TREE_BOTTOM) / TREE_H, 0), 1);
   return Math.min(Math.max((Math.round(h * T - th) + th) / T, 0), 1);
 }
-const TF = {   // 树花的"猫脸"数据（换猫时更新）
+const TF = {   // dữ liệu "mặt mèo" của hoa trên cây (cập nhật khi đổi mèo)
   face: new Float32Array(NT * 3), facePrev: new Float32Array(NT * 3),
   tint: new Float32Array(NT * 3).fill(1), tintPrev: new Float32Array(NT * 3).fill(1),
-  info: new Float32Array(NT * 3),   // 每朵：x 新猫脸的花种, y 上一张猫脸的花种, z 是否参与拼脸
+  info: new Float32Array(NT * 3),   // mỗi bông: x loại hoa của mặt mới, y loại hoa của mặt trước, z có tham gia ghép mặt không
 };
 let treeGeo;
 function treeFlowers(list, tex) {
@@ -587,13 +587,13 @@ function treeFlowers(list, tex) {
           vec3 fp = mix(aFacePrev, aFace, es);
           vec3 C = vec3(0.0, ${FACE_Y.toFixed(2)}, ${FACE_Z.toFixed(2)});
           if (aFaceInfo.y > 0.5) {
-            // 沿猫头轮廓描边的小花：跟着猫脸一起转
+            // Hoa nhỏ viền theo đường nét đầu mèo: xoay cùng mặt mèo
             vec3 d = fp - C;
             float cy = cos(uYaw), sy = sin(uYaw);
             d.xz = vec2(cy * d.x + sy * d.z, -sy * d.x + cy * d.z);
             fp = C + d;
           } else {
-            // 猫头后面的花环：慢慢转
+            // Vòng hoa phía sau đầu mèo: xoay chậm
             float ra = uTime * 0.05;
             vec2 rel = fp.xy - C.xy;
             fp.xy = C.xy + mat2(cos(ra), sin(ra), -sin(ra), cos(ra)) * rel;
@@ -605,13 +605,13 @@ function treeFlowers(list, tex) {
           sky *= 1.0 - ef;
           size = mix(size, aFaceInfo.y > 0.5 ? 0.3 + 0.08 * aSeed : aSize * 0.95 + 0.12, ef);
         } else {
-          p.z -= uFace * 12.0;                                           // 不拼脸的花退到更后面
+          p.z -= uFace * 12.0;                                           // hoa không ghép mặt thì lùi ra xa hơn
         }
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        float sm = uSizeMul > 1.5 ? mix(uSizeMul, 2.1, uNight) : uSizeMul;      // 夜晚光晕更大
+        float sm = uSizeMul > 1.5 ? mix(uSizeMul, 2.1, uNight) : uSizeMul;      // ban đêm quầng sáng lớn hơn
         gl_PointSize = size * uPR * uScale / -mv.z * sm;
-        if (uSizeMul > 1.5 && aSeed < mix(0.4, 0.45, uNight)) gl_PointSize = 0.0;   // 白天只给一部分花加光晕，夜晚几乎每朵都发光
+        if (uSizeMul > 1.5 && aSeed < mix(0.4, 0.45, uNight)) gl_PointSize = 0.0;   // ban ngày chỉ một phần hoa có quầng sáng, ban đêm gần như bông nào cũng phát sáng
         vGlowSeed = aSeed;
         vIdx = (ef > 0.5 && aFaceInfo.y > 0.5) ? aFaceInfo.x : aIdx;
         vTint = vec3(1.0);
@@ -641,16 +641,16 @@ function treeFlowers(list, tex) {
         if (t.a < 0.45) discard;
         vec3 rgb = t.rgb * vShade;
         float lum = dot(t.rgb, vec3(0.299, 0.587, 0.114));
-        rgb = mix(rgb, vTint * (0.5 + 0.65 * lum), vTintAmt);          // 猫脸：往真实毛色染一点
-        float capY = gl_PointCoord.y - 0.5;                                 // 画面上的上下（不随花旋转）
+        rgb = mix(rgb, vTint * (0.5 + 0.65 * lum), vTintAmt);          // mặt mèo: pha thêm chút màu lông thật
+        float capY = gl_PointCoord.y - 0.5;                                 // trên / dưới theo khung hình (không xoay theo hoa)
         float cap = smoothstep(-0.04, -0.34, capY);
         vec2 cell = gl_PointCoord * 18.0;
         float rnd = fract(sin(dot(floor(cell), vec2(12.9898, 78.233)) + vIdx * 7.0) * 43758.5453);
-        float spark = step(0.97, rnd) * smoothstep(0.35, 0.0, length(fract(cell) - 0.5));   // 小圆点，不是方块
-        rgb = mix(rgb, vec3(0.97, 0.98, 1.0), cap * 0.42 * (1.0 - 0.6 * uNight)) + spark * cap * 0.25;   // 积雪
+        float spark = step(0.97, rnd) * smoothstep(0.35, 0.0, length(fract(cell) - 0.5));   // chấm tròn nhỏ, không phải ô vuông
+        rgb = mix(rgb, vec3(0.97, 0.98, 1.0), cap * 0.42 * (1.0 - 0.6 * uNight)) + spark * cap * 0.25;   // tuyết đọng
         float pulse = 0.5 + 0.5 * sin(uTime * (1.0 + vGlowSeed * 1.8) + vGlowSeed * 40.0);
-        rgb *= mix(1.0, 0.78 + 0.3 * pulse, uNight);                     // 夜晚：花自己亮着，轻轻呼吸
-        rgb += vec3(0.16, 0.06, 0.1) * uNight * pulse;                   // 一点粉色的光
+        rgb *= mix(1.0, 0.78 + 0.3 * pulse, uNight);                     // ban đêm: hoa tự sáng, nhấp nhô nhẹ như hơi thở
+        rgb += vec3(0.16, 0.06, 0.1) * uNight * pulse;                   // thêm chút ánh hồng
         float a = 1.0 - vFog;
         if (a < 0.03) discard;
         gl_FragColor = vec4(mix(rgb, uFog, vFog * 0.35), a);
@@ -660,7 +660,7 @@ function treeFlowers(list, tex) {
   const pts = new THREE.Points(g, m);
   pts.frustumCulled = false; pts.renderOrder = 2;
   scene.add(pts);
-  // 光晕层：同一批花，画一个更大的、柔和的、会轻轻闪烁的光点叠在上面
+  // Lớp quầng sáng: cùng đám hoa đó, vẽ chồng thêm một đốm sáng lớn hơn, mềm và lấp lánh nhẹ
   const glow = new THREE.ShaderMaterial({
     uniforms: { ...shared, uSizeMul: { value: 1.6 } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -672,9 +672,9 @@ function treeFlowers(list, tex) {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
         float tw = 0.45 + 0.55 * sin(uTime * (1.1 + vGlowSeed * 2.2) + vGlowSeed * 50.0);
-        float front = smoothstep(0.9, 0.98, vShade);                  // 白天：只有正对镜头的花发光，树的边缘不溢光
-        float k = mix(0.22 * front, 0.17 * mix(0.35, 1.0, front), uNight);   // 光晕强度（白天 / 夜晚）
-        float flash = 1.0 + 2.5 * sin(vReveal * 3.14159);               // 刚亮起的一瞬间更亮
+        float front = smoothstep(0.9, 0.98, vShade);                  // ban ngày: chỉ hoa hướng thẳng ống kính mới phát sáng, mép cây không bị loá
+        float k = mix(0.22 * front, 0.17 * mix(0.35, 1.0, front), uNight);   // cường độ quầng sáng (ban ngày / ban đêm)
+        float flash = 1.0 + 2.5 * sin(vReveal * 3.14159);               // sáng hơn ngay khoảnh khắc vừa bừng lên
         float a = pow(1.0 - d * 2.0, 2.4) * k * max(tw, 0.0) * flash * (1.0 - vFog);
         gl_FragColor = vec4(mix(vec3(1.0, 0.9, 0.94), vec3(1.0, 0.72, 0.84), uNight), a);
       }
@@ -685,12 +685,12 @@ function treeFlowers(list, tex) {
   scene.add(gp);
 }
 
-// ================= 加载贴图，搭场景 =================
+// ================= Tải hình hoa, dựng cảnh =================
 const loader = new THREE.TextureLoader();
 const load = (url) => new Promise((ok) => loader.load(url, (t) => { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(t); }));
 const [sharp, blur] = await Promise.all([load('./flowers/atlas.png'), load('./flowers/atlas_blur.png')]);
 
-if (!MINI) {   // mini 版不要花丛、花海、近景花框，只留花树
+if (!MINI) {   // bản mini bỏ bụi hoa, biển hoa và khung hoa cận cảnh, chỉ giữ cây hoa
   flowerLayer(hedgeLeafList, blur, { order: 0, fogNear: 10, fogFar: 40, tint: 0.5, alpha: 0.95, soft: true });
   flowerLayer(hedgeList, blur,  { order: 1, fogNear: 10, fogFar: 40, tint: 0.45, alpha: 0.95, soft: true });
 }
@@ -700,16 +700,16 @@ if (!MINI) {
   flowerLayer(frontList, blur,  { order: 9, fogNear: 99, fogFar: 100, alpha: 0.88, soft: true, sway: 0.6 });
 }
 
-// ================= 猫猫数据 =================
-// 猫：优先用访问者自己在网页里加入的猫（存在这个浏览器里）；没有就看有没有 cats/cats.json；都没有就是一棵没有猫的花树
+// ================= Dữ liệu mèo =================
+// Mèo: ưu tiên mèo do người xem tự thêm trên trang (lưu trong trình duyệt này); nếu không có thì tìm cats/cats.json; không có cả hai thì chỉ là cây hoa không có mèo
 let cats = await loadMyCats();
 if (!cats.length) { try { cats = await (await fetch('./cats/cats.json')).json(); } catch (e) { cats = []; } }
 const allPhotos = [];
 cats.forEach((c, ci) => c.photos.forEach((p) => allPhotos.push({ cat: ci, name: c.name, t: c.local ? p.t : './cats/' + p.t, l: c.local ? p.l : './cats/' + p.l })));
 const NP = allPhotos.length;
 
-// ---- 花瓣猫脸：真实起伏 + 实时光影 + 面层/底层两层花瓣 + 轮廓描花 ----
-function fakeFace() {   // 检查模式用的假猫脸（不来自任何照片）：浅色猫头 + 深色眼睛鼻子
+// ---- Mặt mèo bằng cánh hoa: nổi khối thật + sáng tối theo thời gian thực + hai lớp cánh mặt / nền + viền hoa ----
+function fakeFace() {   // mặt mèo giả cho chế độ kiểm tra (không lấy từ ảnh nào): đầu màu nhạt + mắt mũi màu đậm
   const points = [], rim = [], G = 120;
   const inside = (x, y) => {
     const head = (x / 0.8) ** 2 + ((y + 0.2) / 0.7) ** 2 < 1;
@@ -720,53 +720,53 @@ function fakeFace() {   // 检查模式用的假猫脸（不来自任何照片�
     const x = (i + 0.5) / G * 2 - 1, y = 1 - (j + 0.5) / G * 2;
     if (!inside(x, y)) continue;
     const q = 1 - (x / 0.8) ** 2 - ((y + 0.2) / 0.7) ** 2;
-    const z = Math.sqrt(Math.max(0, q)) * 0.8 + 0.25 * Math.exp(-((x ** 2 + (y + 0.3) ** 2) / 0.05));   // 嘴巴一带鼓起
+    const z = Math.sqrt(Math.max(0, q)) * 0.8 + 0.25 * Math.exp(-((x ** 2 + (y + 0.3) ** 2) / 0.05));   // vùng quanh miệng phồng lên
     const nl = Math.hypot(x * 1.2, (y + 0.2) * 1.5, 1);
     const eye = Math.min(Math.hypot(x - 0.3, y + 0.05), Math.hypot(x + 0.3, y + 0.05)) < 0.12;
     const nose = Math.hypot(x, (y + 0.32) * 1.6) < 0.08;
     const v = eye || nose ? 45 : 235;
     points.push([x, y, z, v, v * 0.9, v * 0.88, (x * 1.2) / nl, ((y + 0.2) * 1.5) / nl, eye || nose ? 0.8 : 0.1]);
   }
-  for (let k = 0; k < 140; k++) {   // 轮廓点：沿边界扫一圈
+  for (let k = 0; k < 140; k++) {   // điểm viền: quét một vòng dọc theo biên
     const a = (k / 140) * TAU;
     let r = 1.2; while (r > 0 && !inside(Math.cos(a) * r, Math.sin(a) * r - 0.05)) r -= 0.01;
     rim.push([Math.cos(a) * r, Math.sin(a) * r - 0.05, 0]);
   }
   return { points, rim };
 }
-// 读一只猫的脸（第一次用到时才下载，之后缓存）
+// Đọc khuôn mặt của một bé mèo (chỉ tải khi dùng lần đầu, sau đó lưu cache)
 const faceCache = new Map();
 function getFace(ci) {
   if (!faceCache.has(ci)) faceCache.set(ci, loadFace(ci));
   return faceCache.get(ci);
 }
 async function loadFace(ci) {
-  const raw = cats[ci].faceData || (NO_PHOTO && !params.has('realface') ? fakeFace() : await (await fetch('./cats/' + cats[ci].face)).json());   // ?realface：检查模式下也用真实猫脸
+  const raw = cats[ci].faceData || (NO_PHOTO && !params.has('realface') ? fakeFace() : await (await fetch('./cats/' + cats[ci].face)).json());   // ?realface: dùng mặt mèo thật cả trong chế độ kiểm tra
   const pts = raw.points;
   const xs = [...new Set(pts.map((p) => p[0]))].sort((a, b) => a - b);
   let gap = 0.02;
   if (xs.length > 2) { const d = []; for (let i = 1; i < xs.length; i++) d.push(xs[i] - xs[i - 1]); d.sort((a, b) => a - b); gap = d[Math.floor(d.length / 2)]; }
-  // 每片花瓣：[x, y, z, r, g, b, 大小系数, nx, ny]；大小系数为负 = 朝后的花瓣（后脑勺）
-  // 做成完整的猫头：正面（面层 + 底层）、侧面一圈、后脑勺
+  // Mỗi cánh hoa: [x, y, z, r, g, b, hệ số kích thước, nx, ny]; hệ số âm = cánh hướng ra sau (gáy)
+  // Ghép thành đầu mèo hoàn chỉnh: mặt trước (lớp mặt + lớp nền), một vòng bên hông, phần gáy
   const items = [];
   for (const [x, y, z, r, g, b, nx = 0, ny = 0, det = 0] of pts) {
     const soft = (v) => Math.min(1, (v / 255) * 0.94 + 0.04);
     const R = soft(r), Gc = soft(g), B = soft(b);
     const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-    const slope = 1 + 1.1 * (1 - nz);                                                           // 越陡的地方花瓣越大，避免露缝
-    items.push([x, y, z, R, Gc, B, (1 - 0.38 * det) * slope, nx, ny]);                          // 正面
-    if (Math.random() < 0.33) items.push([x, y, z - 0.05, R * 0.78, Gc * 0.78, B * 0.78, 1.6 * slope, nx, ny]);   // 正面底层
-    const back = -(0.3 + 0.4 * z);                                                              // 后脑勺：中间鼓、边缘薄
+    const slope = 1 + 1.1 * (1 - nz);                                                           // chỗ càng dốc cánh hoa càng lớn, tránh hở khe
+    items.push([x, y, z, R, Gc, B, (1 - 0.38 * det) * slope, nx, ny]);                          // mặt trước
+    if (Math.random() < 0.33) items.push([x, y, z - 0.05, R * 0.78, Gc * 0.78, B * 0.78, 1.6 * slope, nx, ny]);   // lớp nền của mặt trước
+    const back = -(0.3 + 0.4 * z);                                                              // gáy: giữa phồng, mép mỏng
     if (Math.random() < 0.85) items.push([x, y, back, R * 0.72, Gc * 0.72, B * 0.72, -1.9, nx, ny]);
-    if (z < 0.42) {                                                                             // 靠近轮廓的地方补侧面（三层）
+    if (z < 0.42) {                                                                             // bù phần bên hông ở gần đường viền (ba lớp)
       for (const f of [0.25, 0.5, 0.75]) items.push([x, y, z + (back - z) * f, R * 0.85, Gc * 0.85, B * 0.85, 1.7, nx * 1.2, ny * 1.2]);
     }
-    if (Math.random() < 0.3) items.push([x, y, (z + back) / 2, R * 0.5, Gc * 0.5, B * 0.5, 2.4, 0, 0]);   // 头内部的深色填充
+    if (Math.random() < 0.3) items.push([x, y, (z + back) / 2, R * 0.5, Gc * 0.5, B * 0.5, 2.4, 0, 0]);   // phần lấp màu tối bên trong đầu
   }
   items.sort(() => Math.random() - 0.5);
   return { items, petal: gap * FACE_S * 2.4, rim: raw.rim || [], raw: pts };
 }
-const NPET = 36000;   // 花瓣最多数量（最多的一只猫约 3.4 万片，含侧面、后脑勺和内部填充）
+const NPET = 36000;   // số cánh hoa tối đa (bé nhiều nhất khoảng 34 nghìn cánh, gồm cả bên hông, gáy và phần lấp bên trong)
 const PT = {
   start: new Float32Array(NPET * 3), a: new Float32Array(NPET * 4), b: new Float32Array(NPET * 4),
   ca: new Float32Array(NPET * 4), cb: new Float32Array(NPET * 4), na: new Float32Array(NPET * 2), nb: new Float32Array(NPET * 2),
@@ -784,7 +784,7 @@ petalGeo.setAttribute('aNB', new THREE.BufferAttribute(PT.nb, 2));
 petalGeo.setAttribute('aSeed', new THREE.BufferAttribute(PT.seed, 1));
 const petalU = { uPetalA: { value: 0.2 }, uPetalB: { value: 0.2 } };
 
-// 树花里挑 420 朵：一部分沿猫头轮廓描边，其余在猫头后面围成花环
+// Chọn 420 bông từ hoa trên cây: một phần viền theo đầu mèo, phần còn lại xếp thành vòng hoa phía sau
 const RING = [...Array(NT).keys()].sort(() => Math.random() - 0.5).slice(0, 420);
 const ringPos = RING.map((s, k) => {
   const a = (k / RING.length) * TAU + rand(-0.05, 0.05), r = FACE_S * 1.22 + rand(-0.35, 0.35);
@@ -793,7 +793,7 @@ const ringPos = RING.map((s, k) => {
 const rimPick = weighted([[F.gyps, 6], [F.ePink, 4], [F.eWhite, 4], [F.rPink, 3], [F.rLychee, 3], [F.rLav, 2]]);
 RING.forEach((s, k) => { TF.face.set(ringPos[k], s * 3); TF.facePrev.set(ringPos[k], s * 3); TF.info[s * 3 + 2] = 1; });
 
-// 换猫：fresh = 第一次出现（新旧都设成这只猫）；否则旧脸 → 新脸
+// Đổi mèo: fresh = xuất hiện lần đầu (mặt cũ và mới đều là bé này); nếu không thì mặt cũ → mặt mới
 function writeFace(fd, fresh) {
   if (!fresh) {
     PT.a.set(PT.b); PT.ca.set(PT.cb); PT.na.set(PT.nb); petalU.uPetalA.value = petalU.uPetalB.value;
@@ -807,7 +807,7 @@ function writeFace(fd, fresh) {
     } else PT.b[k * 4 + 3] = 0;
   }
   petalU.uPetalB.value = fd.petal;
-  // 轮廓描花：最多 300 朵，其余回到花环
+  // Hoa viền: tối đa 300 bông, phần còn lại trở về vòng hoa
   const rimN = Math.min(fd.rim.length, 300, RING.length);
   const step = fd.rim.length / Math.max(rimN, 1);
   RING.forEach((s, k) => {
@@ -842,10 +842,10 @@ treeGeo.getAttribute('aFaceInfo').needsUpdate = true;
         float es = smoothstep(s2, s2 + 0.6, uSwap);
         vec4 T4 = mix(aA, aB, es);
         vec3 T = vec3(T4.x * ${FACE_S.toFixed(2)}, T4.y * ${FACE_S.toFixed(2)} + C.y, C.z + T4.z * ${FACE_DEPTH.toFixed(2)});
-        T.y += sin(uTime * 1.2 + T4.x * 2.0) * 0.02;                     // 呼吸
+        T.y += sin(uTime * 1.2 + T4.x * 2.0) * 0.02;                     // nhịp thở
         float cy = cos(uYaw), sy = sin(uYaw);
         vec3 d = T - C;
-        d.xz = vec2(cy * d.x + sy * d.z, -sy * d.x + cy * d.z);          // 左右转动
+        d.xz = vec2(cy * d.x + sy * d.z, -sy * d.x + cy * d.z);          // xoay trái / phải
         T = C + d;
         float swapFly = sin(es * 3.14159);
         T += swapFly * vec3(sin(aSeed * 41.0) * 1.4, cos(aSeed * 23.0) * 1.1, 1.2 * fract(aSeed * 7.0));
@@ -854,11 +854,11 @@ treeGeo.getAttribute('aFaceInfo').needsUpdate = true;
         vec3 p = mix(start, T, e) + fly * vec3(sin(aSeed * 19.0) * 2.0, 1.0 + cos(aSeed * 29.0), cos(aSeed * 13.0) * 1.5);
         float vis = es < 0.5 ? aA.w : aB.w;
         vA = e * vis;
-        // 实时光影：表面朝向 × 光源方向（光源缓慢移动）+ 边缘的粉色轮廓光
+        // Sáng tối theo thời gian thực: hướng bề mặt × hướng nguồn sáng (nguồn sáng di chuyển chậm) + viền sáng hồng ở mép
         vec2 n2 = clamp(mix(aNA, aNB, es), -0.99, 0.99);
         vec4 c4 = mix(aCA, aCB, es);
         vec3 N = vec3(n2, sqrt(max(0.0, 1.0 - dot(n2, n2))));
-        if (c4.a < 0.0) N.z = -N.z;                                       // 后脑勺的花瓣朝后
+        if (c4.a < 0.0) N.z = -N.z;                                       // cánh hoa ở gáy hướng ra sau
         N.xz = vec2(cy * N.x + sy * N.z, -sy * N.x + cy * N.z);
         vec3 L = normalize(vec3(-0.5 + 0.25 * sin(uTime * 0.25), 0.55, 0.7));
         float diff = max(dot(N, L), 0.0);
@@ -880,7 +880,7 @@ treeGeo.getAttribute('aFaceInfo').needsUpdate = true;
         float c = cos(vRot), s = sin(vRot);
         q = mat2(c, -s, s, c) * q;
         q.x /= vSq;
-        float yy = q.y + 0.06;                                            // 花瓣形状：根部圆、尖端窄
+        float yy = q.y + 0.06;                                            // dáng cánh hoa: gốc tròn, đầu nhọn
         float w = 0.27 * (1.0 - 0.5 * (yy + 0.5));
         float d = (q.x * q.x) / (w * w) + (yy * yy) / (0.44 * 0.44);
         if (d > 1.0 || vA < 0.02) discard;
@@ -893,7 +893,7 @@ treeGeo.getAttribute('aFaceInfo').needsUpdate = true;
   pts.frustumCulled = false; pts.renderOrder = 3;
   scene.add(pts);
 }
-// 猫头后面的柔和投影（让猫脸从背景里"浮"出来）
+// Bóng đổ mềm phía sau đầu mèo (giúp mặt mèo "nổi" lên khỏi nền)
 {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute([0.45, FACE_Y - 0.45, FACE_Z - 1.6], 3));
@@ -923,8 +923,8 @@ treeGeo.getAttribute('aFaceInfo').needsUpdate = true;
   scene.add(pts);
 }
 
-// ================= 照片花 =================
-// 所有小方图画进一张 2048 的贴图（12×12 格，每格 170 像素），全部加载完只上传一次
+// ================= Hoa ảnh =================
+// Mọi ảnh vuông nhỏ được vẽ vào một texture 2048 (12×12 ô, mỗi ô 170 điểm ảnh), tải xong hết mới đẩy lên một lần
 const PCOLS = 12, PCELL = 170, PSIZE = 2048;
 const photoCanvas = document.createElement('canvas');
 photoCanvas.width = photoCanvas.height = PSIZE;
@@ -954,12 +954,12 @@ const PH = {
   photo: new Float32Array(NP), idx: new Float32Array(NP), rot: new Float32Array(NP), motion: new Float32Array(NP * 4),
 };
 for (let i = 0; i < NP; i++) {
-  PH.skyXYZ.push(skySpot(3, 12));     // 照片花不放太远，避免变成灰色残影
+  PH.skyXYZ.push(skySpot(3, 12));     // không đặt hoa ảnh quá xa để tránh biến thành vệt xám
   PH.seed[i] = Math.random(); PH.photo[i] = i; PH.rot[i] = rand(-Math.PI, Math.PI);
   PH.idx[i] = any(PETAL_STYLES);
 }
 const phGeo = new THREE.BufferGeometry();
-// 每次聚成树时：每只猫随机选 3 张上树，其余落在树周围的地上
+// Mỗi lần tụ thành cây: chọn ngẫu nhiên 3 ảnh của mỗi bé mèo lên cây, phần còn lại rơi xuống đất quanh gốc
 function assignPhotos() {
   const pick = [];
   cats.forEach((c, ci) => {
@@ -974,7 +974,7 @@ function assignPhotos() {
       const s = slots[slotOf.get(i)];
       [tx, ty, tz] = s; PH.onTree[i] = 1; PH.order[i] = s[3];
     } else {
-      // 不上树的照片花：原地缩小消失，散开时再出现
+      // Hoa ảnh không lên cây: thu nhỏ và biến mất tại chỗ, khi tung hoa thì hiện lại
       [tx, ty, tz] = PH.skyXYZ[i];
       PH.onTree[i] = 0; PH.order[i] = rand(0.1, 0.8);
     }
@@ -994,7 +994,7 @@ phGeo.setAttribute('aRot', new THREE.BufferAttribute(PH.rot, 1));
 assignPhotos();
 
 const photoSize = (e, onTree) => lerp(1.05, onTree > 0.5 ? 0.62 : 0.0, e);
-const hoverU = { value: -1 };   // 被指到 / 鼠标悬停的照片花
+const hoverU = { value: -1 };   // hoa ảnh đang được chỉ vào / rê chuột lên
 {
   const k = (PCELL / PSIZE).toFixed(6);
   const m = new THREE.ShaderMaterial({
@@ -1007,7 +1007,7 @@ const hoverU = { value: -1 };   // 被指到 / 鼠标悬停的照片花
       void main() {
         float air, e, sky;
         vec3 p = flowerPos(position, air, e, sky);
-        p.z -= uFace * 12.0;                                       // 猫脸出现时退到更后面
+        p.z -= uFace * 12.0;                                       // khi mặt mèo xuất hiện thì lùi ra xa hơn
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         float size = revealAmt() * mix(1.05, aOnTree > 0.5 ? 0.62 : 0.0, e) * (1.0 + 0.2 * air) * (1.0 - 0.6 * uFace) * (abs(aPhoto - uHover) < 0.5 ? 1.45 : 1.0);
@@ -1058,7 +1058,7 @@ const hoverU = { value: -1 };   // 被指到 / 鼠标悬停的照片花
   scene.add(pts);
 }
 
-// 电脑这边算出照片花此刻的位置（和着色器算法一致），用来判断点中了哪朵
+// Tính vị trí hiện tại của hoa ảnh trên CPU (cùng thuật toán với shader) để biết đã bấm trúng bông nào
 function photoPos(i, out) {
   const t = shared.uTime.value, seed = PH.seed[i], order = PH.order[i], onTree = PH.onTree[i];
   const st = order * 0.35 + seed * 0.1, e = gss(st, st + 0.45, shared.uForm.value);
@@ -1078,7 +1078,7 @@ function pickPhoto(cx, cy, minRad = 0) {
   for (let i = 0; i < NP; i++) {
     const size = photoPos(i, tmpV);
     if (size < 0.1) continue;
-    if (PH.onTree[i] > 0.5 && shared.uForm.value > 0.9 && Math.sin(Math.atan2(tmpV.z - TREE_Z, tmpV.x)) < 0.1) continue;   // 树背面的点不到
+    if (PH.onTree[i] > 0.5 && shared.uForm.value > 0.9 && Math.sin(Math.atan2(tmpV.z - TREE_Z, tmpV.x)) < 0.1) continue;   // không bấm được hoa ở mặt sau của cây
     const dist = tmpV.distanceTo(camera.position);
     if (dist > 26) continue;
     tmpV.project(camera);
@@ -1087,35 +1087,35 @@ function pickPhoto(cx, cy, minRad = 0) {
     const rad = Math.max(size * shared.uScale.value / dist * 0.5 * 0.75, minRad);
     const dd = Math.hypot(sx - cx, sy - cy);
     if (dd < rad) {
-      const score = minRad ? dd : dist;             // 手势：选离指尖最近的；鼠标：重叠时选离镜头最近的
+      const score = minRad ? dd : dist;             // cử chỉ tay: chọn bông gần đầu ngón nhất; chuột: khi chồng nhau thì chọn bông gần ống kính nhất
       if (score < bestScore) { best = i; bestScore = score; }
     }
   }
   return best;
 }
 
-// ================= 珍珠串（一段段垂挂在树上）=================
+// ================= Chuỗi ngọc trai (từng đoạn rủ trên cây) =================
 {
   const pp = [], ps = [], pd = [], po = [];
-  const TIERS = 5, STEP = 0.12;                 // 5 层；珍珠间距
+  const TIERS = 5, STEP = 0.12;                 // 5 tầng; khoảng cách giữa các viên ngọc
   for (let t = 0; t < TIERS; t++) {
-    const h = 0.14 + t * 0.155;                   // 这一层挂在树的什么高度（0 底，1 顶）
+    const h = 0.14 + t * 0.155;                   // độ cao của tầng này trên cây (0 là gốc, 1 là ngọn)
     const r0 = (1 - h) * TREE_R + 0.16;
-    const swags = Math.max(4, Math.round((TAU * r0) / 1.7));   // 一圈分成几段
+    const swags = Math.max(4, Math.round((TAU * r0) / 1.7));   // chia một vòng thành mấy đoạn
     const phase = t * 0.7;
     for (let s = 0; s < swags; s++) {
       const a0 = phase + (s / swags) * TAU, a1 = phase + ((s + 1) / swags) * TAU;
-      const sag = 0.28 + 0.12 * (1 - h);                       // 每段中间下垂多少
+      const sag = 0.28 + 0.12 * (1 - h);                       // mỗi đoạn rủ xuống bao nhiêu ở giữa
       const len = r0 * (a1 - a0) * 1.08;
       const n = Math.max(6, Math.round(len / STEP));
       for (let k = 0; k <= n; k++) {
         const f = k / n;
         const y = TREE_BOTTOM + h * TREE_H - Math.sin(f * Math.PI) * sag;
         const hy = (y - TREE_BOTTOM) / TREE_H;
-        const r = (1 - hy) * TREE_R + 0.16;                    // 越往下树越粗，珍珠贴着树面
+        const r = (1 - hy) * TREE_R + 0.16;                    // càng xuống dưới cây càng to, ngọc áp sát bề mặt cây
         const a = a0 + (a1 - a0) * f;
         pp.push(Math.cos(a) * r, y, Math.sin(a) * r);
-        ps.push(k === 0 ? 0.21 : rand(0.14, 0.17));            // 挂点那颗稍大
+        ps.push(k === 0 ? 0.21 : rand(0.14, 0.17));            // viên ở điểm treo hơi lớn hơn
         pd.push(Math.random()); po.push(h);
       }
     }
@@ -1136,13 +1136,13 @@ function pickPhoto(cx, cy, minRad = 0) {
         float a = uTreeRot;
         p.xz = mat2(cos(a), sin(a), -sin(a), cos(a)) * p.xz;
         p.z += ${TREE_Z.toFixed(2)};
-        float o = (0.04 + aOrder * 0.92) * 0.35 + 0.5;          // 这一层的花落定后再出现
+        float o = (0.04 + aOrder * 0.92) * 0.35 + 0.5;          // xuất hiện sau khi hoa của tầng này đã vào chỗ
         float show = smoothstep(o, o + 0.05, uForm);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = aSize * uPR * uScale / -mv.z * show;
         vA = show;
-        vTw = pow(max(0.0, sin(uTime * (0.6 + aSeed * 1.2) + aSeed * 40.0)), 24.0);   // 偶尔闪一下
+        vTw = pow(max(0.0, sin(uTime * (0.6 + aSeed * 1.2) + aSeed * 40.0)), 24.0);   // thỉnh thoảng loé lên một cái
       }
     `,
     fragmentShader: /* glsl */`
@@ -1151,9 +1151,9 @@ function pickPhoto(cx, cy, minRad = 0) {
         vec2 q = gl_PointCoord - 0.5;
         float d = length(q);
         if (d > 0.5 || vA < 0.02) discard;
-        vec3 col = vec3(0.97, 0.91, 0.92) * (0.72 + 0.28 * (1.0 - d * 1.8));       // 珍珠本体：中间亮、边缘暗
-        col = mix(col, vec3(0.93, 0.78, 0.85), smoothstep(0.28, 0.5, d) * 0.55);    // 边缘泛一点粉色光泽
-        col += vec3(1.0) * smoothstep(0.13, 0.0, length(q - vec2(-0.14, -0.14))) * 0.55;   // 左上角高光
+        vec3 col = vec3(0.97, 0.91, 0.92) * (0.72 + 0.28 * (1.0 - d * 1.8));       // thân viên ngọc: giữa sáng, mép tối
+        col = mix(col, vec3(0.93, 0.78, 0.85), smoothstep(0.28, 0.5, d) * 0.55);    // mép ánh chút sắc hồng
+        col += vec3(1.0) * smoothstep(0.13, 0.0, length(q - vec2(-0.14, -0.14))) * 0.55;   // điểm sáng ở góc trên bên trái
         col += vec3(1.0, 0.95, 0.9) * vTw * 0.5;
         gl_FragColor = vec4(col, 1.0);
       }
@@ -1164,7 +1164,7 @@ function pickPhoto(cx, cy, minRad = 0) {
   scene.add(pts);
 }
 
-// ================= 树顶：一朵发光的白荔枝玫瑰 + 柔光 + 十字星芒 =================
+// ================= Ngọn cây: một đoá hồng trắng White Litchi phát sáng + ánh sáng dịu + tia sao chữ thập =================
 {
   const TOP = [0, TREE_BOTTOM + TREE_H + 0.32, TREE_Z];
   const one = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(TOP, 3)); return g; };
@@ -1174,13 +1174,13 @@ function pickPhoto(cx, cy, minRad = 0) {
     void main() {
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
       gl_Position = projectionMatrix * mv;
-      float pop = uStar * (1.0 + 0.25 * sin(uStar * 3.14159));          // 绽放时稍微放大一下再回来
+      float pop = uStar * (1.0 + 0.25 * sin(uStar * 3.14159));          // khi nở thì phóng to một chút rồi trở lại
       gl_PointSize = ${size.toFixed(2)} * pop * uPR * uScale / -mv.z;
       vS = uStar;
     }
   `;
   const add = (mat, order) => { const p = new THREE.Points(one(), mat); p.frustumCulled = false; p.renderOrder = order; scene.add(p); };
-  // 背后的柔光（轻轻呼吸）
+  // Ánh sáng dịu phía sau (nhấp nhô nhẹ)
   add(new THREE.ShaderMaterial({
     uniforms: shared, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: vs(3.2),
@@ -1195,7 +1195,7 @@ function pickPhoto(cx, cy, minRad = 0) {
       }
     `,
   }), 5);
-  // 白荔枝玫瑰
+  // Hoa hồng trắng White Litchi
   add(new THREE.ShaderMaterial({
     uniforms: { ...shared, uAtlas: { value: sharp } }, depthWrite: true,
     vertexShader: vs(1.15),
@@ -1209,13 +1209,13 @@ function pickPhoto(cx, cy, minRad = 0) {
         float r = sin(uTime * 0.4) * 0.15;
         q = mat2(cos(r), -sin(r), sin(r), cos(r)) * q + 0.5;
         if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) discard;
-        vec4 t = texture2D(uAtlas, vec2((1.0 + q.x) / 4.0, 1.0 - (1.0 + q.y) / 3.0));   // 第 2 行第 2 格：白荔枝
+        vec4 t = texture2D(uAtlas, vec2((1.0 + q.x) / 4.0, 1.0 - (1.0 + q.y) / 3.0));   // hàng 2 ô 2: hồng trắng White Litchi
         if (t.a < 0.45) discard;
-        gl_FragColor = vec4(t.rgb * vec3(0.97, 0.9, 0.92), 1.0);          // 不提亮、带一点粉，花瓣层次才显得出来
+        gl_FragColor = vec4(t.rgb * vec3(0.97, 0.9, 0.92), 1.0);          // không tăng sáng, pha chút hồng để thấy rõ từng lớp cánh
       }
     `,
   }), 6);
-  // 十字星芒（缓慢旋转、闪烁）
+  // Tia sao chữ thập (xoay chậm, lấp lánh)
   add(new THREE.ShaderMaterial({
     uniforms: shared, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: vs(4.6),
@@ -1231,14 +1231,14 @@ function pickPhoto(cx, cy, minRad = 0) {
         vec2 q45 = mat2(0.7071, -0.7071, 0.7071, 0.7071) * q;
         float r = ray(q, 140.0, 0.5) + ray(q.yx, 140.0, 0.5) + 0.5 * (ray(q45, 180.0, 0.28) + ray(q45.yx, 180.0, 0.28));
         float tw = 0.75 + 0.25 * sin(uTime * 2.1);
-        r *= smoothstep(0.1, 0.22, length(q));                 // 中心让给花，星芒从花瓣外面才开始
+        r *= smoothstep(0.1, 0.22, length(q));                 // nhường phần giữa cho hoa, tia sao bắt đầu từ bên ngoài cánh hoa
         gl_FragColor = vec4(1.0, 0.96, 0.92, r * 0.45 * tw * vS);
       }
     `,
   }), 8);
 }
 
-// ================= 飘落的花瓣 =================
+// ================= Cánh hoa rơi =================
 {
   const pp = [], ps = [];
   for (let k = 0; k < 90; k++) { pp.push(rand(-16, 16), rand(-6, 8), rand(-8, 6)); ps.push(Math.random()); }
@@ -1279,7 +1279,7 @@ function pickPhoto(cx, cy, minRad = 0) {
   scene.add(pts);
 }
 
-// ================= 飘雪 =================
+// ================= Tuyết rơi =================
 {
   const N = isSmall ? 600 : 1100;
   const pp = [], ps = [];
@@ -1295,13 +1295,13 @@ function pickPhoto(cx, cy, minRad = 0) {
       varying float vSeed;
       void main() {
         vec3 p = position;
-        p.y = mod(p.y - uTime * (0.35 + aSeed * 0.45) + 5.0, 17.0) - 5.0;        // 往下飘，到底了从上面重新落
+        p.y = mod(p.y - uTime * (0.35 + aSeed * 0.45) + 5.0, 17.0) - 5.0;        // rơi xuống dưới, chạm đáy thì bắt đầu lại từ trên
         p.x += sin(uTime * (0.5 + aSeed) + aSeed * 30.0) * 0.6 + uDrift * 0.4 * (0.5 + aSeed);
         p.x = mod(p.x + 20.0, 40.0) - 20.0;
         p.z += cos(uTime * 0.4 + aSeed * 17.0) * 0.4;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        float big = step(0.93, aSeed);                                             // 少数大雪花
+        float big = step(0.93, aSeed);                                             // một số ít bông tuyết lớn
         gl_PointSize = (0.05 + aSeed * 0.07 + big * 0.12) * uPR * uScale / -mv.z;
         vSeed = aSeed;
       }
@@ -1321,9 +1321,9 @@ function pickPhoto(cx, cy, minRad = 0) {
   scene.add(pts);
 }
 
-// ================= 界面：大图查看器、猫脸卡片、提示 =================
+// ================= Giao diện: xem ảnh lớn, thẻ mặt mèo, thông báo =================
 const $ = (s) => document.querySelector(s);
-// 大图预加载：手指 / 鼠标指到某朵照片花时就开始在后台加载
+// Tải trước ảnh lớn: bắt đầu tải ngầm khi ngón tay / chuột chỉ vào một hoa ảnh
 const preloaded = new Map();
 function preload(url) {
   if (!preloaded.has(url)) { const im = new Image(); im.decoding = 'async'; im.src = url; preloaded.set(url, im); }
@@ -1349,12 +1349,12 @@ const viewer = {
     this.el.querySelector('.nm').textContent = p.name;
     this.el.querySelector('.ct').textContent = `${this.pos + 1} / ${this.list.length}`;
     if (NO_PHOTO) { img.removeAttribute('src'); return; }
-    // 图片解码好再显示卡片，避免先空白再跳出
+    // Giải mã ảnh xong mới hiện thẻ, tránh trống một lúc rồi ảnh mới bật ra
     const tmp = preload(p.l);
     card.style.visibility = 'hidden';
     const done = () => { img.src = p.l; card.style.visibility = 'visible'; card.style.animation = 'none'; card.offsetHeight; card.style.animation = ''; };
     (tmp.decode ? tmp.decode() : Promise.resolve()).then(done, done);
-    preload(allPhotos[this.list[(this.pos + 1) % this.list.length]].l);     // 顺便预载下一张
+    preload(allPhotos[this.list[(this.pos + 1) % this.list.length]].l);     // tiện thể tải trước ảnh tiếp theo
   },
   step(d) { this.pos = (this.pos + d + this.list.length) % this.list.length; this.render(); },
   close() { this.el.classList.remove('open'); this.open = false; this.byPinch = false; },
@@ -1377,13 +1377,13 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-// ================= 状态：开场 → 花树 / 满天花 / 猫脸 =================
-// 开场：天上飘满花和照片花 → 约 1.2 秒后盘旋聚成花树（6 秒）→ 点亮星星，祝福淡入
+// ================= Trạng thái: mở màn → cây hoa / trời hoa / mặt mèo =================
+// Mở màn: trời đầy hoa và hoa ảnh → sau khoảng 1,2 giây thì xoáy tụ thành cây (6 giây) → thắp sáng ngôi sao, lời chúc hiện dần
 const titleEl = $('#title');
-// ================= 🐱 加入你的猫 =================
+// ================= 🐱 Thêm mèo của bạn =================
 const catPanel = setupPanel({ myCats: cats.filter((c) => c.local) });
 
-// ================= 树下的 Q 版小猫：访问者加入的每只猫，按品种画一只坐在树下 =================
+// ================= Mèo chibi dưới gốc cây: mỗi bé người xem thêm vào được vẽ theo giống, ngồi dưới cây =================
 const sitLayer = document.getElementById('sitcats');
 const sitCats = cats.slice(0, 9).map((c, i, arr) => {
   const q = c.q || { breed: 'photo', opts: {} };
@@ -1394,7 +1394,7 @@ const sitCats = cats.slice(0, 9).map((c, i, arr) => {
   el.innerHTML = drawCat(spec, 'sc' + i);
   el.querySelectorAll('.bob, .tail, .blink').forEach((n) => (n.style.animationDelay = `${-i * 0.37}s`));
   sitLayer.appendChild(el);
-  const gap = Math.min(PORTRAIT ? 0.98 : 1.5, (PORTRAIT ? 6.5 : 10) / Math.max(arr.length, 1));   // 横向等间距排开，猫多了就挤近一点
+  const gap = Math.min(PORTRAIT ? 0.98 : 1.5, (PORTRAIT ? 6.5 : 10) / Math.max(arr.length, 1));   // xếp cách đều theo chiều ngang, nhiều mèo thì ngồi sát lại
   const x = (i - (arr.length - 1) / 2) * gap;
   const z = TREE_Z + Math.sqrt(Math.max(0, 4.6 * 4.6 - x * x)) * 0.62 + (i % 2 ? -0.25 : 0.25);
   return { el, x, z, y: GROUND + 0.12, s: q.opts.kitten ? 0.78 : 1 };
@@ -1418,7 +1418,7 @@ function updateSitCats(now) {
     c.el.style.width = (h * 0.91) + 'px'; c.el.style.height = h + 'px';
     c.el.style.zIndex = Math.round(1000 - dist * 10);
   }
-  if (now > nextHop) {                                                   // 每隔几秒随机一只蹦一下
+  if (now > nextHop) {                                                   // cứ vài giây lại có một bé ngẫu nhiên nhảy lên
     nextHop = now + rand(2.5, 5);
     const c = sitCats[Math.floor(Math.random() * sitCats.length)].el;
     c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop');
@@ -1427,52 +1427,52 @@ function updateSitCats(now) {
 if (!REC) track('view');
 $('#cbtn').onclick = () => catPanel.open();
 
-// ================= 圣诞彩蛋：花瓣烟花 =================
-// 12 月 24 日晚上 6 点到 12 月 25 日全天：花树聚好时放「花之章」，之后每到整点放「真实烟花」；双击两种轮流；网址加 ?fireworks 随时预览
+// ================= Bất ngờ Giáng Sinh: pháo hoa cánh hoa =================
+// Từ 18 giờ ngày 24/12 đến hết ngày 25/12: khi cây đã tụ xong thì bắn "Chương hoa", sau đó cứ đầu mỗi giờ bắn "Pháo hoa thật"; nhấp đúp thì hai loại luân phiên; thêm ?fireworks vào địa chỉ để xem trước bất cứ lúc nào
 const fireworks = createFireworks(THREE, scene, camera, shared, { bottom: TREE_BOTTOM, top: TREE_BOTTOM + TREE_H, z: TREE_Z, scale: MINI ? 1 : 1.5, atlas: sharp });
 const xmasNow = () => params.has('fireworks') || isXmas();
 let fwOpened = false, fwHour = '';
 function checkFireworks() {
   if (REC || mode !== 'tree' || !xmasNow()) return;
   const d = new Date(), key = d.toDateString() + d.getHours();
-  if (!fwOpened) { fwOpened = true; fwHour = key; setTimeout(() => fireworks.launch(params.get('fireworks') === 'real' ? 'real' : undefined), 1200); }   // ?fireworks=real 直接看真实烟花
+  if (!fwOpened) { fwOpened = true; fwHour = key; setTimeout(() => fireworks.launch(params.get('fireworks') === 'real' ? 'real' : undefined), 1200); }   // ?fireworks=real để xem thẳng pháo hoa thật
   else if (d.getMinutes() === 0 && key !== fwHour) { fwHour = key; fireworks.launch('real'); }
 }
 setInterval(checkFireworks, 5000);
 if (!MINI) renderer.domElement.addEventListener('dblclick', () => { if (xmasNow() && mode === 'tree' && !viewer.open) fireworks.launch(); });
 
-// ================= 桌面 mini 版的交互 =================
+// ================= Thao tác của bản mini =================
 if (MINI) {
   const tauriWin = () => window.__TAURI__ && window.__TAURI__.window.getCurrentWindow();
-  renderer.domElement.addEventListener('mousedown', (e) => { if (e.button === 0 && e.detail === 1 && tauriWin()) tauriWin().startDragging(); });   // 按住拖动窗口
-  renderer.domElement.addEventListener('dblclick', () => {                     // 双击散开 / 聚合；圣诞期间双击花树放烟花
+  renderer.domElement.addEventListener('mousedown', (e) => { if (e.button === 0 && e.detail === 1 && tauriWin()) tauriWin().startDragging(); });   // giữ chuột để kéo cửa sổ
+  renderer.domElement.addEventListener('dblclick', () => {                     // nhấp đúp để tung hoa / tụ lại; dịp Giáng Sinh nhấp đúp vào cây để bắn pháo hoa
     if (xmasNow() && mode === 'tree') fireworks.launch();
     else mode === 'tree' ? goSky() : goTree();
   });
   $('#minix').onclick = () => (tauriWin() ? tauriWin().close() : ($('#minix').style.display = 'none'));
-  // 自动更新：打开 8 秒后去 GitHub 看有没有新版本；有的话花树下方出现「✨ 有新版本，点击更新」，点了才更新，不会强制
+  // Cập nhật: mở được 8 giây thì lên GitHub xem có bản mới không; nếu có, dưới cây hiện "✨ Có bản mới, bấm để cập nhật", bấm mới cập nhật chứ không ép buộc
   if (window.__TAURI__ && window.__TAURI__.updater) setTimeout(async () => {
     try {
       const update = await window.__TAURI__.updater.check();
       if (!update) return;
-      const b = document.createElement('button'); b.id = 'upd'; b.textContent = `✨ 有新版本 ${update.version}，点击更新`;
+      const b = document.createElement('button'); b.id = 'upd'; b.textContent = `✨ Có bản mới ${update.version}, bấm để cập nhật`;
       document.body.appendChild(b); b.classList.add('show');
       b.onclick = async () => {
-        b.onclick = null; b.textContent = '正在下载更新…';
-        try { await update.downloadAndInstall(); b.textContent = '装好了，正在重新打开…'; await window.__TAURI__.process.relaunch(); }
-        catch (e) { b.textContent = '更新没成功，稍后再试'; setTimeout(() => b.remove(), 4000); }
+        b.onclick = null; b.textContent = 'Đang tải bản cập nhật…';
+        try { await update.downloadAndInstall(); b.textContent = 'Đã cài xong, đang mở lại…'; await window.__TAURI__.process.relaunch(); }
+        catch (e) { b.textContent = 'Cập nhật chưa được, hãy thử lại sau'; setTimeout(() => b.remove(), 4000); }
       };
-    } catch (e) { /* 没网或连不上 GitHub：什么都不显示，下次打开再试 */ }
+    } catch (e) { /* không có mạng hoặc không kết nối được GitHub: không hiện gì, lần mở sau thử lại */ }
   }, 8000);
 }
 
-// ================= 白天 / 夜晚 =================
+// ================= Ban ngày / ban đêm =================
 const blackoutEl = $('#blackout');
-let night = MINI || params.has('night') || (!params.has('day') && (REC || localStorage.getItem('catmas-night') !== '0'));   // 公开版默认夜晚
+let night = MINI || params.has('night') || (!params.has('day') && (REC || localStorage.getItem('catmas-night') !== '0'));   // bản công khai mặc định là ban đêm
 const DAY_FOG = new THREE.Color('#e6c4c8'), NIGHT_FOG = new THREE.Color('#2b2540');
 function applyNight() {
   document.body.classList.toggle('night', night);
-  const b = $('#nbtn'); b.textContent = night ? '☀️' : '🌙'; b.title = night ? '切换到白天' : '切换到夜晚';
+  const b = $('#nbtn'); b.textContent = night ? '☀️' : '🌙'; b.title = night ? 'Chuyển sang ban ngày' : 'Chuyển sang ban đêm';
 }
 shared.uNight.value = night ? 1 : 0;
 applyNight();
@@ -1488,7 +1488,7 @@ function tw(name, to, dur) { Object.assign(tweens[name], { from: uOf[name].value
 
 function goTree() {
   if (mode === 'intro' || mode === 'tree') return;
-  if (shared.uForm.value < 0.02) assignPhotos();      // 照片花都在天上时，换一批上树
+  if (shared.uForm.value < 0.02) assignPhotos();      // khi mọi hoa ảnh đều ở trên trời thì đổi loạt ảnh khác lên cây
   mode = 'tree';
   tw('face', 0, 2.0); tw('form', 1, 2.2);
   catcard.classList.remove('show');
@@ -1520,7 +1520,7 @@ $('#replay').onclick = () => {
   assignPhotos();
 };
 
-// ---- 键盘 & 鼠标 ----
+// ---- Bàn phím & chuột ----
 addEventListener('keydown', (e) => {
   if (viewer.open) {
     if (e.key === 'Escape') viewer.close();
@@ -1557,7 +1557,7 @@ addEventListener('resize', () => {
   shared.uScale.value = projScale();
 });
 
-// ================= 手势 + 识别猫（在后台线程里运行，不占用动画；画面只在本机处理，不上传）=================
+// ================= Cử chỉ tay + nhận diện mèo (chạy ở luồng nền, không chiếm hoạt ảnh; hình chỉ xử lý trên máy này, không tải lên) =================
 const G = {
   on: false, worker: null, ready: null, busy: false, pending: false, video: $('#camvideo'),
   lastRec: 0, lastDet: 0, catHits: 0, lastCat: -99,
@@ -1565,14 +1565,14 @@ const G = {
 };
 let treeRotVel = 0, skyRotVel = 0, skyPush = 0, windBoost = 0, faceYawVel = 0, faceYawPush = 0;
 
-// 捏合看照片：不用瞄准，按打乱的顺序一张张看
+// Chụm ngón tay để xem ảnh: không cần nhắm, xem lần lượt theo thứ tự đã xáo
 const photoOrder = [...Array(NP).keys()].sort(() => Math.random() - 0.5);
 let photoCursor = -1;
 function nextPhoto() {
   if (!NP) return;
   photoCursor = (photoCursor + 1) % NP;
   viewer.show(photoOrder[photoCursor], true);
-  if (!NO_PHOTO) preload(allPhotos[photoOrder[(photoCursor + 1) % NP]].l);   // 预载下一张
+  if (!NO_PHOTO) preload(allPhotos[photoOrder[(photoCursor + 1) % NP]].l);   // tải trước ảnh tiếp theo
 }
 
 function startWorker() {
@@ -1585,7 +1585,7 @@ function startWorker() {
       else if (m.type === 'error') fail(new Error(m.message));
       else if (m.type === 'result') { G.pending = false; handleResult(m); }
     };
-    G.worker.onerror = (e) => fail(new Error(e.message || '后台线程出错'));
+    G.worker.onerror = (e) => fail(new Error(e.message || 'Lỗi luồng xử lý nền'));
   });
   G.worker.postMessage({ type: 'init' });
   return G.ready;
@@ -1593,10 +1593,10 @@ function startWorker() {
 
 $('#gbtn').onclick = async () => {
   const btn = $('#gbtn');
-  if (G.on) {                                       // 关闭：停掉摄像头
+  if (G.on) {                                       // tắt: dừng camera
     G.video.srcObject && G.video.srcObject.getTracks().forEach((t) => t.stop());
     G.video.srcObject = null; G.on = false; G.stable = 'None'; G.cand = 'None';
-    btn.classList.remove('on'); btn.textContent = '✋'; btn.title = '开启手势';
+    btn.classList.remove('on'); btn.textContent = '✋'; btn.title = 'Bật điều khiển bằng tay';
     return;
   }
   if (G.busy) return;
@@ -1610,20 +1610,20 @@ $('#gbtn').onclick = async () => {
     G.video.srcObject = stream;
     await G.video.play();
     G.on = true; G.pending = false;
-    btn.textContent = '✋'; btn.classList.add('on'); btn.title = '关闭手势';
+    btn.textContent = '✋'; btn.classList.add('on'); btn.title = 'Tắt điều khiển bằng tay';
   } catch (err) {
     console.error(err);
     btn.textContent = '✋';
     if (G.worker && !G.on) { G.worker.terminate(); G.worker = null; G.ready = null; }
-    toast(err && err.name === 'NotAllowedError' ? '没有拿到摄像头权限' : '手势启动失败：' + (err && err.message ? err.message : err));
+    toast(err && err.name === 'NotAllowedError' ? 'Chưa được cấp quyền dùng camera' : 'Không bật được điều khiển bằng tay: ' + (err && err.message ? err.message : err));
   }
   G.busy = false;
 };
 
 function onGesture(g) {
   if (mode === 'intro') return;
-  if (viewer.open) {                                    // 正在看照片
-    if (g === 'Pinch') nextPhoto();                     // 再捏一下：下一张
+  if (viewer.open) {                                    // đang xem ảnh
+    if (g === 'Pinch') nextPhoto();                     // chụm lần nữa: ảnh tiếp theo
     else if (g === 'Open_Palm' || g === 'Closed_Fist') viewer.close();
     return;
   }
@@ -1640,22 +1640,22 @@ function handleResult(m) {
   if (!m.hand) {
     G.lastX = null; G.cand = 'None';
   } else {
-    // m.hand 里依次是：手腕、拇指尖、食指中关节、食指尖、中指根
+    // m.hand lần lượt gồm: cổ tay, đầu ngón cái, khớp giữa ngón trỏ, đầu ngón trỏ, gốc ngón giữa
     const [wrist, thumb, indexMid, indexTip, midBase] = m.hand;
     let name = m.name || 'None';
     const size = dist2(wrist, midBase);
     const pinch = dist2(thumb, indexTip) / size < 0.3 && dist2(indexTip, wrist) > dist2(indexMid, wrist);
     if (pinch && name !== 'Closed_Fist') name = 'Pinch';
     if (name !== G.cand) { G.cand = name; G.candSince = now; }
-    const hold = name === 'Pinch' ? 0.15 : 0.25;          // 手势保持这么久才算数，避免误触
+    const hold = name === 'Pinch' ? 0.15 : 0.25;          // phải giữ cử chỉ đủ lâu mới tính, tránh nhận nhầm
     if (now - G.candSince > hold && G.stable !== name) { G.stable = name; onGesture(name); }
-    // 连续动作：张开手掌左右移动 = 吹风；竖食指左右移动 = 转树（画面是镜像的，x 要翻转）
+    // Động tác liên tục: xoè tay đưa trái phải = thổi gió; giơ ngón trỏ đưa trái phải = xoay cây (hình bị lật gương nên phải đảo x)
     const hx = 1 - midBase[0];
     if (G.lastX !== null) {
       const dx = hx - G.lastX;
       if (G.stable === 'Open_Palm' && mode === 'sky') { skyRotVel += dx * 6; windBoost = Math.min(windBoost + Math.abs(dx) * 8, 1.5); }
       if (G.stable === 'Pointing_Up' && mode === 'tree') treeRotVel += dx * 25;
-      if (G.stable === 'Pointing_Up' && mode === 'face') faceYawVel += dx * 14;   // 猫脸状态：竖食指左右移动 = 转猫头
+      if (G.stable === 'Pointing_Up' && mode === 'face') faceYawVel += dx * 14;   // khi đang ở mặt mèo: giơ ngón trỏ đưa trái phải = xoay đầu mèo
     }
     G.lastX = hx;
   }
@@ -1668,7 +1668,7 @@ function handleResult(m) {
   }
 }
 
-// 每秒约 14 次，把摄像头画面缩小后交给后台线程（上一帧没算完就跳过，不排队）
+// Khoảng 14 lần mỗi giây, thu nhỏ hình camera rồi giao cho luồng nền (khung trước chưa tính xong thì bỏ qua, không xếp hàng)
 function updateGestures(now) {
   if (!G.on || G.pending || G.video.readyState < 2 || now - G.lastRec < 0.07) return;
   G.lastRec = now; G.pending = true;
@@ -1679,24 +1679,24 @@ function updateGestures(now) {
     .catch(() => { G.pending = false; });
 }
 
-// ?sky / ?face=N：只用于检查，跳过开场
+// ?sky / ?face=N: chỉ dùng để kiểm tra, bỏ qua mở màn
 if (params.has('sky') || params.has('face')) {
   mode = 'sky'; titleEl.style.opacity = 1; camera.position.set(0, 1.5, 18.5);
   if (params.has('face')) goFace((parseInt(params.get('face'), 10) || 1) - 1);
 }
 
-// ================= 每一帧 =================
+// ================= Mỗi khung hình =================
 let pixelRatio = DPR;
 const perf = { t: 0, n: 0 };
-// 竖屏时镜头自动拉远，保证花树和树下 7 只小猫都在画面里
+// Khi màn hình dọc, máy quay tự lùi ra xa để cả cây hoa và 7 chú mèo dưới gốc đều nằm trong khung hình
 camera.position.z = fitZ() + 2;
 if (REC) document.body.classList.add('rec');
-// 录制模式：开场多留一点满天花飘雪的时间，聚成树也稍慢一点
-// 录制时可以用网址参数调整：d = 满天花停留几秒，g = 聚成树用几秒，c = 小猫第几秒出场
+// Chế độ quay: mở màn giữ trời hoa tuyết rơi lâu hơn một chút, tụ thành cây cũng chậm hơn
+// Khi quay có thể chỉnh bằng tham số địa chỉ: d = trời hoa giữ mấy giây, g = tụ thành cây mất mấy giây, c = mèo xuất hiện ở giây thứ mấy
 const INTRO_D = REC ? (+params.get('d') || 3.4) : 3.4, INTRO_G = REC ? (+params.get('g') || 3.6) : 3.0;
 const CATS_AT = REC && params.has('c') ? +params.get('c') : 0;
 let recT = 0;
-await Promise.race([photosReady, new Promise((ok) => setTimeout(ok, 6000))]);   // 照片准备好再开场，避免中途卡一下
+await Promise.race([photosReady, new Promise((ok) => setTimeout(ok, 6000))]);   // ảnh sẵn sàng rồi mới mở màn, tránh giật giữa chừng
 startAt = performance.now();
 const clock = new THREE.Clock();
 let last = 0, frameNo = 0;
@@ -1722,7 +1722,7 @@ function frame() {
     }
   } else {
     shared.uReveal.value = 1; blackoutEl.style.opacity = 0;
-    titleEl.style.opacity = Math.min(1, (+titleEl.style.opacity || 0) + dt * 0.7);   // 开场结束后继续淡入到完全显示
+    titleEl.style.opacity = Math.min(1, (+titleEl.style.opacity || 0) + dt * 0.7);   // sau khi mở màn xong thì tiếp tục hiện dần đến khi rõ hẳn
     windTarget = mode === 'sky' ? 0.35 : 0.2;
     for (const name of ['form', 'face', 'swap']) {
       const w = tweens[name];
@@ -1737,11 +1737,11 @@ function frame() {
   shared.uTreeRot.value += dt * 0.12 + treeRotVel * dt; treeRotVel *= 0.92;
   skyPush += skyRotVel * dt; skyRotVel *= 0.95; skyPush *= 0.992;
   shared.uSkyRot.value = now * 0.045 + skyPush;
-  shared.uNight.value += ((night ? 1 : 0) - shared.uNight.value) * Math.min(1, dt * 1.6);   // 白天⇄夜晚 慢慢过渡
+  shared.uNight.value += ((night ? 1 : 0) - shared.uNight.value) * Math.min(1, dt * 1.6);   // ban ngày ⇄ ban đêm chuyển từ từ
   shared.uFog.value.copy(DAY_FOG).lerp(NIGHT_FOG, shared.uNight.value);
   faceYawPush += faceYawVel * dt; faceYawVel *= 0.9; faceYawPush = Math.max(-0.7, Math.min(0.7, faceYawPush)) * 0.996;
   shared.uYaw.value = Math.sin(now * 0.3) * 0.55 + mouse.x * 0.25 + faceYawPush;
-  // 自动降画质：最近 2 秒平均每帧超过 25 毫秒，就降低一点清晰度
+  // Tự giảm chất lượng: nếu 2 giây gần nhất trung bình mỗi khung quá 25 mili giây thì giảm độ nét một chút
   perf.t += dt; perf.n++;
   if (perf.t > 2 && !REC) {
     if (perf.t / perf.n > 0.025 && pixelRatio > 1) {
@@ -1751,7 +1751,7 @@ function frame() {
     perf.t = 0; perf.n = 0;
   }
 
-  if (MINI) { mouse.x = 0; mouse.y = 0; }                // mini 版：拖动窗口时画面不跟着鼠标晃
+  if (MINI) { mouse.x = 0; mouse.y = 0; }                // bản mini: khi kéo cửa sổ, hình không lắc theo chuột
   camera.position.x += (mouse.x * 1.0 - camera.position.x) * 0.03;
   camera.position.y += (camY - mouse.y * 0.5 - camera.position.y) * 0.05;
   camera.position.z += (camZ - camera.position.z) * 0.08;
@@ -1763,7 +1763,7 @@ function frame() {
   if (!REC) requestAnimationFrame(frame);
 }
 if (REC) {
-  // 录制模式：Python 每调用一次 __step，时间前进 1/30 秒并画一帧；CSS 动画（小猫摇尾巴、云飘动）也同步到同一个时间
+  // Chế độ quay: mỗi lần Python gọi __step, thời gian tiến 1/30 giây và vẽ một khung; hoạt ảnh CSS (mèo vẫy đuôi, mây trôi) cũng đồng bộ theo cùng mốc thời gian
   const syncCSS = () => {
     for (const a of document.getAnimations()) {
       if (a.__t0 === undefined) a.__t0 = a.animationName === 'cathop' ? recT : 0;

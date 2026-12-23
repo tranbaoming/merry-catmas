@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "允许网页拖动窗口、关闭窗口、检查和安装更新",
+  "description": "Cho phép trang web kéo cửa sổ, đóng cửa sổ, kiểm tra và cài đặt bản cập nhật",
   "windows": [
     "main"
   ],

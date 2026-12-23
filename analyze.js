@@ -1,5 +1,5 @@
-// 🔍 从猫的照片里识别：毛色、花纹（纯色 / 白色搭配 / 三花 / 玳瑁 / 虎斑 / 重点色）、眼睛颜色、长毛还是短毛
-// 全部在浏览器本地计算，照片不上传。detect / segment 由调用方传入（来自 photo-worker.js）
+// 🔍 Nhận diện từ ảnh mèo: màu lông, hoa văn (một màu / phối trắng / tam thể / đồi mồi / vằn / colorpoint), màu mắt, lông dài hay lông ngắn
+// Tính toán hoàn toàn trong trình duyệt, không tải ảnh lên. detect / segment do bên gọi truyền vào (từ photo-worker.js)
 
 const toHex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const L = (p) => 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2];
@@ -9,7 +9,7 @@ function hsv(p) {
   if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   return [(h * 60 + 360) % 360, mx ? d / mx : 0, mx];
 }
-// 给一种毛色分类
+// Phân loại cho một màu lông
 function kind(p) {
   const [h, s, v] = hsv(p), l = L(p);
   if (l > 175 && s < 0.22) return 'white';
@@ -36,7 +36,7 @@ function kmeans(px, k, iters = 10) {
   return { C, lab };
 }
 
-// 把一张照片里"属于猫"的像素拿出来（带位置）
+// Lấy ra các điểm ảnh "thuộc về mèo" trong một tấm ảnh (kèm vị trí)
 async function catPixels(img, box, segment, S = 256) {
   const W = img.width, H = img.height;
   let side = Math.min(W, H), x0 = (W - side) / 2, y0 = (H - side) / 2;
@@ -50,7 +50,7 @@ async function catPixels(img, box, segment, S = 256) {
   const g = c.getContext('2d'); g.drawImage(img, x0, y0, side, side, 0, 0, S, S);
   const data = g.getImageData(0, 0, S, S).data;
   const seg = await segment(await createImageBitmap(c));
-  // 白平衡：背景（墙、床单…）大多接近中性色，用它估算灯光偏色，再把猫的颜色还原回来
+  // Cân bằng trắng: nền (tường, ga giường…) phần lớn gần màu trung tính, dùng nó để ước lượng ám màu của đèn rồi trả lại màu thật của mèo
   const bg = [0, 0, 0]; let nb = 0;
   for (let j = 0; j < S; j += 2) for (let i = 0; i < S; i += 2) {
     const mi = Math.floor(j * seg.h / S) * seg.w + Math.floor(i * seg.w / S);
@@ -72,8 +72,8 @@ async function catPixels(img, box, segment, S = 256) {
   return { pts, data, S, seg };
 }
 
-// 眼睛颜色：在猫头上眼睛大概的位置，找颜色鲜艳、又不像毛色的像素
-const EYE_HUES = [['橙', 18, 36], ['黄', 36, 68], ['绿', 68, 165], ['蓝', 165, 260]];
+// Màu mắt: ở khoảng vị trí mắt trên đầu mèo, tìm các điểm ảnh màu tươi và không giống màu lông
+const EYE_HUES = [['Cam', 18, 36], ['Vàng', 36, 68], ['Xanh lá', 68, 165], ['Xanh dương', 165, 260]];
 function eyeColor(pts, headBox, side, furColors) {
   const [x1, y1, x2, y2] = headBox;
   const w = x2 - x1, h = y2 - y1;
@@ -82,23 +82,23 @@ function eyeColor(pts, headBox, side, furColors) {
   const good = cand.filter((q) => {
     const [hh, s, v] = hsv(q.p);
     if (s < 0.28 || v < 0.3) return false;
-    if (hh > 300 || hh < 12) return false;                                  // 粉鼻子、粉耳朵
+    if (hh > 300 || hh < 12) return false;                                  // mũi hồng, tai hồng
     return furColors.every((f) => (q.p[0] - f[0]) ** 2 + (q.p[1] - f[1]) ** 2 + (q.p[2] - f[2]) ** 2 > 45 * 45);
   });
-  if (good.length < 6) return { name: '灰', n: good.length };
-  // 取最鲜艳的一半，看它们的色相
+  if (good.length < 6) return { name: 'Xám', n: good.length };
+  // Lấy nửa tươi màu nhất rồi xem sắc độ của chúng
   good.sort((a, b) => hsv(b.p)[1] - hsv(a.p)[1]);
   const top = good.slice(0, Math.max(6, Math.floor(good.length / 2)));
   const hues = top.map((q) => hsv(q.p)[0]).sort((a, b) => a - b);
   const hm = hues[Math.floor(hues.length / 2)];
   const vm = top.map((q) => hsv(q.p)[2]).sort((a, b) => a - b)[Math.floor(top.length / 2)];
-  let name = '灰';
+  let name = 'Xám';
   for (const [n, a, b] of EYE_HUES) if (hm >= a && hm < b) name = n;
-  if (name === '橙' && vm < 0.55) name = '铜';
+  if (name === 'Cam' && vm < 0.55) name = 'Đồng';
   return { name, n: good.length, hue: Math.round(hm) };
 }
 
-// 轮廓毛不毛糙 → 长毛的可能性（周长² / 面积，越大越毛糙）
+// Đường viền có xù không → khả năng là lông dài (chu vi² / diện tích, càng lớn càng xù)
 function roughness(seg) {
   const { mask, w, h } = seg; let area = 0, per = 0;
   for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) {
@@ -122,7 +122,7 @@ export async function analyzeCat(bitmaps, faceIndex, detect, segment) {
     if (n === faceIndex) face = r;
   }
   if (all.length < 200) return null;
-  // ---- 把每个像素分成"没颜色"（白/灰/黑，阴影只会让它变暗）和"有颜色"（橘/棕）----
+  // ---- Chia mỗi điểm ảnh thành "không màu" (trắng / xám / đen, bóng chỉ làm nó tối đi) và "có màu" (cam / nâu) ----
   const neutral = [], orange = [], brown = [];
   for (const q of all) {
     const [h, s, v] = hsv(q.p);
@@ -134,30 +134,30 @@ export async function analyzeCat(bitmaps, faceIndex, detect, segment) {
   const nl = neutral.map((q) => L(q.p)).sort((x, y) => x - y);
   const fDark = nl.filter((l) => l < 75).length / N, fLight = nl.filter((l) => l > 165).length / N;
   const avg = (arr) => { const c = [0, 0, 0]; arr.forEach((q) => { c[0] += q.p[0]; c[1] += q.p[1]; c[2] += q.p[2]; }); return c.map((v) => v / Math.max(arr.length, 1)); };
-  const grayHex = (l, cool = 14) => toHex(l - cool * 0.6, l - cool * 0.2, l + cool);       // 去掉灯光偏色，灰色稍微偏冷一点
+  const grayHex = (l, cool = 14) => toHex(l - cool * 0.6, l - cool * 0.2, l + cool);       // bỏ ám màu của đèn, cho màu xám hơi lạnh một chút
   const pct = (arr, f) => arr.length ? arr[Math.min(arr.length - 1, Math.floor(arr.length * f))] : 0;
   const bright = (p, k = 1.08) => toHex(...p.map((v) => v * k + 6));
-  const res = { stat: `橘${Math.round(fO * 100)}% 棕${Math.round(fB * 100)}% 暗${Math.round(fDark * 100)}% 亮${Math.round(fLight * 100)}% 中性亮度p75=${Math.round(pct(nl, 0.75))}` };
+  const res = { stat: `cam ${Math.round(fO * 100)}% nâu ${Math.round(fB * 100)}% tối ${Math.round(fDark * 100)}% sáng ${Math.round(fLight * 100)}% độ sáng trung tính p75=${Math.round(pct(nl, 0.75))}` };
   const WHITE = '#f6f2ee', BLACK = '#29252a';
-  if (fO >= 0.12 && fDark >= 0.1) {                                   // 橘 + 黑
+  if (fO >= 0.12 && fDark >= 0.1) {                                   // cam + đen
     const o = bright(avg(orange));
-    if (fLight >= 0.15) Object.assign(res, { label: '三花', pattern: 'patches', fur: WHITE, patches: [o, BLACK, o], eye: '黄' });
-    else Object.assign(res, { label: '玳瑁', pattern: 'patches', fur: BLACK, patches: [o, shadeHex(o, 0.6), o], eye: '铜' });
-  } else if (fO >= 0.2) {                                             // 橘猫 / 橘白
+    if (fLight >= 0.15) Object.assign(res, { label: 'Tam thể', pattern: 'patches', fur: WHITE, patches: [o, BLACK, o], eye: 'Vàng' });
+    else Object.assign(res, { label: 'Đồi mồi', pattern: 'patches', fur: BLACK, patches: [o, shadeHex(o, 0.6), o], eye: 'Đồng' });
+  } else if (fO >= 0.2) {                                             // mèo vàng / vàng trắng
     const o = bright(avg(orange));
-    if (fLight >= 0.5) Object.assign(res, { label: '白底橘斑', pattern: 'patches', fur: WHITE, patches: [o, o, WHITE], eye: '黄' });
-    else Object.assign(res, { label: fLight >= 0.12 ? '橘白' : '橘猫', pattern: 'tabby', fur: o, stripe: shadeHex(o, 0.78), accent: fLight >= 0.12 ? WHITE : undefined, eye: '黄' });
-  } else if (fB >= 0.25) {                                            // 棕色：大多是狸花
+    if (fLight >= 0.5) Object.assign(res, { label: 'Trắng đốm vàng', pattern: 'patches', fur: WHITE, patches: [o, o, WHITE], eye: 'Vàng' });
+    else Object.assign(res, { label: fLight >= 0.12 ? 'Vàng trắng' : 'Mèo vàng', pattern: 'tabby', fur: o, stripe: shadeHex(o, 0.78), accent: fLight >= 0.12 ? WHITE : undefined, eye: 'Vàng' });
+  } else if (fB >= 0.25) {                                            // màu nâu: phần lớn là mèo mướp
     const c = bright(avg(brown), 1.12);
-    Object.assign(res, { label: fLight >= 0.12 ? '狸花白' : '狸花', pattern: 'tabby', fur: c, stripe: shadeHex(c, 0.5), accent: fLight >= 0.12 ? WHITE : undefined, eye: '绿' });
-  } else if ((fDark >= 0.4 && fLight >= 0.08) || (fDark >= 0.25 && fLight >= 0.25 && 1 - fDark - fLight - fO - fB < 0.35)) {   // 黑白：黑色占大部分，或者黑白都多、中间的灰很少
-    Object.assign(res, { label: '黑白', pattern: 'solid', fur: BLACK, accent: WHITE, eye: '黄' });
-  } else {                                                            // 纯色：按亮度分白 / 灰 / 黑
+    Object.assign(res, { label: fLight >= 0.12 ? 'Mướp trắng' : 'Mèo mướp', pattern: 'tabby', fur: c, stripe: shadeHex(c, 0.5), accent: fLight >= 0.12 ? WHITE : undefined, eye: 'Xanh lá' });
+  } else if ((fDark >= 0.4 && fLight >= 0.08) || (fDark >= 0.25 && fLight >= 0.25 && 1 - fDark - fLight - fO - fB < 0.35)) {   // đen trắng: màu đen chiếm phần lớn, hoặc đen trắng đều nhiều và rất ít màu xám ở giữa
+    Object.assign(res, { label: 'Đen trắng', pattern: 'solid', fur: BLACK, accent: WHITE, eye: 'Vàng' });
+  } else {                                                            // một màu: chia trắng / xám / đen theo độ sáng
     const l = pct(nl, 0.75);
-    if (fDark >= 0.45) Object.assign(res, { label: '黑色', pattern: 'solid', fur: BLACK, eye: '黄' });
-    else if (l > 175) Object.assign(res, { label: '白色', pattern: 'solid', fur: WHITE, eye: '黄' });
-    else if (l > 85) Object.assign(res, { label: '灰色', pattern: 'solid', fur: grayHex(Math.min(165, Math.max(125, l * 0.95))), eye: '橙', chubby: true });
-    else Object.assign(res, { label: '黑色', pattern: 'solid', fur: BLACK, eye: '黄' });
+    if (fDark >= 0.45) Object.assign(res, { label: 'Đen', pattern: 'solid', fur: BLACK, eye: 'Vàng' });
+    else if (l > 175) Object.assign(res, { label: 'Trắng', pattern: 'solid', fur: WHITE, eye: 'Vàng' });
+    else if (l > 85) Object.assign(res, { label: 'Xám', pattern: 'solid', fur: grayHex(Math.min(165, Math.max(125, l * 0.95))), eye: 'Cam', chubby: true });
+    else Object.assign(res, { label: 'Đen', pattern: 'solid', fur: BLACK, eye: 'Vàng' });
   }
   return res;
 }

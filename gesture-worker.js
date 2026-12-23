@@ -1,5 +1,5 @@
-// 手势识别 + 识别猫：放在后台线程里运行，不占用动画的主线程（避免卡顿）
-// 摄像头画面只在本机浏览器里处理，不会上传
+// Nhận diện cử chỉ + nhận diện mèo: chạy ở luồng nền, không chiếm luồng chính của hoạt ảnh (tránh giật)
+// Hình camera chỉ được xử lý trong trình duyệt trên máy này, không tải lên
 self.exports = {};
 importScripts('./lib/mediapipe/vision_bundle_worker.js');
 const vision = self.exports;
@@ -36,7 +36,7 @@ self.onmessage = async (e) => {
       const r = recognizer.recognizeForVideo(m.bitmap, m.ts);
       const lm = r.landmarks && r.landmarks[0];
       if (lm) {
-        // 只传回用得到的 5 个关键点：手腕、拇指尖、食指中关节、食指尖、中指根
+        // Chỉ trả về 5 điểm mốc cần dùng: cổ tay, đầu ngón cái, khớp giữa ngón trỏ, đầu ngón trỏ, gốc ngón giữa
         out.hand = [0, 4, 6, 8, 9].map((i) => [lm[i].x, lm[i].y]);
         out.name = (r.gestures[0] && r.gestures[0][0] && r.gestures[0][0].categoryName) || 'None';
       }

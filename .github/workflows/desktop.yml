@@ -1,5 +1,5 @@
-# 自动打包桌面 mini 版：推送一个 v 开头的版本标签（比如 v1.0.1）时，
-# GitHub 会在云端的 Mac 和 Windows 电脑上分别打包，并把安装包放到 Releases 下载页
+# Tự động đóng gói bản mini cho máy tính: khi đẩy lên một thẻ phiên bản bắt đầu bằng v (ví dụ v1.0.1),
+# GitHub sẽ đóng gói riêng trên máy Mac và Windows trên đám mây, rồi đưa bộ cài lên trang tải về Releases
 name: Build desktop app
 
 on:
@@ -35,7 +35,7 @@ jobs:
         working-directory: desktop
         run: npm ci
 
-      # 版本号（去掉标签前面的 v），用来拼出下载链接
+      # Số phiên bản (bỏ chữ v ở đầu thẻ), dùng để ghép thành liên kết tải về
       - name: Version
         shell: bash
         run: echo "VER=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
@@ -43,7 +43,7 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # 自动更新的签名密钥（存在仓库的 Settings → Secrets 里）
+          # Khoá ký cho tính năng cập nhật (lưu trong Settings → Secrets của kho mã)
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         with:
@@ -54,26 +54,26 @@ jobs:
           prerelease: false
           args: ${{ matrix.args }}
           releaseBody: |
-            ## 🖥 桌面 mini 版
+            ## 🖥 Bản mini cho máy tính
 
-            一棵透明背景的发光小花树，浮在电脑桌面最上层，一直下着雪。
+            Một cây hoa nhỏ phát sáng trên nền trong suốt, luôn nổi trên màn hình và tuyết rơi không ngừng.
 
-            | 系统 | 下载 |
+            | Hệ điều hành | Tải về |
             |---|---|
-            | **Mac**（苹果芯片和英特尔芯片都可以） | [⬇️ 下载 Mac 版（.dmg）](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/download/${{ github.ref_name }}/Merry.Catmas_${{ env.VER }}_universal.dmg) |
-            | **Windows 10 / 11** | [⬇️ 下载 Windows 版（.exe）](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/download/${{ github.ref_name }}/Merry.Catmas_${{ env.VER }}_x64-setup.exe) |
+            | **Mac** (cả chip Apple lẫn chip Intel) | [⬇️ Tải bản Mac (.dmg)](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/download/${{ github.ref_name }}/Merry.Catmas_${{ env.VER }}_universal.dmg) |
+            | **Windows 10 / 11** | [⬇️ Tải bản Windows (.exe)](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/download/${{ github.ref_name }}/Merry.Catmas_${{ env.VER }}_x64-setup.exe) |
 
-            **第一次打开会有安全提示**（没有付费做签名）：
-            - **Mac**：打开「系统设置 → 隐私与安全性」，找到 Merry Catmas，点「仍要打开」
-            - **Windows**：出现「Windows 已保护你的电脑」时，点「更多信息」→「仍要运行」
+            **Lần đầu mở sẽ có cảnh báo bảo mật** (do ứng dụng chưa mua chữ ký số):
+            - **Mac**: mở “Cài đặt hệ thống → Quyền riêng tư & Bảo mật”, tìm Merry Catmas rồi bấm “Vẫn mở”
+            - **Windows**: khi hiện “Windows protected your PC”, bấm “More info” → “Run anyway”
 
-            按住拖动位置 · 双击散开 / 聚合 · 拖边缘改大小 · 鼠标移上去点右上角 × 关闭
+            Giữ chuột để di chuyển · Nhấp đúp để tung hoa / tụ lại · Kéo mép để đổi kích thước · Rê chuột vào rồi bấm × ở góc trên bên phải để đóng
 
-            🎆 圣诞彩蛋：12 月 24 日晚 6 点到 25 日全天会放烟花（双击花树可以再放一场）
+            🎆 Bất ngờ Giáng Sinh: pháo hoa từ 18 giờ ngày 24/12 đến hết ngày 25/12 (nhấp đúp vào cây để bắn thêm một màn)
 
-            ✨ 从 v1.0.2 开始支持自动更新：有新版本时花树下方会出现提示，点一下就能更新
+            ✨ Từ v1.0.2 có hỗ trợ cập nhật: khi có bản mới, thông báo sẽ hiện dưới gốc cây, chỉ cần bấm một cái
 
-            🌐 网页版（可以放进自己的猫）：https://nicolewang-njfmtlw.github.io/merry-catmas/
+            🌐 Bản web (có thể thêm mèo của bạn): https://nicolewang-njfmtlw.github.io/merry-catmas/
 
             ---
 

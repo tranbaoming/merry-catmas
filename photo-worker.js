@@ -1,7 +1,7 @@
-// 处理访问者自己的猫照片：找出猫在哪（物体识别）、抠出猫的轮廓（图像分割）
-// 在后台线程里、在访问者自己的浏览器里运行，照片不会上传到任何地方
+// Xử lý ảnh mèo của người xem: tìm vị trí mèo (nhận diện vật thể), tách đường viền mèo (phân vùng ảnh)
+// Chạy ở luồng nền, ngay trong trình duyệt của người xem, ảnh không bị tải lên bất cứ đâu
 self.exports = {};
-if (!self.document) self.document = {};   // MediaPipe 的抠图功能会检查网页的 document，后台线程里没有，补一个空的
+if (!self.document) self.document = {};   // chức năng tách nền của MediaPipe kiểm tra document của trang, luồng nền không có nên bù một đối tượng rỗng
 importScripts('./lib/mediapipe/vision_bundle_worker.js');
 const vision = self.exports;
 
@@ -28,14 +28,14 @@ self.onmessage = async (e) => {
       });
       self.postMessage({ id: m.id, ok: true });
     } else if (m.type === 'detect') {
-      // 返回猫的方框 [x, y, 宽, 高]（像素）；找不到就返回 null
+      // Trả về khung bao mèo [x, y, rộng, cao] (điểm ảnh); không tìm thấy thì trả về null
       const r = detector.detect(m.bitmap);
       const d = r.detections && r.detections[0];
       const b = d && d.boundingBox;
       m.bitmap.close();
       self.postMessage({ id: m.id, box: b ? [b.originX, b.originY, b.width, b.height] : null });
     } else if (m.type === 'segment') {
-      // 返回每个像素是不是猫（DeepLab 的第 8 类 = cat）
+      // Trả về từng điểm ảnh có phải mèo không (lớp số 8 của DeepLab = cat)
       const r = segmenter.segment(m.bitmap);
       const mk = r.categoryMask;
       const src = mk.getAsUint8Array();

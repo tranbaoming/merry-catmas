@@ -1,27 +1,27 @@
-// 🐱 Q 版小猫：按品种（毛色 + 花纹 + 眼睛）用代码画出来（SVG 矢量图）
-// spec 字段：fur 主毛色, edge 边缘稍深色, pattern 花纹, stripe 条纹色, accent 第二色(白下巴/白爪), patches 色块颜色,
-//           points 重点色(脸/耳/尾), eyes [左, 右], long 长毛, chubby 圆胖, kitten 小奶猫
+// 🐱 Mèo chibi: vẽ bằng code theo giống (màu lông + hoa văn + mắt), dạng ảnh vector SVG
+// Các trường của spec: fur màu lông chính, edge màu mép đậm hơn chút, pattern hoa văn, stripe màu vằn, accent màu thứ hai (cằm trắng / chân trắng), patches màu các mảng,
+//           points màu điểm nhấn (mặt / tai / đuôi), eyes [trái, phải], long lông dài, chubby mập tròn, kitten mèo con
 
 export const EYES = {
-  黄: '#e2c23a', 橙: '#e39a3e', 绿: '#8fbf5a', 蓝: '#6fa6e0', 灰: '#878a92', 铜: '#c9772f',
+  'Vàng': '#e2c23a', 'Cam': '#e39a3e', 'Xanh lá': '#8fbf5a', 'Xanh dương': '#6fa6e0', 'Xám': '#878a92', 'Đồng': '#c9772f',
 };
 
 export const BREEDS = [
-  { id: 'photo', name: '自动识别', fur: '#d9d2cc', edge: '#ada39b', pattern: 'solid', eyes: ['黄', '黄'] },
-  { id: 'bsh-blue', name: '英短蓝', fur: '#8e98ad', edge: '#68728a', pattern: 'solid', eyes: ['橙', '橙'], chubby: true },
-  { id: 'bsh-gold', name: '英短金渐层', fur: '#f2dcaa', edge: '#c9a66b', pattern: 'shaded', stripe: '#b98d52', eyes: ['绿', '绿'], chubby: true },
-  { id: 'ash', name: '美短', fur: '#dfe1e6', edge: '#a9adb6', pattern: 'tabby', stripe: '#4a4d55', eyes: ['绿', '绿'] },
-  { id: 'tabby', name: '狸花', fur: '#b99a72', edge: '#8a6d4b', pattern: 'tabby', stripe: '#4b3a28', eyes: ['黄', '黄'] },
-  { id: 'orange', name: '橘猫', fur: '#f2b36b', edge: '#d08a45', pattern: 'tabby', stripe: '#d47f33', accent: '#fbf6ee', eyes: ['黄', '黄'], chubby: true },
-  { id: 'tortie', name: '玳瑁', fur: '#3b2c26', edge: '#21180f', pattern: 'patches', patches: ['#d98a3d', '#7a5136', '#e8b06a'], eyes: ['铜', '铜'] },
-  { id: 'calico', name: '三花', fur: '#faf6f1', edge: '#dcd2d5', pattern: 'patches', patches: ['#e59a4b', '#2e2a2c', '#e59a4b'], eyes: ['黄', '黄'] },
-  { id: 'tuxedo', name: '奶牛猫', fur: '#26232a', edge: '#121015', pattern: 'solid', accent: '#f6f2ee', eyes: ['黄', '黄'] },
-  { id: 'black', name: '黑猫', fur: '#26232a', edge: '#121015', pattern: 'solid', eyes: ['黄', '黄'] },
-  { id: 'white', name: '白猫', fur: '#f7f4f0', edge: '#d9cfd2', pattern: 'solid', eyes: ['蓝', '黄'] },
-  { id: 'ragdoll', name: '布偶', fur: '#f6efe6', edge: '#d7cabb', pattern: 'points', points: '#8a7466', eyes: ['蓝', '蓝'], long: true },
-  { id: 'siamese', name: '暹罗', fur: '#efe4d2', edge: '#cbb89c', pattern: 'points', points: '#4e3a2e', eyes: ['蓝', '蓝'] },
-  { id: 'chinchilla', name: '金吉拉', fur: '#fbf8f5', edge: '#dcd2d5', pattern: 'solid', eyes: ['绿', '绿'], long: true },
-  { id: 'mainecoon', name: '缅因', fur: '#a07d58', edge: '#6f5338', pattern: 'tabby', stripe: '#4a3624', accent: '#efe4d6', eyes: ['黄', '黄'], long: true },
+  { id: 'photo', name: 'Tự nhận diện', fur: '#d9d2cc', edge: '#ada39b', pattern: 'solid', eyes: ['Vàng', 'Vàng'] },
+  { id: 'bsh-blue', name: 'Anh lông ngắn xanh xám', fur: '#8e98ad', edge: '#68728a', pattern: 'solid', eyes: ['Cam', 'Cam'], chubby: true },
+  { id: 'bsh-gold', name: 'Anh lông ngắn golden', fur: '#f2dcaa', edge: '#c9a66b', pattern: 'shaded', stripe: '#b98d52', eyes: ['Xanh lá', 'Xanh lá'], chubby: true },
+  { id: 'ash', name: 'Mỹ lông ngắn', fur: '#dfe1e6', edge: '#a9adb6', pattern: 'tabby', stripe: '#4a4d55', eyes: ['Xanh lá', 'Xanh lá'] },
+  { id: 'tabby', name: 'Mèo mướp', fur: '#b99a72', edge: '#8a6d4b', pattern: 'tabby', stripe: '#4b3a28', eyes: ['Vàng', 'Vàng'] },
+  { id: 'orange', name: 'Mèo vàng', fur: '#f2b36b', edge: '#d08a45', pattern: 'tabby', stripe: '#d47f33', accent: '#fbf6ee', eyes: ['Vàng', 'Vàng'], chubby: true },
+  { id: 'tortie', name: 'Đồi mồi', fur: '#3b2c26', edge: '#21180f', pattern: 'patches', patches: ['#d98a3d', '#7a5136', '#e8b06a'], eyes: ['Đồng', 'Đồng'] },
+  { id: 'calico', name: 'Tam thể', fur: '#faf6f1', edge: '#dcd2d5', pattern: 'patches', patches: ['#e59a4b', '#2e2a2c', '#e59a4b'], eyes: ['Vàng', 'Vàng'] },
+  { id: 'tuxedo', name: 'Mèo bò sữa', fur: '#26232a', edge: '#121015', pattern: 'solid', accent: '#f6f2ee', eyes: ['Vàng', 'Vàng'] },
+  { id: 'black', name: 'Mèo đen', fur: '#26232a', edge: '#121015', pattern: 'solid', eyes: ['Vàng', 'Vàng'] },
+  { id: 'white', name: 'Mèo trắng', fur: '#f7f4f0', edge: '#d9cfd2', pattern: 'solid', eyes: ['Xanh dương', 'Vàng'] },
+  { id: 'ragdoll', name: 'Ragdoll', fur: '#f6efe6', edge: '#d7cabb', pattern: 'points', points: '#8a7466', eyes: ['Xanh dương', 'Xanh dương'], long: true },
+  { id: 'siamese', name: 'Mèo Xiêm', fur: '#efe4d2', edge: '#cbb89c', pattern: 'points', points: '#4e3a2e', eyes: ['Xanh dương', 'Xanh dương'] },
+  { id: 'chinchilla', name: 'Chinchilla', fur: '#fbf8f5', edge: '#dcd2d5', pattern: 'solid', eyes: ['Xanh lá', 'Xanh lá'], long: true },
+  { id: 'mainecoon', name: 'Maine Coon', fur: '#a07d58', edge: '#6f5338', pattern: 'tabby', stripe: '#4a3624', accent: '#efe4d6', eyes: ['Vàng', 'Vàng'], long: true },
 ];
 
 const hex = (c) => { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -29,31 +29,31 @@ const toHex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, 
 export const lum = (c) => { const [r, g, b] = hex(c); return 0.299 * r + 0.587 * g + 0.114 * b; };
 export const shade = (c, k) => { const [r, g, b] = hex(c); return toHex(r * k, g * k, b * k); };
 
-// 根据品种 + 用户的调整，得到完整的画法
+// Từ giống mèo + tuỳ chỉnh của người dùng, tạo ra thông số vẽ hoàn chỉnh
 export function makeSpec(breedId, opts = {}) {
   const b = BREEDS.find((x) => x.id === breedId) || BREEDS[0];
   const s = { ...b, ...opts };
-  if (breedId === 'photo' && opts.auto) {                     // 自动识别：毛色、花纹来自照片（analyze.js）
+  if (breedId === 'photo' && opts.auto) {                     // tự nhận diện: màu lông và hoa văn lấy từ ảnh (analyze.js)
     const a = opts.auto;
     Object.assign(s, { fur: a.fur, edge: shade(a.fur, lum(a.fur) > 200 ? 0.86 : 0.75), pattern: a.pattern, accent: a.accent, stripe: a.stripe, patches: a.patches, chubby: !!a.chubby });
     if (!opts.eyes && a.eye) s.eyes = [a.eye, a.eye];
   }
-  s.eyeColors = (s.eyes || ['黄', '黄']).map((e) => EYES[e] || e);
+  s.eyeColors = (s.eyes || ['Vàng', 'Vàng']).map((e) => EYES[e] || e);
   return s;
 }
 
-// 画一只 Q 版小猫（viewBox 0 0 200 220，脚底在 y≈212）
+// Vẽ một bé mèo chibi (viewBox 0 0 200 220, bàn chân ở y≈212)
 export function drawCat(c, id) {
   const isDark = lum(c.fur) < 110;
   const line = isDark ? '#0d0b10' : shade(c.edge, 0.92);
   const headRx = c.chubby ? 66 : 60, headRy = c.kitten ? 56 : 52;
   const fluffy = c.long ? `filter="url(#fluff${id})"` : '';
-  const E = c.eyeColors || [EYES.黄, EYES.黄];
+  const E = c.eyeColors || [EYES['Vàng'], EYES['Vàng']];
   const earL = `M${100 - headRx + 8} 82 Q${100 - headRx + 4} 30 ${100 - headRx + 22} 28 Q${100 - headRx + 40} 40 ${100 - 18} 52 Z`;
   const earR = `M${100 + headRx - 8} 82 Q${100 + headRx - 4} 30 ${100 + headRx - 22} 28 Q${100 + headRx - 40} 40 ${100 + 18} 52 Z`;
   const tail = 'M138 186 Q178 182 172 140 Q168 118 156 112';
   const bodyRx = c.chubby ? 52 : 46;
-  // 一圈尖尖的毛簇（长毛用）
+  // Một vòng chỏm lông nhọn (dùng cho lông dài)
   const spikes = (cx, cy, rx, ry, a0, a1, n, out = 1.14, inn = 0.94) => {
     let d = '';
     for (let k = 0; k <= n * 2; k++) {
@@ -62,7 +62,7 @@ export function drawCat(c, id) {
     }
     return d + `L${cx} ${cy} Z`;
   };
-  // ---- 花纹（都裁剪在猫的身体轮廓里）----
+  // ---- Hoa văn (đều được cắt theo đường viền thân mèo) ----
   let pat = '', tailPat = '', earPat = '';
   if (c.pattern === 'tabby') {
     const s = c.stripe;
@@ -74,11 +74,11 @@ export function drawCat(c, id) {
       <path d="M${100 + bodyRx - 4} 150 Q${100 + bodyRx - 18} 160 ${100 + bodyRx - 10} 176 M${100 + bodyRx - 2} 172 Q${100 + bodyRx - 16} 182 ${100 + bodyRx - 10} 196" stroke-width="5"/>
     </g>`;
     tailPat = `<path d="${tail}" stroke="${s}" stroke-width="${c.long ? 27 : 17}" stroke-dasharray="7 9" fill="none" opacity=".7" ${fluffy}/>`;
-  } else if (c.pattern === 'shaded') {          // 金渐层：背上、头顶颜色深一点
+  } else if (c.pattern === 'shaded') {          // golden: lưng và đỉnh đầu đậm màu hơn chút
     pat = `<ellipse cx="100" cy="58" rx="${headRx * 0.85}" ry="20" fill="${c.stripe}" opacity=".35"/>
       <ellipse cx="100" cy="140" rx="${bodyRx * 0.9}" ry="16" fill="${c.stripe}" opacity=".3"/>`;
     tailPat = `<path d="${tail}" stroke="${c.stripe}" stroke-width="${c.long ? 27 : 17}" fill="none" opacity=".35"/>`;
-  } else if (c.pattern === 'patches') {          // 玳瑁 / 三花：固定但看起来随机的色块
+  } else if (c.pattern === 'patches') {          // đồi mồi / tam thể: các mảng màu cố định nhưng trông như ngẫu nhiên
     const P = c.patches;
     pat = `<g opacity=".95">
       <ellipse cx="${100 - headRx * 0.45}" cy="70" rx="${headRx * 0.5}" ry="30" fill="${P[0]}" transform="rotate(-18 ${100 - headRx * 0.45} 70)"/>
@@ -89,7 +89,7 @@ export function drawCat(c, id) {
     </g>`;
     tailPat = `<path d="${tail}" stroke="${P[0]}" stroke-width="${c.long ? 27 : 17}" stroke-dasharray="26 40" fill="none" ${fluffy}/>`;
     earPat = `<path d="${earR}" fill="${P[1]}"/>`;
-  } else if (c.pattern === 'points') {          // 布偶 / 暹罗：脸中间、耳朵、尾巴、爪子颜色深
+  } else if (c.pattern === 'points') {          // Ragdoll / mèo Xiêm: giữa mặt, tai, đuôi và bàn chân màu đậm
     pat = `<ellipse cx="100" cy="112" rx="34" ry="26" fill="${c.points}" opacity=".85" filter="url(#soft${id})"/>`;
     tailPat = `<path d="${tail}" stroke="${c.points}" stroke-width="${c.long ? 27 : 17}" fill="none" opacity=".9" ${fluffy}/>`;
     earPat = `<path d="${earL}" fill="${c.points}"/><path d="${earR}" fill="${c.points}"/>`;
@@ -151,7 +151,7 @@ export function drawCat(c, id) {
   </svg>`;
 }
 
-// 从照片取主毛色和第二色（取照片中间偏上的区域，分成两组颜色）
+// Lấy màu lông chính và màu thứ hai từ ảnh (lấy vùng giữa hơi lệch lên của ảnh, chia thành hai nhóm màu)
 export async function photoColors(file) {
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const S = 48, c = document.createElement('canvas'); c.width = c.height = S;
@@ -161,7 +161,7 @@ export async function photoColors(file) {
   bmp.close();
   const d = g.getImageData(0, 0, S, S).data, px = [];
   for (let k = 0; k < d.length; k += 4) px.push([d[k], d[k + 1], d[k + 2]]);
-  // 两组 k-means
+  // K-means hai nhóm
   let A = px[Math.floor(px.length * 0.5)], B = px.reduce((m, p) => (lum(toHex(...p)) > lum(toHex(...m)) ? p : m), px[0]);
   for (let it = 0; it < 8; it++) {
     const sa = [0, 0, 0, 0], sb = [0, 0, 0, 0];
@@ -174,6 +174,6 @@ export async function photoColors(file) {
     var na = sa[3], nb = sb[3];
   }
   const main = na >= nb ? A : B, other = na >= nb ? B : A;
-  const soft = (p) => { const l = 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]; return toHex(...p.map((v) => (v * 0.75 + l * 0.25) * 1.05 + 6)); };   // 去掉一点偏色，提亮
+  const soft = (p) => { const l = 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]; return toHex(...p.map((v) => (v * 0.75 + l * 0.25) * 1.05 + 6)); };   // bỏ bớt ám màu, tăng sáng
   return { fur: soft(main), accent: soft(other) };
 }

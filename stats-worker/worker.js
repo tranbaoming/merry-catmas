@@ -1,7 +1,7 @@
-// Merry Catmas 使用统计：只记数字（打开次数、生成次数、猫和照片的数量），不记名字、照片或任何个人信息
-//   POST /hit   {"e": "view"}                         → 打开次数 +1
-//   POST /hit   {"e": "generate", "cats": 2, "photos": 12} → 生成次数 +1，猫和照片数累加
-//   GET  /stats                                        → 查看总数
+// Thống kê sử dụng Merry Catmas: chỉ ghi con số (lượt mở, lượt tạo, số mèo và số ảnh), không ghi tên, ảnh hay thông tin cá nhân nào
+//   POST /hit   {"e": "view"}                         → lượt mở +1
+//   POST /hit   {"e": "generate", "cats": 2, "photos": 12} → lượt tạo +1, cộng dồn số mèo và số ảnh
+//   GET  /stats                                        → xem tổng số
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 const json = (o, s = 200) => new Response(JSON.stringify(o, null, 2), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS } });
 const KEYS = ['views', 'generates', 'cats', 'photos'];
@@ -25,7 +25,7 @@ export default {
       const { results } = await env.DB.prepare('SELECT k, n FROM counts').all();
       const out = Object.fromEntries(KEYS.map((k) => [k, 0]));
       for (const r of results) out[r.k] = r.n;
-      return json({ '打开次数 views': out.views, '生成次数 generates': out.generates, '生成的猫 cats': out.cats, '用到的照片 photos': out.photos });
+      return json({ 'Lượt mở views': out.views, 'Lượt tạo generates': out.generates, 'Số mèo cats': out.cats, 'Số ảnh photos': out.photos });
     }
     return json({ hello: 'Merry Catmas stats', see: '/stats' });
   },

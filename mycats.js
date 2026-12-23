@@ -1,17 +1,17 @@
-// 🐱 加入你的猫：在网页里选照片 → 在你自己的浏览器里处理 → 生成照片花和花瓣猫脸
-// 照片不会上传：处理用的是你设备的算力，结果只存在这个浏览器里（IndexedDB），随时可以清除。
+// 🐱 Thêm mèo của bạn: chọn ảnh trên trang → xử lý ngay trong trình duyệt của bạn → tạo hoa ảnh và mặt mèo bằng cánh hoa
+// Ảnh không bị tải lên: việc xử lý dùng sức máy của bạn, kết quả chỉ lưu trong trình duyệt này (IndexedDB) và có thể xoá bất cứ lúc nào.
 
-import { BREEDS, EYES, makeSpec, drawCat } from './qcat.js?v=5';
-import { analyzeCat } from './analyze.js?v=5';
+import { BREEDS, EYES, makeSpec, drawCat } from './qcat.js?v=6';
+import { analyzeCat } from './analyze.js?v=6';
 
-// ================= 使用统计：只发数字（打开次数、生成次数、猫和照片的数量），不发名字和照片 =================
+// ================= Thống kê sử dụng: chỉ gửi con số (lượt mở, lượt tạo, số mèo và số ảnh), không gửi tên hay ảnh =================
 const STATS = 'https://merry-catmas-stats.cf-scholaros-overflow.workers.dev/hit';
 export function track(e, extra = {}) {
-  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;        // 本机测试不计数
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;        // chạy thử trên máy thì không đếm
   try { fetch(STATS, { method: 'POST', mode: 'cors', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ e, ...extra }) }).catch(() => {}); } catch (err) {}
 }
 
-// ================= 存储（浏览器自带的本地数据库 IndexedDB）=================
+// ================= Lưu trữ (IndexedDB, cơ sở dữ liệu cục bộ có sẵn của trình duyệt) =================
 const DB = 'merry-catmas', STORE = 'cats';
 function db() {
   return new Promise((ok, fail) => {
@@ -35,7 +35,7 @@ const readAll = () => dbDo('readonly', (st) => st.get('all'));
 export const clearMyCats = () => dbDo('readwrite', (st) => st.delete('all'));
 async function removeMyCat(k) { const all = (await readAll()) || []; all.splice(k, 1); await saveAll(all); }
 
-// 读出已经保存的猫，变成网页能直接用的格式
+// Đọc các bé mèo đã lưu, chuyển thành định dạng trang web dùng được ngay
 export async function loadMyCats() {
   let saved;
   try { saved = await readAll(); } catch (e) { return []; }
@@ -46,12 +46,12 @@ export async function loadMyCats() {
   }));
 }
 
-// ================= 后台处理线程 =================
+// ================= Luồng xử lý nền =================
 let worker = null, ready = null, seq = 0;
 const waiting = new Map();
 function startWorker() {
   if (ready) return ready;
-  worker = new Worker('./photo-worker.js?v=5');
+  worker = new Worker('./photo-worker.js?v=6');
   worker.onmessage = (e) => { const w = waiting.get(e.data.id); if (w) { waiting.delete(e.data.id); e.data.error ? w.fail(new Error(e.data.error)) : w.ok(e.data); } };
   ready = call({ type: 'init' });
   return ready;
@@ -63,12 +63,12 @@ function call(msg, transfer = []) {
 const detectCat = async (bmp) => (await call({ type: 'detect', bitmap: bmp }, [bmp])).box;
 const segmentCat = async (bmp) => call({ type: 'segment', bitmap: bmp }, [bmp]);
 
-// ================= 图片工具 =================
+// ================= Công cụ xử lý ảnh =================
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const toBlob = (c, q = 0.85) => new Promise((ok) => c.toBlob(ok, 'image/jpeg', q));   // 重新编码：照片里的拍摄地点等隐藏信息会被去掉
+const toBlob = (c, q = 0.85) => new Promise((ok) => c.toBlob(ok, 'image/jpeg', q));   // mã hoá lại: các thông tin ẩn trong ảnh như địa điểm chụp sẽ bị loại bỏ
 async function decode(file) {
   try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-  catch (e) { throw new Error(`${file.name} 打不开（如果是 iPhone 的 HEIC 格式，请先转成 JPG）`); }
+  catch (e) { throw new Error(`${file.name} không mở được (nếu là ảnh HEIC của iPhone, hãy chuyển sang JPG trước)`); }
 }
 function crop(img, x, y, side, size) {
   const c = canvas(size, size), g = c.getContext('2d');
@@ -77,7 +77,7 @@ function crop(img, x, y, side, size) {
   g.drawImage(img, x, y, side, side, 0, 0, size, size);
   return c;
 }
-// 以猫为中心、偏上一点裁成正方形（找不到猫就取中间偏上）
+// Cắt thành hình vuông lấy mèo làm tâm, hơi lệch lên trên (không tìm thấy mèo thì lấy phần giữa hơi lệch lên)
 function catSquare(img, box) {
   const W = img.width, H = img.height;
   let side = Math.min(W, H), cx = W / 2, cy = H * 0.45;
@@ -89,10 +89,10 @@ function catSquare(img, box) {
   return [Math.min(Math.max(cx - side / 2, 0), W - side), Math.min(Math.max(cy - side / 2, 0), H - side), side];
 }
 
-// ================= 花瓣猫脸：抠出猫头 → 取色 → 算出起伏 =================
+// ================= Mặt mèo bằng cánh hoa: tách đầu mèo → lấy màu → tính độ nổi =================
 async function makeFace(img, box) {
   const W = img.width, H = img.height;
-  // 1. 先裁出猫头附近：猫的方框的上部
+  // 1. Trước tiên cắt vùng quanh đầu mèo: phần trên của khung bao mèo
   let side, x0, y0;
   if (box) {
     const [bx, by, bw, bh] = box;
@@ -101,11 +101,11 @@ async function makeFace(img, box) {
   } else { side = Math.min(W, H) * 0.8; x0 = (W - side) / 2; y0 = H * 0.45 - side / 2; }
   x0 = Math.min(Math.max(x0, 0), W - side); y0 = Math.min(Math.max(y0, 0), H - side);
   const S = 512, cimg = crop(img, x0, y0, side, S);
-  // 2. 抠出猫的像素
+  // 2. Tách các điểm ảnh của mèo
   const seg = await segmentCat(await createImageBitmap(cimg));
   let mask = seg.mask, mw = seg.w, mh = seg.h;
   let count = 0; for (let i = 0; i < mask.length; i++) count += mask[i];
-  if (count < mask.length * 0.06) {           // 抠不出来：用一个通用的猫头形状
+  if (count < mask.length * 0.06) {           // không tách được: dùng hình đầu mèo chung
     mask = new Uint8Array(S * S); mw = mh = S;
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
       const x = i / S * 2 - 1, y = 1 - j / S * 2;
@@ -114,7 +114,7 @@ async function makeFace(img, box) {
       mask[j * S + i] = head || ear(1) || ear(-1) ? 1 : 0;
     }
   }
-  // 3. 降到 120×120 的格子
+  // 3. Thu về lưới 120×120
   const G = 120;
   const small = canvas(G, G).getContext('2d');
   small.imageSmoothingQuality = 'high';
@@ -127,9 +127,9 @@ async function makeFace(img, box) {
     for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) { s += mask[y * mw + x]; n++; }
     m[j * G + i] = s > n * 0.5 ? 1 : 0;
   }
-  // 4. 只留最大的一块
+  // 4. Chỉ giữ mảng lớn nhất
   keepLargest(m, G);
-  // 5. 切掉下巴以下的身体：头宽 ≈ 上部几行里的宽度，头高大约是头宽
+  // 5. Cắt phần thân dưới cằm: độ rộng đầu ≈ độ rộng ở mấy hàng phía trên, độ cao đầu xấp xỉ độ rộng đầu
   let top = G, bottom = -1;
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) if (m[j * G + i]) { top = Math.min(top, j); bottom = Math.max(bottom, j); }
   if (bottom < 0) return null;
@@ -143,11 +143,11 @@ async function makeFace(img, box) {
   const chin = Math.min(G, top + Math.round(headW * 1.0));
   for (let j = chin; j < G; j++) for (let i = 0; i < G; i++) m[j * G + i] = 0;
   keepLargest(m, G);
-  // 6. 厚度：离轮廓越远越厚（中间鼓、边缘薄）
+  // 6. Độ dày: càng xa đường viền càng dày (giữa phồng, mép mỏng)
   const dt = distance(m, G);
   let dmax = 1e-6; for (const v of dt) dmax = Math.max(dmax, v);
   const z = dt.map((v) => Math.sqrt(v / dmax));
-  // 7. 表面朝向、细节程度
+  // 7. Hướng bề mặt, mức độ chi tiết
   const at = (a, i, j) => a[Math.min(G - 1, Math.max(0, j)) * G + Math.min(G - 1, Math.max(0, i))];
   const lum = new Float32Array(G * G);
   for (let k = 0; k < G * G; k++) lum[k] = px[k * 4] * 0.299 + px[k * 4 + 1] * 0.587 + px[k * 4 + 2] * 0.114;
@@ -166,7 +166,7 @@ async function makeFace(img, box) {
     points.push([X(i), Y(j), +z[k].toFixed(3), px[k * 4], px[k * 4 + 1], px[k * 4 + 2], +(-gx / nl).toFixed(2), +(gy / nl).toFixed(2), +Math.min(1, lap / 25).toFixed(2)]);
     if (!at(m, i + 1, j) || !at(m, i - 1, j) || !at(m, i, j + 1) || !at(m, i, j - 1)) rim.push([X(i), Y(j), +z[k].toFixed(3)]);
   }
-  // 轮廓点按角度排好，隔几个取一个
+  // Sắp các điểm viền theo góc, cách vài điểm lấy một
   rim.sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]));
   return { grid: G, points, rim: rim.filter((_, k) => k % 3 === 0) };
 }
@@ -187,7 +187,7 @@ function keepLargest(m, G) {
   }
   for (let k = 0; k < G * G; k++) m[k] = lab[k] === best && best ? 1 : 0;
 }
-function distance(m, G) {           // 每个格子到轮廓外面的距离（两遍扫描的近似算法）
+function distance(m, G) {           // khoảng cách từ mỗi ô tới bên ngoài đường viền (thuật toán xấp xỉ quét hai lượt)
   const d = new Float32Array(G * G).map((_, k) => (m[k] ? 1e9 : 0));
   const R = Math.SQRT2;
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
@@ -203,12 +203,12 @@ function distance(m, G) {           // 每个格子到轮廓外面的距离（�
   return d;
 }
 
-// ================= 面板 =================
+// ================= Bảng điều khiển =================
 const MAX_PER_CAT = 20, MAX_TOTAL = 140;
 const css = `
 #mc { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(20, 14, 36, 0.55); backdrop-filter: blur(8px); }
 #mc.open { display: flex; }
-#mc .box { width: min(720px, 92vw); max-height: 86vh; overflow: auto; background: #fffafc; border-radius: 22px; padding: 26px 28px 22px; color: #6d4a5c; box-shadow: 0 30px 80px rgba(0,0,0,.35); font-family: "PingFang SC", "Songti SC", sans-serif; }
+#mc .box { width: min(720px, 92vw); max-height: 86vh; overflow: auto; background: #fffafc; border-radius: 22px; padding: 26px 28px 22px; color: #6d4a5c; box-shadow: 0 30px 80px rgba(0,0,0,.35); font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
 #mc h2 { margin: 0 0 4px; font-weight: 500; font-size: 22px; }
 #mc .tip { font-size: 13px; color: #a3889a; margin: 0 0 16px; line-height: 1.6; }
 #mc .cat { border: 1.5px dashed #e7c6d5; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
@@ -221,7 +221,7 @@ const css = `
 #mc .thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; min-height: 22px; }
 #mc .thumbs div { position: relative; width: 58px; height: 58px; border-radius: 10px; background: #f6e3e6 center/cover; cursor: pointer; border: 2px solid transparent; }
 #mc .thumbs div.face { border-color: #e08aae; }
-#mc .thumbs div.face::after { content: '正脸'; position: absolute; left: 2px; bottom: 2px; font-size: 10px; background: #e08aae; color: #fff; border-radius: 6px; padding: 0 4px; }
+#mc .thumbs div.face::after { content: 'Chính diện'; position: absolute; left: 2px; bottom: 2px; font-size: 10px; background: #e08aae; color: #fff; border-radius: 6px; padding: 0 4px; }
 #mc .thumbs div b { position: absolute; right: -5px; top: -5px; width: 18px; height: 18px; border-radius: 50%; background: #c58aa5; color: #fff; font-size: 12px; line-height: 18px; text-align: center; font-weight: 400; }
 #mc .hint { font-size: 12px; color: #b79aab; margin-top: 6px; }
 #mc .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; flex-wrap: wrap; }
@@ -248,18 +248,18 @@ export function setupPanel({ myCats = [] }) {
   el.id = 'mc';
   el.innerHTML = `
     <div class="box">
-      <h2>🐱 加入你的猫</h2>
-      <p class="tip">选一个品种，树下就会多一只 Q 版的它；照片会变成飘在空中、挂在树上的照片花，「正脸」照还会拼成花瓣猫脸（比 ✌️ 或按数字键看）。每只猫最多 ${MAX_PER_CAT} 张照片。<br>
-      照片只在你的浏览器里处理，<b>不会上传</b>到任何地方；结果只保存在这个浏览器里，随时可以清除。</p>
-      ${hasCats ? `<div class="mine"><div class="lbl">已经在树下的猫（新生成的会加在后面，最多 9 只）</div><div class="chips">${myCats.map((c, k) => `<span data-k="${k}">${c.name.replace(/[<>&"]/g, '')} ✕</span>`).join('')}</div></div>` : ''}
+      <h2>🐱 Thêm mèo của bạn</h2>
+      <p class="tip">Chọn một giống mèo, dưới gốc cây sẽ có thêm phiên bản chibi của bé. Ảnh sẽ hoá thành những bông hoa ảnh bay trong không trung và treo trên cây; ảnh “chính diện” còn được ghép thành mặt mèo bằng cánh hoa (giơ ✌️ hoặc bấm phím số để xem). Mỗi bé tối đa ${MAX_PER_CAT} ảnh.<br>
+      Ảnh chỉ được xử lý ngay trong trình duyệt của bạn, <b>không tải lên</b> bất cứ đâu; kết quả chỉ lưu trong trình duyệt này và có thể xoá bất cứ lúc nào.</p>
+      ${hasCats ? `<div class="mine"><div class="lbl">Các bé đang ở dưới gốc cây (bé mới sẽ được thêm vào sau, tối đa 9 bé)</div><div class="chips">${myCats.map((c, k) => `<span data-k="${k}">${c.name.replace(/[<>&"]/g, '')} ✕</span>`).join('')}</div></div>` : ''}
       <div class="cats"></div>
-      <button class="add">＋ 再加一只猫</button>
+      <button class="add">+ Thêm một bé mèo</button>
       <div class="foot">
         <span class="status"></span>
         <span class="row">
-          ${hasCats ? '<button class="clear">清除我的猫</button>' : ''}
-          <button class="close">取消</button>
-          <button class="main go">生成 ✨</button>
+          ${hasCats ? '<button class="clear">Xoá hết mèo của tôi</button>' : ''}
+          <button class="close">Huỷ</button>
+          <button class="main go">Tạo ✨</button>
         </span>
       </div>
     </div>`;
@@ -272,20 +272,20 @@ export function setupPanel({ myCats = [] }) {
     const card = document.createElement('div');
     card.className = 'cat';
     card.innerHTML = `
-      <div class="row"><input type="text" placeholder="猫的名字" maxlength="12"><button class="pick">选择照片</button><button class="del">删除</button></div>
+      <div class="row"><input type="text" placeholder="Tên bé mèo" maxlength="20"><button class="pick">Chọn ảnh</button><button class="del">Xoá</button></div>
       <input type="file" accept="image/*" multiple hidden>
       <div class="qrow">
         <div class="qcol"><div class="qprev"></div><div class="qnote"></div></div>
         <div class="qopts">
-          <div class="lbl">品种</div><div class="chips breeds"></div>
-          <div class="lbl">眼睛</div><div class="chips eyes"></div>
-          <div class="chips more"><span data-k="long">长毛</span><span data-k="kitten">小奶猫</span></div>
+          <div class="lbl">Giống mèo</div><div class="chips breeds"></div>
+          <div class="lbl">Màu mắt</div><div class="chips eyes"></div>
+          <div class="chips more"><span data-k="long">Lông dài</span><span data-k="kitten">Mèo con</span></div>
         </div>
       </div>
       <div class="thumbs"></div>
-      <div class="hint">也可以把照片直接拖到这个框里</div>`;
+      <div class="hint">Bạn cũng có thể kéo thả ảnh vào khung này</div>`;
     const qnote = card.querySelector('.qnote'), qprev = card.querySelector('.qprev'), brEl = card.querySelector('.breeds'), eyEl = card.querySelector('.eyes'), moreEl = card.querySelector('.more');
-    const EYE_OPTS = [...Object.entries(EYES).map(([k, v]) => [k, [k, k], v]), ['异色', ['蓝', '黄'], 'linear-gradient(90deg,#6fa6e0 50%,#e2c23a 50%)']];
+    const EYE_OPTS = [...Object.entries(EYES).map(([k, v]) => [k, [k, k], v]), ['Hai màu', ['Xanh dương', 'Vàng'], 'linear-gradient(90deg,#6fa6e0 50%,#e2c23a 50%)']];
     const curSpec = () => {
       const b = BREEDS.find((x) => x.id === ent.breed);
       return makeSpec(ent.breed, { eyes: ent.eyes || (ent.breed === 'photo' && ent.auto ? null : b.eyes), long: ent.long ?? !!b.long, kitten: ent.kitten, auto: ent.auto });
@@ -293,7 +293,7 @@ export function setupPanel({ myCats = [] }) {
     const renderQ = () => {
       const sp = curSpec();
       qprev.innerHTML = drawCat(sp, 'pv' + Math.random().toString(36).slice(2, 7));
-      qnote.textContent = ent.breed === 'photo' ? (ent.analyzing ? '识别中…' : ent.auto ? '识别为：' + ent.auto.label : '选照片后自动识别') : BREEDS.find((x) => x.id === ent.breed).name;
+      qnote.textContent = ent.breed === 'photo' ? (ent.analyzing ? 'Đang nhận diện…' : ent.auto ? 'Nhận diện: ' + ent.auto.label : 'Chọn ảnh để tự nhận diện') : BREEDS.find((x) => x.id === ent.breed).name;
       brEl.innerHTML = BREEDS.map((b) => `<span data-id="${b.id}" class="${b.id === ent.breed ? 'on' : ''}">${b.name}</span>`).join('');
       const curEyes = sp.eyes.join();
       eyEl.innerHTML = EYE_OPTS.map(([k, pair, col]) => `<span data-e="${pair.join()}" class="${pair.join() === curEyes ? 'on' : ''}"><i style="background:${col}"></i>${k}</span>`).join('');
@@ -308,11 +308,11 @@ export function setupPanel({ myCats = [] }) {
       if (k === 'kitten') ent.kitten = !ent.kitten;
       renderQ();
     };
-    // 正脸照变了：从照片取毛色（"按照片配色"用）
+    // Ảnh chính diện đã đổi: lấy màu lông từ ảnh (dùng cho "Tự nhận diện")
     const updatePhotoColors = async () => {
       const f = ent.files[ent.face];
       if (!f) return;
-      // 用正脸照 + 最多 3 张其他照片，识别毛色和花纹（第一次会下载约 10 MB 的识别模型）
+      // Dùng ảnh chính diện + tối đa 3 ảnh khác để nhận diện màu lông và hoa văn (lần đầu sẽ tải mô hình nhận diện khoảng 10 MB)
       const my = ++ent.token;
       ent.analyzing = true; renderQ();
       try {
@@ -322,7 +322,7 @@ export function setupPanel({ myCats = [] }) {
         const r = await analyzeCat(bmps, 0, detectCat, segmentCat);
         bmps.forEach((b) => b.close());
         if (my === ent.token) ent.auto = r;
-      } catch (err) { console.warn('识别失败', err); }
+      } catch (err) { console.warn('Nhận diện thất bại', err); }
       if (my === ent.token) { ent.analyzing = false; renderQ(); }
     };
     ent.renderQ = renderQ; ent.curSpec = curSpec;
@@ -333,7 +333,7 @@ export function setupPanel({ myCats = [] }) {
         const d = document.createElement('div');
         d.style.backgroundImage = `url(${f.url})`;
         if (k === ent.face) d.className = 'face';
-        d.title = '点一下设为正脸';
+        d.title = 'Bấm để đặt làm ảnh chính diện';
         d.onclick = () => { ent.face = k; render(); updatePhotoColors(); };
         const x = document.createElement('b'); x.textContent = '×';
         x.onclick = (e) => { e.stopPropagation(); URL.revokeObjectURL(f.url); ent.files.splice(k, 1); ent.face = Math.min(ent.face, Math.max(0, ent.files.length - 1)); render(); };
@@ -375,20 +375,20 @@ export function setupPanel({ myCats = [] }) {
 
   el.querySelector('.go').onclick = async () => {
     const todo = entries.filter((e) => e.files.length);
-    if (!todo.length) { status.textContent = '还没有选照片哦'; return; }
+    if (!todo.length) { status.textContent = 'Bạn chưa chọn ảnh nào'; return; }
     const total = todo.reduce((s, e) => s + e.files.length, 0);
-    if (total > MAX_TOTAL) { status.textContent = `照片太多了，最多 ${MAX_TOTAL} 张`; return; }
+    if (total > MAX_TOTAL) { status.textContent = `Nhiều ảnh quá, tối đa ${MAX_TOTAL} ảnh thôi`; return; }
     el.querySelectorAll('button').forEach((b) => (b.disabled = true));
     try {
-      status.textContent = '正在准备（第一次会下载约 10 MB 的识别模型）…';
+      status.textContent = 'Đang chuẩn bị (lần đầu sẽ tải mô hình nhận diện khoảng 10 MB)…';
       await startWorker();
       const out = [];
       let done = 0;
       for (const [ci, ent] of todo.entries()) {
-        const name = (ent.nameEl.value || '').trim() || `猫猫 ${ci + 1}`;
+        const name = (ent.nameEl.value || '').trim() || `Mèo ${ci + 1}`;
         const photos = []; let face = null, facePhoto = 0;
         for (const [k, f] of ent.files.entries()) {
-          status.textContent = `正在处理 ${name} 的第 ${k + 1} 张照片（总进度 ${++done}/${total}）…`;
+          status.textContent = `Đang xử lý ảnh thứ ${k + 1} của ${name} (tổng ${++done}/${total})…`;
           let img;
           try { img = await decode(f.file); } catch (err) { status.textContent = err.message; await new Promise((r) => setTimeout(r, 1500)); continue; }
           const box = await detectCat(await createImageBitmap(img));
@@ -398,7 +398,7 @@ export function setupPanel({ myCats = [] }) {
           const lc = canvas(Math.round(img.width * sc), Math.round(img.height * sc));
           lc.getContext('2d').drawImage(img, 0, 0, lc.width, lc.height);
           const l = await toBlob(lc, 0.85);
-          if (k === ent.face) { status.textContent = `正在用花瓣拼 ${name} 的脸…`; face = await makeFace(img, box); facePhoto = photos.length; }
+          if (k === ent.face) { status.textContent = `Đang ghép mặt ${name} bằng cánh hoa…`; face = await makeFace(img, box); facePhoto = photos.length; }
           photos.push({ t, l });
           img.close();
         }
@@ -408,15 +408,15 @@ export function setupPanel({ myCats = [] }) {
         if (photos.length && face) out.push({ name, photos, face, facePhoto, q });
         else if (photos.length) out.push({ name, photos, face: await makeFaceFallback(), facePhoto: 0, q });
       }
-      if (!out.length) throw new Error('没有能用的照片');
+      if (!out.length) throw new Error('Không có ảnh nào dùng được');
       const old = (await readAll().catch(() => null)) || [];
-      await saveAll(old.concat(out).slice(0, 9));     // 最多 9 只猫（数字键 1~9）
+      await saveAll(old.concat(out).slice(0, 9));     // tối đa 9 bé mèo (phím số 1~9)
       track('generate', { cats: out.length, photos: out.reduce((s, c) => s + c.photos.length, 0) });
-      status.textContent = '完成！正在刷新…';
+      status.textContent = 'Xong! Đang tải lại trang…';
       setTimeout(() => location.reload(), 600);
     } catch (err) {
       console.error(err);
-      status.textContent = '出错了：' + err.message;
+      status.textContent = 'Có lỗi: ' + err.message;
       el.querySelectorAll('button').forEach((b) => (b.disabled = false));
     }
   };
@@ -427,10 +427,10 @@ export function setupPanel({ myCats = [] }) {
 const curSpecOf = (ent) => ent.curSpec();
 function confirmDel(t) {
   if (t.dataset.sure) return true;
-  t.dataset.sure = '1'; t.textContent = '确认删除？';
+  t.dataset.sure = '1'; t.textContent = 'Xác nhận xoá?';
   return false;
 }
-// 正脸照处理失败时，用通用猫头形状（灰白色）
+// Khi xử lý ảnh chính diện thất bại, dùng hình đầu mèo chung (màu trắng xám)
 async function makeFaceFallback() {
   const c = canvas(512, 512), g = c.getContext('2d');
   g.fillStyle = '#ddd6d8'; g.fillRect(0, 0, 512, 512);
