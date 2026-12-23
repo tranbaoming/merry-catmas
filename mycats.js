@@ -425,7 +425,7 @@ export function setupPanel({ myCats = [] }) {
     }
   }
   const clr = el.querySelector('.clear');
-  if (clr) clr.onclick = async () => { await clearMyCats(); location.reload(); };
+  if (clr) clr.onclick = async () => { if (!confirmDel(clr)) return; await clearMyCats(); location.reload(); };
 
   el.querySelector('.go').onclick = async () => {
     const todo = entries.filter((e) => e.files.length);
