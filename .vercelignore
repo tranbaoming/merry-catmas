@@ -5,3 +5,4 @@ desktop
 stats-worker
 docs
 README.md
+.env*
