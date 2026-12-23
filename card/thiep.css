@@ -91,6 +91,29 @@
 #wish.show .deco i { animation: w-star var(--t, 4s) var(--d, 0s) ease-in-out infinite; }
 #wish .cat.hop .head { animation: w-hop .5s ease-in-out; }
 @media (hover: hover) { #wish .cat:hover .lift { transform: translateY(-3px); } }
+/* ---- Bé mèo mang thư tới ----
+   Cả khối thiệp + mèo nằm dưới mép màn hình (--day), nên lúc đầu chỉ thấy đầu mèo: ló lên, ngó nghiêng, trốn, rồi kéo thiệp lên bằng hai nhịp */
+#wish.mang { visibility: visible; pointer-events: auto; overflow: hidden; cursor: pointer; }
+#wish.mang.show { cursor: auto; }
+#wish.mang .card, #wish.mang.show .card { animation: w-mang 4.8s linear both; }
+#wish.mang .paper, #wish.mang.show .paper { animation: w-giay 4.8s step-end both; }   /* giấu giấy tới lúc mèo kéo lên */
+#wish.mang.show .peek, #wish.mang.show .paws, #wish.mang.show .sh { animation: none; }
+#wish.mang:not(.show) .paper > * { opacity: 0; }
+@keyframes w-giay { from { opacity: 0; } 52% { opacity: 1; } to { opacity: 1; } }
+@keyframes w-mang {
+  0% { transform: translateY(calc(var(--day) + var(--cat) * .75)); animation-timing-function: cubic-bezier(.2, .9, .3, 1.15); }
+  13% { transform: translateY(var(--day)); animation-timing-function: ease-in-out; }
+  19% { transform: translateY(var(--day)); animation-timing-function: ease-in-out; }
+  27% { transform: translate(-14px, calc(var(--day) + 5px)) rotate(-1.2deg); animation-timing-function: ease-in-out; }
+  37% { transform: translate(14px, calc(var(--day) + 5px)) rotate(1.2deg); animation-timing-function: ease-in-out; }
+  42% { transform: translateY(var(--day)); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  48% { transform: translateY(calc(var(--day) + var(--cat) * .75)); }
+  62% { transform: translateY(calc(var(--day) + var(--cat) * .75)); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  72% { transform: translateY(calc(var(--day) * .72)) rotate(-2deg); animation-timing-function: ease-in-out; }
+  78% { transform: translateY(calc(var(--day) * .78)) rotate(-1deg); animation-timing-function: cubic-bezier(.3, .1, .2, 1); }
+  95% { transform: translateY(-9px) rotate(calc(var(--rot) + .8deg)); animation-timing-function: ease-in-out; }
+  100% { transform: rotate(var(--rot)); }
+}
 /* ---- Đóng thiệp ---- */
 #wish.closing .card { animation: w-out .45s ease-in both; }
 #wish.closing .peek { animation: w-duck .38s ease-in both; }

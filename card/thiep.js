@@ -93,10 +93,11 @@ export function createCard(root, { onClosed } = {}) {
 
   // Màn hình thấp: thu cả khối thiệp + mèo cho vừa; vẫn không vừa thì cuộn được
   function fit() {
-    if (!root.classList.contains('show')) return;
+    if (!root.classList.contains('show') && !root.classList.contains('mang')) return;
     stage.style.zoom = 1;
     const k = Math.max(0.62, Math.min(1, innerHeight / stage.offsetHeight));
     stage.style.zoom = k; draw();
+    root.style.setProperty('--day', (innerHeight - $('.float').getBoundingClientRect().top) / k + 'px');   // đẩy xuống chừng này thì mép giấy trùng mép dưới màn hình
   }
   addEventListener('resize', fit);
   document.addEventListener('visibilitychange', () => {
@@ -105,7 +106,8 @@ export function createCard(root, { onClosed } = {}) {
     stop(); if (!document.hidden) idle();
   });
 
-  let pre = null;
+  let pre = null, coming = false;                          // coming: mèo đang ngó nghiêng, thiệp chưa lên
+  function reveal() { coming = false; root.classList.remove('closing'); root.classList.add('show'); root.scrollTop = 0; fit(); $('.paper').focus({ preventScroll: true }); }
   const api = {
     set(d) {
       $('h2').textContent = d.tieuDe || '';
@@ -124,18 +126,25 @@ export function createCard(root, { onClosed } = {}) {
         ...['400 60px "Great Vibes"', '400 34px "Allura"', '400 20px "Lora"'].map((f) => document.fonts.load(f, 'Aảơđ')),
       ]).catch((e) => { pre = null; console.warn('Thiếu ảnh hoặc phông của thiệp', e); }));
     },
-    async open() {
+    // carried: bé mèo ngó nghiêng rồi tự kéo thiệp lên (dùng khi thiệp tự mở); không có thì thiệp mở ngay
+    async open(carried) {
       if (live) return;
       live = true;
       await Promise.race([api.preload(), new Promise((r) => setTimeout(r, 1500))]);
       if (!live) return;
-      stop(); root.classList.remove('closing'); root.classList.add('show'); root.scrollTop = 0; fit();
-      $('.paper').focus({ preventScroll: true });
+      stop();
+      if (carried && !calm.matches) {
+        coming = true; root.classList.remove('closing'); root.classList.add('mang'); fit();
+        later(() => blink(), 780); later(twitch, 1150); later(() => blink(true), 1500);
+        later(reveal, 3900); later(() => blink(), 4900); later(idle, 6400);
+        return;
+      }
+      reveal();
       later(() => blink(), 1230); later(idle, 2400);
     },
     close() {
       if (!live) return;
-      live = false; stop();
+      live = false; coming = false; stop(); root.classList.remove('mang');
       root.querySelectorAll('.print').forEach((p) => p.remove()); cat.classList.remove('hop');
       if (root.classList.contains('show')) {
         root.classList.remove('show'); root.classList.add('closing');
@@ -147,6 +156,8 @@ export function createCard(root, { onClosed } = {}) {
     get isOpen() { return live; },
     blink, twitch,
   };
+  // Bấm lúc mèo còn đang ngó nghiêng: khỏi chờ, mở thiệp luôn
+  root.addEventListener('click', (e) => { if (coming) { e.stopPropagation(); live = false; coming = false; stop(); root.classList.remove('mang'); api.open(); } }, true);
   root.addEventListener('click', (e) => { if (e.target.closest('.x') || !e.target.closest('.paper, .cat')) api.close(); });   // bấm vào trong thiệp thì không đóng
   return api;
 }
