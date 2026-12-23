@@ -41,6 +41,14 @@ Trên Mac / Linux, dùng `python3` thay cho `python`. Sau đó mở <http://loca
 
 Dùng bàn phím cũng được: `Space` để tung / tụ hoa, `1`~`9` để xem mặt từng bé mèo, `Esc` để quay về cây hoa. Bấm chuột vào bông hoa ảnh để xem ảnh lớn.
 
+## 💌 Đổi lời chúc khi mở trang
+
+Khi cây vừa tụ xong, một tấm thiệp sẽ hiện ra. Sửa nội dung trong [`loi-chuc.json`](loi-chuc.json):
+
+- `tieuDe`, `loiNhan` (xuống dòng bằng `\n`), `nguoiGui`
+- `anh`: chép ảnh vào thư mục này rồi điền tên tệp, ví dụ `"anh-giang-sinh.jpg"`. Để trống nếu không dùng ảnh
+- Để trống cả `tieuDe` và `loiNhan` thì thiệp không hiện
+
 ## 🐱 Cách thêm mèo của bạn
 
 1. Mở trang web, bấm **🐱** ở góc trên bên phải
