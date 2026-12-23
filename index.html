@@ -1469,7 +1469,7 @@ const wish = {
       if (!d.tieuDe && !d.loiNhan) return;
       this.el.querySelector('h2').textContent = d.tieuDe || '';
       this.el.querySelector('.msg').textContent = d.loiNhan || '';
-      this.el.querySelector('.from').textContent = d.nguoiGui ? `— ${d.nguoiGui}` : '';
+      this.el.querySelector('.from').textContent = d.nguoiGui || '';
       if (d.anh) {
         const img = this.el.querySelector('img');
         img.onload = () => { img.hidden = false; };       // ảnh lỗi thì vẫn hiện thiệp, chỉ không có ảnh
