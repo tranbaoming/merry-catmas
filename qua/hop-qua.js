@@ -2,7 +2,7 @@
 import { music } from '../nhac/music.js?v=1';
 const q = new URLSearchParams(location.search);
 export const giftWanted = !q.has('record') && !q.has('mini') && !window.__TAURI_INTERNALS__ && !['nophoto', 'sky', 'face', 'noqua'].some((k) => q.has(k));
-export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches && !q.has('motion');
+export const calm = q.has('nhe');                        // luôn chạy đủ chuyển động; ?nhe: bản ít chuyển động
 document.documentElement.classList.toggle('it-dong', calm);
 const WAIT = 12000;                                        // máy chậm chưa tạo xong nhạc: đợi tối đa chừng này rồi mở, nhạc vào sau
 const at = (n) => new URL(n, import.meta.url).href, rnd = (a, b) => a + Math.random() * (b - a);

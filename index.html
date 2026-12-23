@@ -209,7 +209,7 @@
 <script type="importmap">
   { "imports": { "three": "./lib/three.module.js" } }
 </script>
-<script type="module" src="./qua/hop-qua.js?v=1"></script>   <!-- chạy trước cảnh 3D để tổng hợp nhạc song song -->
+<script type="module" src="./qua/hop-qua.js?v=2"></script>   <!-- chạy trước cảnh 3D để tổng hợp nhạc song song -->
 </head>
 <body>
 <script>
@@ -261,10 +261,10 @@ import * as THREE from 'three';
 import { loadMyCats, setupPanel, track } from './mycats.js?v=10';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
 import { makeSpec, drawCat, lum } from './qcat.js?v=6';
 import { createFireworks, isXmas } from './fireworks.js?v=20';
-import { createCard } from './card/thiep.js?v=2';
+import { createCard } from './card/thiep.js?v=3';
 import { music, bindMusicButton } from './nhac/music.js?v=1';
 import { createGuide } from './huong-dan/huong-dan.js?v=1';
-import { createGift, sparkle } from './qua/hop-qua.js?v=1';
+import { createGift, sparkle } from './qua/hop-qua.js?v=2';
 
 // ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });

@@ -49,7 +49,7 @@ Khi nhạc hết, bé mèo tự mang thiệp lên, trước đó không có gì 
 - `anh`: chép ảnh vào thư mục này rồi điền tên tệp, ví dụ `"anh-giang-sinh.jpg"`. Để trống nếu không dùng ảnh
 - Để trống cả `tieuDe` và `loiNhan` thì thiệp không hiện
 - `\n` là xuống dòng, `\n\n` là sang đoạn mới
-- Giao diện thiệp và bé mèo nằm trong thư mục [`card/`](card). Máy đang tắt hiệu ứng chuyển động thì thiệp đứng yên; thêm `?motion` vào link để vẫn xem đủ chuyển động
+- Giao diện thiệp và bé mèo nằm trong thư mục [`card/`](card). Trang luôn chạy đủ hiệu ứng trên mọi máy; thêm `?nhe` vào link để xem bản ít chuyển động
 
 ## 🎁 Hộp quà mở đầu và nhạc
 

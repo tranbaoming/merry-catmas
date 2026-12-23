@@ -6,9 +6,8 @@ const EAR = { x: 1, y: 84, w: 170, h: 226, deg: [-6, -5, -4, -3, -2, -1, 1, 2] }
 const EYES = { x: 148, y: 234, w: 237, h: 127, n: 5 };                              // các khung xếp dọc, khung cuối là nhắm hẳn
 const PAW = '<svg class="CLS" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 15c4.600 0 8.500 4.300 8.500 8.200 0 3-2.300 4.300-4.600 3.900-1.500-.3-2.600-.7-3.900-.7s-2.400.4-3.900.7c-2.300.4-4.600-.9-4.600-3.900C7.500 19.300 11.400 15 16 15z"/><ellipse cx="5.500" cy="14.500" rx="3" ry="4" transform="rotate(-24 5.500 14.500)"/><ellipse cx="12" cy="7.800" rx="3.100" ry="4.500" transform="rotate(-7 12 7.800)"/><ellipse cx="20" cy="7.800" rx="3.100" ry="4.500" transform="rotate(7 20 7.800)"/><ellipse cx="26.500" cy="14.500" rx="3" ry="4" transform="rotate(24 26.500 14.500)"/></svg>';
 const rnd = (a, b) => a + Math.random() * (b - a);
-// Máy bật chế độ giảm chuyển động thì thiệp đứng yên; thêm ?motion vào link để vẫn xem đủ chuyển động
-const mq = matchMedia('(prefers-reduced-motion: reduce)'), force = new URLSearchParams(location.search).has('motion');
-const calm = { get matches() { return mq.matches && !force; } };
+// Luôn chạy đủ chuyển động trên mọi máy, kể cả máy đang tắt hiệu ứng; thêm ?nhe vào link để xem bản ít chuyển động
+const calm = { matches: new URLSearchParams(location.search).has('nhe') };
 
 const load = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = SRC(n); });
 
@@ -24,7 +23,7 @@ export function createCard(root, { onClosed } = {}) {
     <button class="cat" type="button" aria-label="Bé mèo đội mũ Noel"><span class="sh l"></span><span class="sh r"></span><span class="peek"><span class="clip"><span class="lift"><span class="breath"><span class="head"><canvas></canvas></span></span></span></span><img class="paws" alt="" src="${SRC('cat-paws.webp')}"></span></button>
   </div></div></div>`;
   const $ = (s) => root.querySelector(s);
-  const setCalm = () => root.classList.toggle('calm', calm.matches); setCalm(); mq.addEventListener('change', setCalm);
+  root.classList.toggle('calm', calm.matches);
   const stage = $('.stage'), cat = $('.cat'), cv = $('.cat canvas');
   root.querySelectorAll('.deco i').forEach((s) => { s.style.setProperty('--t', rnd(3, 6) + 's'); s.style.setProperty('--d', -rnd(0, 6) + 's'); });
 
