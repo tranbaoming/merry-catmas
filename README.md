@@ -48,6 +48,7 @@ Dùng bàn phím cũng được: `Space` để tung / tụ hoa, `1`~`9` để xe
 3. **Chọn giống**: Anh lông ngắn xanh xám, Anh lông ngắn golden, Mỹ lông ngắn, mèo mướp, mèo vàng, đồi mồi, tam thể, mèo bò sữa, mèo đen, mèo trắng, Ragdoll, mèo Xiêm, Chinchilla, Maine Coon, hoặc “Tự nhận diện” để lấy màu lông từ ảnh. Sau đó chọn màu mắt (có cả mắt hai màu), lông dài, mèo con. Hình chibi xem trước hiện ngay bên trái
 4. Bấm vào một tấm ảnh để đặt làm ảnh “chính diện”. Đẹp nhất là ảnh mặt nhìn thẳng ống kính, đủ sáng và mặt chiếm phần lớn khung hình
 5. Bấm “Tạo ✨” rồi đợi vài giây đến vài chục giây. Tối đa 9 bé mèo
+6. Muốn thêm ảnh cho bé đã có: bấm 🐱 → “+ Thêm ảnh” cạnh tên bé
 
 ### 🔒 Quyền riêng tư
 

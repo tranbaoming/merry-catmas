@@ -234,13 +234,27 @@ const css = `
 #mc .qcol { flex: 0 0 92px; }
 #mc .qnote { margin-top: 4px; text-align: center; font-size: 11px; color: #b08aa0; }
 #mc .mine { margin-bottom: 12px; }
-#mc .mine span:hover { background: #fde; }
+#mc .mrow { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+#mc .mrow b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 14px; }
+#mc .mrow i { font-style: normal; font-size: 12px; color: #b79aab; }
+#mc .mrow button { padding: 5px 12px; font-size: 12px; white-space: nowrap; }
 #mc .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
 #mc .chips span { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #f6e9ef; color: #8d5f74; cursor: pointer; border: 1px solid transparent; }
 #mc .chips span.on { background: #fff; border-color: #e08aae; color: #c0507f; }
 #mc .chips i { font-style: normal; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
 #mc .lbl { font-size: 11px; color: #b79aab; margin: 2px 0 3px; }
 `;
+
+// Từ một ảnh đã mở: tìm mèo, tạo ảnh vuông nhỏ (t) và ảnh lớn (l)
+async function processPhoto(img) {
+  const box = await detectCat(await createImageBitmap(img));
+  const [sx, sy, side] = catSquare(img, box);
+  const t = await toBlob(crop(img, sx, sy, side, 256), 0.8);
+  const sc = Math.min(1, 1400 / Math.max(img.width, img.height));
+  const lc = canvas(Math.round(img.width * sc), Math.round(img.height * sc));
+  lc.getContext('2d').drawImage(img, 0, 0, lc.width, lc.height);
+  return { box, photo: { t, l: await toBlob(lc, 0.85) } };
+}
 
 export function setupPanel({ myCats = [] }) {
   const hasCats = myCats.length > 0;
@@ -252,7 +266,7 @@ export function setupPanel({ myCats = [] }) {
       <h2>🐱 Thêm mèo của bạn</h2>
       <p class="tip">Chọn một giống mèo, dưới gốc cây sẽ có thêm phiên bản chibi của bé. Ảnh sẽ hoá thành những bông hoa ảnh bay trong không trung và treo trên cây; ảnh “chính diện” còn được ghép thành mặt mèo bằng cánh hoa (giơ ✌️ hoặc bấm phím số để xem). Mỗi bé tối đa ${MAX_PER_CAT} ảnh.<br>
       Ảnh chỉ được xử lý ngay trong trình duyệt của bạn, <b>không tải lên</b> bất cứ đâu; kết quả chỉ lưu trong trình duyệt này và có thể xoá bất cứ lúc nào.</p>
-      ${hasCats ? `<div class="mine"><div class="lbl">Các bé đang ở dưới gốc cây (bé mới sẽ được thêm vào sau, tối đa 9 bé)</div><div class="chips">${myCats.map((c, k) => `<span data-k="${k}">${c.name.replace(/[<>&"]/g, '')} ✕</span>`).join('')}</div></div>` : ''}
+      ${hasCats ? `<div class="mine"><div class="lbl">Các bé đang ở dưới gốc cây (bé mới sẽ được thêm vào sau, tối đa 9 bé)</div>${myCats.map((c, k) => `<div class="mrow" data-k="${k}"><b>${c.name.replace(/[<>&"]/g, '')}</b><i>${c.photos.length}/${MAX_PER_CAT} ảnh</i><button class="madd"${c.photos.length >= MAX_PER_CAT ? ' disabled' : ''}>+ Thêm ảnh</button><button class="mdel">Xoá</button></div>`).join('')}<div class="status mstat"></div><input type="file" accept="image/*" multiple hidden></div>` : ''}
       <div class="cats"></div>
       <button class="add">+ Thêm một bé mèo</button>
       <div class="foot">
@@ -265,7 +279,7 @@ export function setupPanel({ myCats = [] }) {
       </div>
     </div>`;
   document.body.appendChild(el);
-  const list = el.querySelector('.cats'), status = el.querySelector('.status');
+  const list = el.querySelector('.cats'), status = el.querySelector('.foot .status'), mstat = el.querySelector('.mstat');
   const entries = [];
 
   function addCat() {
@@ -366,11 +380,50 @@ export function setupPanel({ myCats = [] }) {
   el.querySelector('.close').onclick = () => el.classList.remove('open');
   el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('open'); });
   const mine = el.querySelector('.mine');
-  if (mine) mine.onclick = async (e) => {
-    const t = e.target.closest('span'); if (!t) return;
-    if (!confirmDel(t)) return;
-    await removeMyCat(+t.dataset.k); location.reload();
-  };
+  if (mine) {
+    const input = mine.querySelector('input[type=file]');
+    let addTo = 0;
+    mine.onclick = async (e) => {
+      const t = e.target.closest('button'); if (!t) return;
+      const k = +t.closest('.mrow').dataset.k;
+      if (t.classList.contains('madd')) { addTo = k; input.click(); return; }
+      if (!confirmDel(t)) return;
+      await removeMyCat(k); location.reload();
+    };
+    input.onchange = () => { const files = [...input.files]; input.value = ''; if (files.length) addPhotos(addTo, files); };
+  }
+  // Thêm ảnh vào bé mèo đã có: giữ nguyên tên, giống và mặt mèo, chỉ nối ảnh mới vào sau
+  async function addPhotos(k, files) {
+    const btns = [...el.querySelectorAll('button')].filter((b) => !b.disabled);
+    btns.forEach((b) => (b.disabled = true));
+    try {
+      const all = (await readAll()) || [], cat = all[k];
+      if (!cat) throw new Error('Không tìm thấy bé mèo này, hãy tải lại trang');
+      const used = all.reduce((s, c) => s + c.photos.length, 0);
+      const room = Math.min(MAX_PER_CAT - cat.photos.length, MAX_TOTAL - used);
+      if (room <= 0) throw new Error(`Đã đủ ảnh rồi (tối đa ${MAX_PER_CAT} ảnh mỗi bé, ${MAX_TOTAL} ảnh tất cả)`);
+      const todo = files.slice(0, room), skipped = files.length - todo.length, bad = [], added = [];
+      mstat.textContent = 'Đang chuẩn bị (lần đầu sẽ tải mô hình nhận diện khoảng 10 MB)…';
+      await startWorker();
+      for (const [i, f] of todo.entries()) {
+        mstat.textContent = `Đang thêm ảnh ${i + 1}/${todo.length} cho ${cat.name}…`;
+        let img;
+        try { img = await decode(f); } catch (err) { bad.push(f.name); continue; }
+        added.push((await processPhoto(img)).photo);
+        img.close();
+      }
+      if (!added.length) throw new Error('Không có ảnh nào dùng được');
+      cat.photos.push(...added);
+      await saveAll(all);
+      const notes = [skipped && `bỏ qua ${skipped} ảnh vì quá giới hạn`, bad.length && `${bad.length} ảnh không mở được`].filter(Boolean).join(', ');
+      mstat.textContent = `Đã thêm ${added.length} ảnh${notes ? ` (${notes})` : ''}! Đang tải lại trang…`;
+      setTimeout(() => location.reload(), notes ? 2500 : 600);
+    } catch (err) {
+      console.error(err);
+      mstat.textContent = 'Có lỗi: ' + err.message;
+      btns.forEach((b) => (b.disabled = false));
+    }
+  }
   const clr = el.querySelector('.clear');
   if (clr) clr.onclick = async () => { await clearMyCats(); location.reload(); };
 
@@ -378,7 +431,9 @@ export function setupPanel({ myCats = [] }) {
     const todo = entries.filter((e) => e.files.length);
     if (!todo.length) { status.textContent = 'Bạn chưa chọn ảnh nào'; return; }
     const total = todo.reduce((s, e) => s + e.files.length, 0);
-    if (total > MAX_TOTAL) { status.textContent = `Nhiều ảnh quá, tối đa ${MAX_TOTAL} ảnh thôi`; return; }
+    const have = myCats.reduce((s, c) => s + c.photos.length, 0);
+    if (myCats.length + todo.length > 9) { status.textContent = 'Tối đa 9 bé mèo thôi, hãy xoá bớt một bé trước'; return; }
+    if (total + have > MAX_TOTAL) { status.textContent = `Nhiều ảnh quá, tối đa ${MAX_TOTAL} ảnh thôi`; return; }
     el.querySelectorAll('button').forEach((b) => (b.disabled = true));
     try {
       status.textContent = 'Đang chuẩn bị (lần đầu sẽ tải mô hình nhận diện khoảng 10 MB)…';
@@ -392,15 +447,9 @@ export function setupPanel({ myCats = [] }) {
           status.textContent = `Đang xử lý ảnh thứ ${k + 1} của ${name} (tổng ${++done}/${total})…`;
           let img;
           try { img = await decode(f.file); } catch (err) { status.textContent = err.message; await new Promise((r) => setTimeout(r, 1500)); continue; }
-          const box = await detectCat(await createImageBitmap(img));
-          const [sx, sy, side] = catSquare(img, box);
-          const t = await toBlob(crop(img, sx, sy, side, 256), 0.8);
-          const sc = Math.min(1, 1400 / Math.max(img.width, img.height));
-          const lc = canvas(Math.round(img.width * sc), Math.round(img.height * sc));
-          lc.getContext('2d').drawImage(img, 0, 0, lc.width, lc.height);
-          const l = await toBlob(lc, 0.85);
+          const { box, photo } = await processPhoto(img);
           if (k === ent.face) { status.textContent = `Đang ghép mặt ${name} bằng cánh hoa…`; face = await makeFace(img, box); facePhoto = photos.length; }
-          photos.push({ t, l });
+          photos.push(photo);
           img.close();
         }
         const b = BREEDS.find((x) => x.id === ent.breed);
