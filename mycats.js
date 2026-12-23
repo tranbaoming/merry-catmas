@@ -5,8 +5,9 @@ import { BREEDS, EYES, makeSpec, drawCat } from './qcat.js?v=6';
 import { analyzeCat } from './analyze.js?v=6';
 
 // ================= Thống kê sử dụng: chỉ gửi con số (lượt mở, lượt tạo, số mèo và số ảnh), không gửi tên hay ảnh =================
-const STATS = 'https://merry-catmas-stats.cf-scholaros-overflow.workers.dev/hit';
+const STATS = '';   // để trống = tắt thống kê; muốn bật thì điền địa chỉ /hit của stats-worker do bạn tự triển khai
 export function track(e, extra = {}) {
+  if (!STATS) return;
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;        // chạy thử trên máy thì không đếm
   try { fetch(STATS, { method: 'POST', mode: 'cors', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ e, ...extra }) }).catch(() => {}); } catch (err) {}
 }

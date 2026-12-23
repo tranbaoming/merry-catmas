@@ -52,8 +52,8 @@ Dùng bàn phím cũng được: `Space` để tung / tụ hoa, `1`~`9` để xe
 - **Ảnh không bị tải lên**: mọi bước xử lý (tìm mèo, tách viền, ghép mặt bằng cánh hoa) đều chạy trong trình duyệt của bạn
 - Kết quả chỉ lưu trong **trình duyệt này**, đổi máy hoặc đổi trình duyệt sẽ không thấy; bấm 🐱 → “Xoá hết mèo của tôi” để xoá bất cứ lúc nào
 - Khi nén lại ảnh, các thông tin ẩn như địa điểm chụp sẽ bị loại bỏ
-- Trang chỉ thống kê **con số** (lượt mở, lượt tạo, số mèo và số ảnh), không thu thập tên, ảnh hay thông tin cá nhân. Khi chạy ở `localhost` thì không gửi gì
-- **Nếu bạn đưa bản này lên mạng**: các con số trên sẽ gửi về máy chủ thống kê của tác giả gốc. Muốn đổi hoặc tắt, sửa `STATS` / `track` trong [`mycats.js`](mycats.js). Mã máy chủ nằm ở [`stats-worker/`](stats-worker/worker.js)
+- **Bản này đã tắt thống kê**, không gửi số liệu nào đi đâu cả (bản gốc có đếm lượt mở, lượt tạo, số mèo và số ảnh)
+- Muốn tự thống kê thì triển khai [`stats-worker/`](stats-worker/worker.js) của riêng bạn rồi điền địa chỉ vào `STATS` trong [`mycats.js`](mycats.js)
 
 ## 🖥 Bản mini cho máy tính (Mac / Windows)
 
