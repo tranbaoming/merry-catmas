@@ -1,0 +1,129 @@
+/* Thiệp Giáng sinh: giấy mỹ thuật, bé mèo bám mép trên. Mở/đóng bằng lớp .show / .closing trên #wish (xem card/thiep.js) */
+@font-face { font-family: "Great Vibes"; src: url(../fonts/great-vibes-vietnamese.woff2) format("woff2"); font-display: swap; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Great Vibes"; src: url(../fonts/great-vibes-latin.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122; }
+@font-face { font-family: "Allura"; src: url(../fonts/allura-vietnamese.woff2) format("woff2"); font-display: swap; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Allura"; src: url(../fonts/allura-latin.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122; }
+@font-face { font-family: "Lora"; src: url(../fonts/lora-vietnamese.woff2) format("woff2"); font-display: swap; unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Lora"; src: url(../fonts/lora-latin.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122; }
+
+#wish {
+  --paper-background: #FFF6E8; --paper-highlight: #FFFAF1; --paper-edge: #EAD5B5;
+  --heading-color: #8B1830; --body-color: #4B2C25; --signature-color: #941F36;
+  --gold-border: #C89445; --gold-highlight: #E4BA73;
+  --w: clamp(520px, 55vw, 720px); --cat: clamp(180px, 14.5vw, 210px); --rot: 2deg; --deco: 176px;
+  --out: cubic-bezier(.2, .8, .3, 1);
+  position: fixed; inset: 0; z-index: 9; display: flex; overflow: hidden auto;
+  visibility: hidden; pointer-events: none; background: rgba(15, 10, 30, 0); transition: background .3s ease;
+}
+#wish.show { visibility: visible; pointer-events: auto; background: rgba(15, 10, 30, .22); }
+#wish.closing { visibility: visible; background: rgba(15, 10, 30, 0); transition-duration: .45s; }
+@media (min-width: 1025px) and (hover: hover) { #wish.show { backdrop-filter: blur(1.5px); } }
+
+/* Mỗi chuyển động một lớp riêng để không giẫm lên nhau: .stage cỡ, .float lơ lửng, .card vào/ra */
+#wish .stage { margin: auto; padding: calc(var(--cat) * .6 + 16px) 0 20px; }
+#wish .float { position: relative; }
+#wish .card { position: relative; width: var(--w); transform: rotate(var(--rot)); }
+#wish .paper {
+  position: relative; box-sizing: border-box; padding: 42px 48px 32px; border-radius: 14px; text-align: center; color: var(--body-color);
+  font-family: "Lora", "Palatino Linotype", "Times New Roman", serif; outline: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .52 0 0 0 0 .38 0 0 0 0 .22 0 0 0 .5 -.14'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)' opacity='.42'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .68 0 0 0 0 .44 0 0 0 .9 -.34'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 42%, var(--paper-highlight) 30%, var(--paper-background) 78%);
+  box-shadow: inset 0 0 38px rgba(234, 213, 181, .75), inset 0 0 5px rgba(200, 160, 105, .5),
+    0 30px 80px rgba(15, 8, 30, .30), 0 12px 30px rgba(35, 15, 25, .18), 0 3px 8px rgba(40, 20, 15, .12);
+}
+#wish .paper::before, #wish .paper::after { content: ""; position: absolute; pointer-events: none; }
+#wish .paper::before { inset: 10px; border: 1.5px solid var(--gold-border); border-radius: 10px; opacity: .85; }
+#wish .paper::after { inset: 15.5px; border: .8px solid var(--gold-highlight); border-radius: 7px; }
+
+#wish .deco { position: absolute; z-index: 1; width: var(--deco); pointer-events: none; }
+#wish .deco img { display: block; width: 100%; height: auto; }
+#wish .deco.tl { left: -4px; top: -4px; }
+#wish .deco.br { right: -4px; bottom: -4px; }
+#wish .deco.br img { transform: rotate(180deg); }
+#wish .deco i { position: absolute; width: 11px; height: 11px; background: var(--gold-border); clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 35%, 38% 35%); }
+
+#wish h2, #wish .rule, #wish .photo, #wish .msg, #wish .from { position: relative; z-index: 2; }
+#wish h2 { margin: 0; font: 400 clamp(56px, 6vw, 84px)/1.15 "Great Vibes", cursive; color: var(--heading-color); text-wrap: balance; }
+#wish .rule { display: flex; align-items: center; justify-content: center; gap: 12px; width: 42%; margin: 6px auto 16px; }
+#wish .rule::before, #wish .rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-border)); }
+#wish .rule::after { transform: scaleX(-1); }
+#wish .rule img { display: block; width: 34px; height: auto; }
+#wish .photo { display: block; max-width: 70%; max-height: 32vh; margin: 0 auto 16px; border: 6px solid #fffdf8; box-shadow: 0 3px 10px rgba(60, 30, 20, .22); }
+#wish .photo[hidden] { display: none; }
+#wish .msg p { margin: 0 0 16px; font-size: clamp(20px, 1.55vw, 22px); font-weight: 400; line-height: 1.6; }
+#wish .msg span { display: block; text-wrap: balance; }
+#wish .from { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 2px calc(var(--deco) * .52) 0 0; color: var(--signature-color); font: 400 clamp(32px, 2.8vw, 38px)/1.25 "Allura", cursive; }
+#wish .from span { padding: 0 6px 0 4px; }
+#wish .from svg { width: 22px; height: 22px; transform: rotate(16deg); fill: currentColor; opacity: .85; }
+#wish .from:not(.has) { display: none; }
+
+#wish .x { position: absolute; z-index: 3; top: 16px; right: 16px; width: 44px; height: 44px; padding: 12px; border: none; background: none; color: var(--heading-color); cursor: pointer; transition: transform .25s ease, color .25s ease; }
+#wish .x svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+#wish .x:hover { transform: rotate(12deg); color: #C2384F; }
+#wish .x:focus-visible, #wish .cat:focus-visible { outline: 2px solid var(--gold-border); outline-offset: 2px; border-radius: 8px; }
+
+/* Bé mèo. Khung 700x465, mép giấy nằm ở dòng 420, dưới dòng đó chỉ có bàn chân và quả bông mũ */
+#wish .cat {
+  position: absolute; z-index: 4; left: 50%; bottom: 100%; width: var(--cat); aspect-ratio: 700 / 465; margin: 0 0 calc(var(--cat) * -.0643) calc(var(--cat) * -.46); padding: 0;
+  border: none; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+#wish .cat .peek, #wish .cat .clip, #wish .cat .head, #wish .cat .lift, #wish .cat .breath, #wish .cat canvas, #wish .cat .paws { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#wish .cat .clip { clip-path: polygon(-20% -40%, 120% -40%, 120% 120%, 76.2% 120%, 76.2% 90.4%, -20% 90.4%); }
+#wish .cat .lift { transition: transform .35s ease; }
+#wish .cat .head { transform-origin: 38% 92%; }
+#wish .cat .sh { position: absolute; top: 93.5%; width: 17%; height: 6.5%; border-radius: 50%; background: rgba(75, 40, 25, .38); filter: blur(3px); }
+#wish .cat .sh.l { left: 1.8%; } #wish .cat .sh.r { left: 57.5%; top: 96%; }
+#wish .print { position: absolute; z-index: 5; top: 20%; width: 15px; height: 15px; fill: var(--gold-highlight); pointer-events: none; animation: w-print .7s ease-out both; }
+
+/* ---- Mở thiệp ---- */
+#wish.show .card { animation: w-in .6s .2s var(--out) both; }
+#wish.show .peek { animation: w-peek .6s .6s var(--out) both; }
+#wish.show .paws, #wish.show .sh { animation: w-paws .22s .98s ease-out both; }
+#wish.show h2 { animation: w-up .45s .85s ease-out both; }
+#wish.show .rule, #wish.show .photo, #wish.show .deco { animation: w-fade .4s 1.1s ease-out both; }
+#wish.show .msg p { animation: w-up .32s calc(1.3s + var(--i, 0) * .18s) ease-out both; }
+#wish.show .from span { animation: w-write .6s 1.6s linear both; }
+#wish.show .from svg { animation: w-fade .15s 2.15s ease-out both; }
+#wish.show .float { animation: w-float 8s 2.4s ease-in-out infinite; }
+#wish.show .breath { animation: w-breath 5s 2.4s ease-in-out infinite; }
+#wish.show .deco i { animation: w-star var(--t, 4s) var(--d, 0s) ease-in-out infinite; }
+#wish .cat.hop .head { animation: w-hop .5s ease-in-out; }
+@media (hover: hover) { #wish .cat:hover .lift { transform: translateY(-3px); } }
+/* ---- Đóng thiệp ---- */
+#wish.closing .card { animation: w-out .45s ease-in both; }
+#wish.closing .peek { animation: w-duck .38s ease-in both; }
+#wish.closing .paws, #wish.closing .sh { animation: w-fade .16s reverse both; }
+#wish.paused *, #wish.paused { animation-play-state: paused !important; }
+
+@keyframes w-in { from { opacity: 0; transform: translateY(45px) scale(.88) rotate(-4deg); } 60% { opacity: 1; } to { opacity: 1; transform: rotate(var(--rot)); } }
+@keyframes w-out { from { opacity: 1; transform: rotate(var(--rot)); } 35% { opacity: 1; } to { opacity: 0; transform: translateY(14px) scale(.94) rotate(var(--rot)); } }
+/* .peek: cửa sổ đứng yên tính theo mép giấy, mèo trượt bên trong nên trông như nấp sau thiệp */
+@keyframes w-peek { from { transform: translateY(95%); clip-path: inset(-40% -20% 104.6% -20%); } 80% { clip-path: inset(-40% -20% 9.6% -20%); } to { transform: none; clip-path: inset(-40% -20% -20% -20%); } }
+@keyframes w-duck { from { transform: none; clip-path: inset(-40% -20% 9.6% -20%); } to { transform: translateY(95%); clip-path: inset(-40% -20% 104.6% -20%); } }
+@keyframes w-paws { from { opacity: 0; transform: translateY(9%); } to { opacity: 1; transform: none; } }
+@keyframes w-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes w-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes w-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+@keyframes w-float { 50% { transform: translateY(-2px); } }
+@keyframes w-breath { 50% { transform: translateY(-1.5px); } }
+@keyframes w-star { 0%, 100% { opacity: .9; } 50% { opacity: .35; transform: scale(.82); } }
+@keyframes w-hop { 40% { transform: translateY(-5px) rotate(-2.5deg); } }
+@keyframes w-print { from { opacity: 0; transform: translate(0, 8px) scale(.6) rotate(var(--r)); } 30% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), -46px) scale(1) rotate(var(--r)); } }
+
+@media (max-width: 1024px) { #wish { --cat: clamp(155px, 22vw, 180px); --deco: 150px; } #wish .paper { padding: 42px 34px 32px; } }
+@media (max-width: 600px) {
+  #wish { --w: 91vw; --cat: clamp(120px, 37vw, 150px); --rot: 1deg; --deco: 92px; }
+  #wish .paper { padding: 28px 22px 24px; }
+  #wish h2 { font-size: clamp(42px, 12.4vw, 54px); padding-top: 18px; }
+  #wish .msg p { font-size: clamp(16px, 4.4vw, 18px); }
+  #wish .from { font-size: clamp(27px, 7.6vw, 32px); }
+  #wish .rule img { width: 28px; }
+  #wish .x { top: 14px; right: 12px; }
+  #wish .deco i { width: 8px; height: 8px; }
+}
+/* Lớp .calm do thiep.js gắn khi máy bật chế độ giảm chuyển động */
+#wish.calm.show *, #wish.calm.closing * { animation: none !important; }
+#wish.calm.show .card { animation: w-fade .25s both !important; }
+#wish.calm .cat .lift { transition: none; transform: none !important; }

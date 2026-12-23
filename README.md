@@ -48,6 +48,8 @@ Khi cây vừa tụ xong, một phong bì 💌 sẽ hiện ra để người xem
 - `tieuDe`, `loiNhan` (xuống dòng bằng `\n`), `nguoiGui`
 - `anh`: chép ảnh vào thư mục này rồi điền tên tệp, ví dụ `"anh-giang-sinh.jpg"`. Để trống nếu không dùng ảnh
 - Để trống cả `tieuDe` và `loiNhan` thì thiệp không hiện
+- `\n` là xuống dòng, `\n\n` là sang đoạn mới
+- Giao diện thiệp và bé mèo nằm trong thư mục [`card/`](card). Máy đang tắt hiệu ứng chuyển động thì thiệp đứng yên; thêm `?motion` vào link để vẫn xem đủ chuyển động
 
 ## 🐱 Cách thêm mèo của bạn
 

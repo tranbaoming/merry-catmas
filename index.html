@@ -14,6 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="./card/thiep.css?v=1">
 <style>
   html, body {
     margin: 0; height: 100%; overflow: hidden;
@@ -185,23 +186,6 @@
   #wishbtn.first span { display: inline; margin-left: 6px; }
   @keyframes wishbob { 50% { transform: translateX(-50%) translateY(-7px); } }
   @media (prefers-reduced-motion: reduce) { #wishbtn.first { animation: none; } }
-  /* Thiệp chúc, mở ra khi bấm vào phong bì */
-  #wish { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility .8s; }
-  #wish.show { opacity: 1; visibility: visible; pointer-events: auto; }
-  #wish .card {
-    position: relative; box-sizing: border-box; width: min(84vw, 400px); max-height: 86vh; overflow: auto;
-    background: #fffdfb; padding: 14px 14px 22px; text-align: center; color: #7d5268;
-    box-shadow: 0 24px 70px rgba(40, 15, 45, 0.45); transform: rotate(-1.5deg) translateY(18px); transition: transform .9s ease;
-    font-family: "Palatino Linotype", "Times New Roman", serif;
-  }
-  #wish.show .card { transform: rotate(-1.5deg); }
-  #wish img { display: block; width: 100%; max-height: 48vh; object-fit: cover; background: #f6e3e6; }
-  #wish img[hidden] { display: none; }
-  #wish h2 { margin: 18px 12px 8px; font-weight: 400; font-style: italic; font-size: 28px; line-height: 1.25; color: #b0587f; }
-  #wish p { margin: 0 12px; font-size: 17px; line-height: 1.6; white-space: pre-line; text-wrap: balance; }
-  #wish .from { margin-top: 12px; font-style: italic; color: #a07090; }
-  #wish .tipline { margin-top: 16px; font-size: 12px; color: #a58394; }
-  #wish .x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: none; border-radius: 50%; background: rgba(255, 250, 248, 0.8); color: #a86a86; font-size: 18px; line-height: 32px; padding: 0; cursor: pointer; }
   /* Cử chỉ tay: chỉ hiện nhãn nhỏ của cử chỉ hiện tại (không hiện hình camera) */
   #camvideo { position: fixed; left: -10px; top: -10px; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
   #cam {
@@ -251,7 +235,7 @@
   <div class="card"><img alt=""><div class="cap"><span class="nm"></span><span class="ct"></span></div></div>
   <button class="nav next">›</button>
 </div>
-<div id="wish"><div class="card" role="dialog" aria-label="Lời chúc"><img alt="" hidden><button class="x" title="Đóng">×</button><h2></h2><p class="msg"></p><p class="from"></p><p class="tipline">Bấm × để ngắm cây, bấm 💌 để đọc lại</p></div></div>
+<div id="wish"></div>
 <button id="wishbtn" class="first" title="Mở thiệp">💌<span>Có một tấm thiệp cho cậu nè!</span></button>
 <video id="camvideo" playsinline muted></video>
 <div id="cam">
@@ -268,6 +252,7 @@ import * as THREE from 'three';
 import { loadMyCats, setupPanel, track } from './mycats.js?v=9';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
 import { makeSpec, drawCat, lum } from './qcat.js?v=6';
 import { createFireworks, isXmas } from './fireworks.js?v=20';
+import { createCard } from './card/thiep.js?v=1';
 
 // ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1484,40 +1469,30 @@ if (!MINI) renderer.domElement.addEventListener('dblclick', () => { if (xmasNow(
 
 // ================= Thiệp chúc khi mở trang =================
 // Nội dung nằm trong loi-chuc.json: tieuDe, loiNhan, nguoiGui, anh (tên tệp ảnh, để trống nếu không dùng). Để trống cả tieuDe và loiNhan thì không hiện thiệp
+// Giao diện và chuyển động của tấm thiệp nằm trong card/thiep.js, card/thiep.css
 const wish = {
-  el: $('#wish'), btn: $('#wishbtn'), data: null, timer: 0,
+  btn: $('#wishbtn'), data: null, timer: 0,
+  card: createCard($('#wish'), { onClosed: () => { wish.btn.classList.remove('first'); wish.btn.classList.add('show'); } }),   // đọc rồi thì phong bì thu nhỏ lên góc trái
   async load() {
     if (MINI || REC || NO_PHOTO) return;
     try {
       const d = await (await fetch('./loi-chuc.json', { cache: 'no-cache' })).json();
       if (!d.tieuDe && !d.loiNhan) return;
-      this.el.querySelector('h2').textContent = d.tieuDe || '';
-      this.el.querySelector('.msg').textContent = d.loiNhan || '';
-      this.el.querySelector('.from').textContent = d.nguoiGui || '';
-      if (d.anh) {
-        const img = this.el.querySelector('img');
-        img.onload = () => { img.hidden = false; };       // ảnh lỗi thì vẫn hiện thiệp, chỉ không có ảnh
-        img.src = './' + d.anh;
-      }
+      this.card.set(d);
       this.data = d;
     } catch (e) { console.warn('Không đọc được loi-chuc.json', e); }
   },
   // Cây tụ xong: hiện phong bì, không tự mở thiệp để khỏi che cây
   invite() {
     clearTimeout(this.timer);
-    this.timer = setTimeout(async () => { await this.ready; if (this.data) this.btn.classList.add('show'); }, 1200);
+    this.timer = setTimeout(async () => { await this.ready; if (this.data) { this.btn.classList.add('show'); this.card.preload(); } }, 1200);
   },
-  open() { this.btn.classList.remove('show'); this.el.classList.add('show'); },
-  close() {
-    if (!this.el.classList.contains('show')) return;
-    this.el.classList.remove('show');
-    this.btn.classList.remove('first'); this.btn.classList.add('show');   // đọc rồi thì phong bì thu nhỏ lên góc trái
-  },
+  open() { this.btn.classList.remove('show'); this.card.open(); },
+  close() { this.card.close(); },
   reset() { this.close(); clearTimeout(this.timer); this.btn.classList.remove('show'); this.btn.classList.add('first'); },
 };
 wish.ready = wish.load();
 wish.btn.onclick = () => wish.open();
-wish.el.onclick = (e) => { if (e.target === wish.el || e.target.closest('.x')) wish.close(); };   // bấm vào trong thiệp thì không đóng
 addEventListener('keydown', (e) => { if (e.key === 'Escape') wish.close(); });
 
 // ================= Thao tác của bản mini =================

@@ -9,6 +9,9 @@ This project bundles the following third-party software. Their original licenses
 | MediaPipe Gesture Recognizer model | `lib/mediapipe/gesture_recognizer.task` | Apache License 2.0, Google LLC |
 | EfficientDet-Lite0 object detection model (via MediaPipe) | `lib/mediapipe/efficientdet_lite0.tflite` | Apache License 2.0, Google LLC |
 | DeepLab v3 image segmentation model (via MediaPipe) | `lib/mediapipe/deeplab_v3.tflite` | Apache License 2.0, Google LLC |
+| [Great Vibes](https://github.com/googlefonts/great-vibes), [Allura](https://github.com/googlefonts/allura), [Lora](https://github.com/cyrealtype/Lora-Cyrillic) fonts (WOFF2 subsets via Fontsource) | `fonts/*` | SIL Open Font License 1.1 |
+
+The SIL Open Font License 1.1 text is available at <https://openfontlicense.org>.
 
 The Apache License 2.0 text is available at <https://www.apache.org/licenses/LICENSE-2.0>.
 
