@@ -472,7 +472,7 @@ export function setupPanel({ myCats = [] }) {
   };
 
   addCat();
-  return { open: () => el.classList.add('open') };
+  return { open: () => el.classList.add('open'), get isOpen() { return el.classList.contains('open'); } };
 }
 const curSpecOf = (ent) => ent.curSpec();
 function confirmDel(t) {

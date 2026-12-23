@@ -55,7 +55,7 @@
 #wish .msg p { margin: 0 0 16px; font-size: clamp(20px, 1.55vw, 22px); font-weight: 400; line-height: 1.6; }
 #wish .msg span { display: block; text-wrap: balance; }
 #wish .from { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 2px calc(var(--deco) * .52) 0 0; color: var(--signature-color); font: 400 clamp(32px, 2.8vw, 38px)/1.25 "Allura", cursive; }
-#wish .from span { padding: 0 6px 0 4px; }
+#wish .from span { padding: 0 6px 0 4px; white-space: nowrap; }
 #wish .from svg { width: 22px; height: 22px; transform: rotate(16deg); fill: currentColor; opacity: .85; }
 #wish .from:not(.has) { display: none; }
 
@@ -118,7 +118,8 @@
   #wish .paper { padding: 28px 22px 24px; }
   #wish h2 { font-size: clamp(42px, 12.4vw, 54px); padding-top: 18px; }
   #wish .msg p { font-size: clamp(16px, 4.4vw, 18px); }
-  #wish .from { font-size: clamp(27px, 7.6vw, 32px); }
+  #wish .from { font-size: clamp(21px, 6.6vw, 29px); margin-right: 18px; gap: 4px; }
+  #wish .from svg { width: 18px; height: 18px; }
   #wish .rule img { width: 28px; }
   #wish .x { top: 14px; right: 12px; }
   #wish .deco i { width: 8px; height: 8px; }

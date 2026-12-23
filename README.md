@@ -43,13 +43,27 @@ Dùng bàn phím cũng được: `Space` để tung / tụ hoa, `1`~`9` để xe
 
 ## 💌 Đổi lời chúc khi mở trang
 
-Khi cây vừa tụ xong, một phong bì 💌 sẽ hiện ra để người xem bấm mở thiệp. Sửa nội dung trong [`loi-chuc.json`](loi-chuc.json):
+Khi cây vừa tụ xong, một phong bì 💌 sẽ hiện ra để người xem bấm mở thiệp; không bấm thì thiệp tự mở khi nhạc hết (giây 20, chỉnh ở `WISH_AT` trong `index.html`). Sửa nội dung trong [`loi-chuc.json`](loi-chuc.json):
 
 - `tieuDe`, `loiNhan` (xuống dòng bằng `\n`), `nguoiGui`
 - `anh`: chép ảnh vào thư mục này rồi điền tên tệp, ví dụ `"anh-giang-sinh.jpg"`. Để trống nếu không dùng ảnh
 - Để trống cả `tieuDe` và `loiNhan` thì thiệp không hiện
 - `\n` là xuống dòng, `\n\n` là sang đoạn mới
 - Giao diện thiệp và bé mèo nằm trong thư mục [`card/`](card). Máy đang tắt hiệu ứng chuyển động thì thiệp đứng yên; thêm `?motion` vào link để vẫn xem đủ chuyển động
+
+## 🎁 Hộp quà mở đầu và nhạc
+
+Mở trang sẽ thấy hộp quà; chạm vào thì nhạc và cảnh hoa tụ thành cây bắt đầu cùng lúc. Bản nhạc *We Wish You a Merry Christmas* (Crystal Bells V3) do máy người xem tự tổng hợp bằng Web Audio, không dùng tệp âm thanh.
+
+- Âm lượng: `MUSIC_VOLUME` trong [`nhac/music.js`](nhac/music.js)
+- Mốc thời gian mở màn: `TL_GIFT` trong `index.html`
+- `?noqua` trong link: bỏ qua hộp quà
+
+## 📱 Điện thoại và máy tính
+
+- Điện thoại, máy tính bảng: chỉ có hộp quà, nhạc, cây hoa và thiệp. Không có thêm mèo và điều khiển bằng tay
+- Máy tính: đầy đủ, kèm nút **?** mở bảng cách chơi
+- Thêm `?dt` hoặc `?pc` vào link để xem thử từng kiểu
 
 ## 🐱 Cách thêm mèo của bạn
 

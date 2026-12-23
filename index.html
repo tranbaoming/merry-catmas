@@ -14,7 +14,12 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="./card/thiep.css?v=1">
+<link rel="stylesheet" href="./card/thiep.css?v=2">
+<link rel="stylesheet" href="./qua/hop-qua.css?v=1">
+<link rel="stylesheet" href="./huong-dan/huong-dan.css?v=1">
+<link rel="preload" href="./fonts/great-vibes-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/lora-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   html, body {
     margin: 0; height: 100%; overflow: hidden;
@@ -209,8 +214,14 @@
 <script type="importmap">
   { "imports": { "three": "./lib/three.module.js" } }
 </script>
+<script type="module" src="./qua/hop-qua.js?v=1"></script>   <!-- chạy trước cảnh 3D để tổng hợp nhạc song song -->
 </head>
 <body>
+<script>
+  // Chọn trời đêm ngay từ đầu, khỏi loé nền ban ngày trước khi cảnh 3D chạy (cùng điều kiện với biến night bên dưới)
+  { const q = new URLSearchParams(location.search); let day = false; try { day = localStorage.getItem('catmas-night') === '0'; } catch (e) {}
+    if (q.has('mini') || window.__TAURI_INTERNALS__ || q.has('night') || (!q.has('day') && (q.has('record') || !day))) document.body.classList.add('night'); }
+</script>
 <div id="clouds">
   <i style="left:-8%;top:16%;width:46%;height:5%;background:#e8b7cf;animation-duration:110s"></i>
   <i style="left:30%;top:9%;width:38%;height:4%;background:#cdb6dd;opacity:.6;animation-duration:140s"></i>
@@ -228,6 +239,8 @@
 <button id="gbtn" class="pill" title="Bật điều khiển bằng tay">✋</button>
 <button id="nbtn" class="pill" title="Chuyển sang ban đêm">🌙</button>
 <button id="cbtn" class="pill" title="Thêm mèo của bạn">🐱</button>
+<button id="hbtn" class="pill" title="Cách chơi" aria-label="Cách chơi" aria-expanded="false">?</button>
+<button id="mbtn" class="pill" title="Bật nhạc"></button>
 <div id="toast"></div>
 <div id="catcard"><img alt=""><div class="nm"></div></div>
 <div id="viewer">
@@ -245,14 +258,18 @@
 <div id="cursor"></div>
 <div id="sitcats"></div>
 <div id="blackout"></div>
+<div id="qua"></div>
 <div id="title"><h1>Merry Catmas</h1></div>
 
 <script type="module">
 import * as THREE from 'three';
-import { loadMyCats, setupPanel, track } from './mycats.js?v=9';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
+import { loadMyCats, setupPanel, track } from './mycats.js?v=10';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
 import { makeSpec, drawCat, lum } from './qcat.js?v=6';
 import { createFireworks, isXmas } from './fireworks.js?v=20';
 import { createCard } from './card/thiep.js?v=1';
+import { music, bindMusicButton } from './nhac/music.js?v=1';
+import { createGuide } from './huong-dan/huong-dan.js?v=1';
+import { createGift, sparkle } from './qua/hop-qua.js?v=1';
 
 // ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -271,6 +288,10 @@ const params = new URLSearchParams(location.search);
 // Bản mini: tự bật khi mở trong ứng dụng desktop Tauri; trên trình duyệt thêm ?mini để xem trước
 const MINI = params.has('mini') || !!window.__TAURI_INTERNALS__;
 if (MINI) document.documentElement.classList.add('mini');
+// Điện thoại và máy tính bảng: bỏ phần thêm mèo và điều khiển bằng tay cho nhẹ. ?dt / ?pc trong link để ép xem thử từng kiểu
+const PHONE = !MINI && !REC && !params.has('pc') && (params.has('dt') || !!(navigator.userAgentData && navigator.userAgentData.mobile)
+  || /iPhone|iPod|iPad|Android/i.test(navigator.userAgent) || matchMedia('(hover: none) and (pointer: coarse)').matches);
+document.documentElement.classList.toggle('dt', PHONE);
 const NO_PHOTO = params.has('nophoto');   // dùng để kiểm tra: không tải ảnh, mặt mèo dùng dữ liệu giả
 const rand = (a, b) => a + Math.random() * (b - a);
 const lerp = THREE.MathUtils.lerp;
@@ -728,8 +749,8 @@ if (!MINI) {
 
 // ================= Dữ liệu mèo =================
 // Mèo: ưu tiên mèo do người xem tự thêm trên trang (lưu trong trình duyệt này); nếu không có thì tìm cats/cats.json; không có cả hai thì chỉ là cây hoa không có mèo
-let cats = await loadMyCats();
-if (!cats.length) { try { cats = await (await fetch('./cats/cats.json')).json(); } catch (e) { cats = []; } }
+let cats = PHONE ? [] : await loadMyCats();
+if (!cats.length && !PHONE) { try { cats = await (await fetch('./cats/cats.json')).json(); } catch (e) { cats = []; } }
 const allPhotos = [];
 cats.forEach((c, ci) => c.photos.forEach((p) => allPhotos.push({ cat: ci, name: c.name, t: c.local ? p.t : './cats/' + p.t, l: c.local ? p.l : './cats/' + p.l })));
 const NP = allPhotos.length;
@@ -1407,7 +1428,7 @@ function toast(msg) {
 // Mở màn: trời đầy hoa và hoa ảnh → sau khoảng 1,2 giây thì xoáy tụ thành cây (6 giây) → thắp sáng ngôi sao, lời chúc hiện dần
 const titleEl = $('#title');
 // ================= 🐱 Thêm mèo của bạn =================
-const catPanel = setupPanel({ myCats: cats.filter((c) => c.local) });
+const catPanel = PHONE ? { open() {}, isOpen: false } : setupPanel({ myCats: cats.filter((c) => c.local) });
 
 // ================= Mèo chibi dưới gốc cây: mỗi bé người xem thêm vào được vẽ theo giống, ngồi dưới cây =================
 const sitLayer = document.getElementById('sitcats');
@@ -1472,7 +1493,7 @@ if (!MINI) renderer.domElement.addEventListener('dblclick', () => { if (xmasNow(
 // Giao diện và chuyển động của tấm thiệp nằm trong card/thiep.js, card/thiep.css
 const wish = {
   btn: $('#wishbtn'), data: null, timer: 0,
-  card: createCard($('#wish'), { onClosed: () => { wish.btn.classList.remove('first'); wish.btn.classList.add('show'); } }),   // đọc rồi thì phong bì thu nhỏ lên góc trái
+  card: createCard($('#wish'), { onClosed: () => { wish.btn.classList.remove('first'); wish.btn.classList.add('show'); if (guide) guide.hint(toast); } }),   // đọc rồi thì phong bì thu nhỏ lên góc trái
   async load() {
     if (MINI || REC || NO_PHOTO) return;
     try {
@@ -1487,7 +1508,7 @@ const wish = {
     clearTimeout(this.timer);
     this.timer = setTimeout(async () => { await this.ready; if (this.data) { this.btn.classList.add('show'); this.card.preload(); } }, 1200);
   },
-  open() { this.btn.classList.remove('show'); this.card.open(); },
+  open() { autoWish = false; this.btn.classList.remove('show'); this.card.open(); },
   close() { this.card.close(); },
   reset() { this.close(); clearTimeout(this.timer); this.btn.classList.remove('show'); this.btn.classList.add('first'); },
 };
@@ -1564,12 +1585,33 @@ async function goFace(ci) {
   mode = 'face'; curCat = ci;
   showCatCard(ci);
 }
+
+// ================= Hộp quà mở đầu và nhạc =================
+// Mốc mở màn tính bằng giây: hoa hiện r0→r1, tụ thành cây f0→f1, xong ở end. Lần mở quà đi theo bản nhạc, bấm ↻ thì dùng nhịp nhanh như cũ
+const TL_GIFT = { r0: 1.3, r1: 5, f0: 2.85, f1: 10.5, end: 11 };
+const guide = PHONE || MINI || REC ? null : createGuide($('#hbtn'), { fireworks: xmasNow() });
+
+// Thiệp tự mở một lần khi nhạc ngân hết. Người xem đang bận (xem ảnh, thêm mèo, điều khiển tay, tung hoa) thì thôi, phong bì vẫn nằm đó để bấm
+const WISH_AT = 20;
+let autoWish = false;
+function checkAutoWish(dt) {
+  if (!autoWish || mode === 'intro') return;
+  giftT += dt;
+  if (giftT < WISH_AT || (music.state === 'playing' && giftT < WISH_AT + 25)) return;   // nhạc vào trễ thì chờ nhạc hết
+  if (wish.data && !wish.btn.classList.contains('show')) { if (giftT > WISH_AT + 25) autoWish = false; return; }
+  autoWish = false;
+  if (wish.data && mode === 'tree' && !viewer.open && !catPanel.isOpen && !(guide && guide.isOpen) && !G.on && !G.busy) wish.open();
+}
+let giftT = -1;                                            // giây trên trục nhạc; -1: không ở lần mở quà
+const gift = createGift($('#qua'), { onOpen: () => { giftT = 0; autoWish = true; } });
+bindMusicButton($('#mbtn'), () => toast('Chưa tạo được nhạc, bạn thử lại nhé'));
+
 const nextCat = () => goFace((curCat + 1) % cats.length);
 
 $('#replay').onclick = () => {
   wish.reset();
   viewer.close(); catcard.classList.remove('show');
-  mode = 'intro'; startAt = performance.now();
+  mode = 'intro'; startAt = performance.now(); giftT = -1; autoWish = false;
   shared.uTreeRot.value = 0; shared.uForm.value = 0; shared.uFace.value = 0;
   tw('face', 0, 0.1);
   assignPhotos();
@@ -1648,6 +1690,7 @@ function startWorker() {
 }
 
 $('#gbtn').onclick = async () => {
+  if (PHONE) return;
   const btn = $('#gbtn');
   if (G.on) {                                       // tắt: dừng camera
     G.video.srcObject && G.video.srcObject.getTracks().forEach((t) => t.stop());
@@ -1769,15 +1812,25 @@ let last = 0, frameNo = 0;
 function frame() {
   const now = REC ? recT : clock.getElapsedTime(), dt = REC ? 1 / 30 : Math.min(now - last, 0.1); last = now; clockNow = now;
   shared.uTime.value = now;
-  const t = REC ? recT : (performance.now() - startAt) / 1000;
-  const endT = INTRO_D + INTRO_G;
+  let t = REC ? recT : (performance.now() - startAt) / 1000;
+  let TL = { r0: 0.3, r1: INTRO_D - 0.1, f0: INTRO_D, f1: INTRO_D + INTRO_G, end: INTRO_D + INTRO_G };
+  if (giftT >= 0 && mode === 'intro') {                    // lấy đồng hồ của nhạc làm chuẩn; không có nhạc thì tự đếm
+    giftT += dt;
+    if (music.running) giftT = Math.max(giftT - dt, music.getCurrentTime());
+    t = giftT; TL = TL_GIFT;
+  }
+  const endT = TL.end;
 
   let windTarget, camZ = fitZ(), camY = 1.5;
-  if (mode === 'intro') {
+  if (gift.waiting) {                                      // chờ mở quà: chỉ có trời đêm và tuyết
+    startAt = performance.now(); windTarget = 0.2;
+    shared.uReveal.value = 0; shared.uForm.value = 0; titleEl.style.opacity = 0; blackoutEl.style.opacity = 0;
+    camZ = fitZ() + 2; camY = 2.2;
+  } else if (mode === 'intro') {
     windTarget = 0.35 * (1 - ss(t, endT - 2, endT + 1));
-    shared.uReveal.value = Math.min(Math.max((t - 0.3) / (INTRO_D - 0.4), 0), 1);
-    blackoutEl.style.opacity = night ? 1 - ss(t, 0.15, 1.8) : 0;
-    shared.uForm.value = Math.min(Math.max((t - INTRO_D) / INTRO_G, 0), 1);
+    shared.uReveal.value = Math.min(Math.max((t - TL.r0) / (TL.r1 - TL.r0), 0), 1);
+    blackoutEl.style.opacity = night && giftT < 0 ? 1 - ss(t, 0.15, 1.8) : 0;
+    shared.uForm.value = Math.min(Math.max((t - TL.f0) / (TL.f1 - TL.f0), 0), 1);
     const k = ss(t, 0, endT + 0.5);
     camZ = lerp(fitZ() + 2, fitZ(), k); camY = lerp(2.2, 1.5, k);
     titleEl.style.opacity = ss(t, endT - 0.4, endT + 1.2);
@@ -1797,6 +1850,8 @@ function frame() {
     }
   }
   updateGestures(now);
+  sparkle(mode === 'tree' && !viewer.open);
+  checkAutoWish(dt);
   windBoost *= 0.96;
   shared.uWind.value += (windTarget + windBoost - shared.uWind.value) * 0.05;
   shared.uDrift.value += dt * (0.15 + shared.uWind.value * 1.4);

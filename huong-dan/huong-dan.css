@@ -1,0 +1,24 @@
+/* Bảng hướng dẫn trên máy tính: nằm bên phải, không che cây, để vừa đọc vừa thử */
+#hbtn { right: 224px; font: 600 16px/32px "Lora", "Times New Roman", serif; }
+body.night #hbtn { color: #ffe9c4; }
+#hbtn.moi { opacity: 1; animation: hd-moi 1.6s ease-in-out 4; }
+@keyframes hd-moi { 50% { box-shadow: 0 0 0 7px rgba(255, 226, 160, .22); } }
+html.it-dong #hbtn.moi { animation: none; }
+/* Điện thoại: không có nút mèo, điều khiển tay và hướng dẫn; dồn các nút còn lại sát nhau */
+html.dt #cbtn, html.dt #gbtn, html.dt #hbtn { display: none; }
+html.dt #nbtn { right: 56px; }
+html.dt #mbtn { right: 98px; }
+#hd {
+  position: fixed; right: 14px; top: 58px; z-index: 8; box-sizing: border-box; width: min(430px, calc(100vw - 28px)); max-height: calc(100vh - 76px); overflow: auto;
+  padding: 16px 22px 14px; border-radius: 14px; background: radial-gradient(ellipse at 50% 30%, #fffaf1 30%, #fff6e8 85%); color: #4b2c25; border: 1px solid #c89445; outline: 1px solid rgba(228, 186, 115, .7); outline-offset: -6px;
+  box-shadow: 0 20px 50px rgba(15, 8, 30, .35); font: 14px/1.45 "Lora", "Times New Roman", serif;
+  opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .25s, transform .25s, visibility .25s;
+}
+#hd.show { opacity: 1; visibility: visible; transform: none; }
+#hd h2 { margin: 0; font: 400 34px/1.2 "Great Vibes", cursive; color: #8b1830; }
+#hd h3 { margin: 11px 0 3px; font-size: 14.5px; font-weight: 700; color: #8b1830; }
+#hd p { margin: 0 0 6px; }
+#hd dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 0; align-items: baseline; }
+#hd dt { min-width: 62px; font-weight: 700; } #hd dd { margin: 0; }
+#hd .dong { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; padding: 11px; border: none; background: none; color: #8b1830; cursor: pointer; }
+#hd .dong svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
