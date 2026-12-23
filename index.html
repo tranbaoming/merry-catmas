@@ -163,21 +163,34 @@
   }
   #viewer .prev { left: 4vw; } #viewer .next { right: 4vw; }
   #viewer .nav:hover { background: #fff; }
-  /* Thiệp chúc hiện ra khi cây vừa tụ xong */
+  /* Phong bì: lần đầu nằm giữa phía dưới kèm lời mời mở, đọc xong thu nhỏ lên góc trái */
+  #wishbtn {
+    position: fixed; left: 14px; top: 14px; z-index: 5; height: 38px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(168, 106, 134, 0.25);
+    background: rgba(255, 246, 244, 0.75); color: #8d4f6e; font: 16px/1 "Palatino Linotype", "Times New Roman", serif; white-space: nowrap; cursor: pointer;
+    opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility .8s;
+  }
+  #wishbtn.show { opacity: 1; visibility: visible; }
+  #wishbtn span { display: none; }
+  #wishbtn.first { left: 50%; top: auto; bottom: 14vh; height: 48px; padding: 0 22px; font-size: 18px; background: #fffdfb; box-shadow: 0 0 26px rgba(255, 200, 225, 0.75); transform: translateX(-50%); animation: wishbob 2.4s ease-in-out infinite; }
+  #wishbtn.first span { display: inline; margin-left: 6px; }
+  @keyframes wishbob { 50% { transform: translateX(-50%) translateY(-7px); } }
+  @media (prefers-reduced-motion: reduce) { #wishbtn.first { animation: none; } }
+  /* Thiệp chúc, mở ra khi bấm vào phong bì */
   #wish { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility .8s; }
-  #wish.show { opacity: 1; visibility: visible; }
+  #wish.show { opacity: 1; visibility: visible; pointer-events: auto; }
   #wish .card {
-    position: relative; box-sizing: border-box; width: min(84vw, 400px); max-height: 86vh; overflow: auto; cursor: pointer;
+    position: relative; box-sizing: border-box; width: min(84vw, 400px); max-height: 86vh; overflow: auto;
     background: #fffdfb; padding: 14px 14px 22px; text-align: center; color: #7d5268;
     box-shadow: 0 24px 70px rgba(40, 15, 45, 0.45); transform: rotate(-1.5deg) translateY(18px); transition: transform .9s ease;
     font-family: "Palatino Linotype", "Times New Roman", serif;
   }
-  #wish.show .card { pointer-events: auto; transform: rotate(-1.5deg); }
+  #wish.show .card { transform: rotate(-1.5deg); }
   #wish img { display: block; width: 100%; max-height: 48vh; object-fit: cover; background: #f6e3e6; }
   #wish img[hidden] { display: none; }
   #wish h2 { margin: 18px 12px 8px; font-weight: 400; font-style: italic; font-size: 28px; line-height: 1.25; color: #b0587f; }
   #wish p { margin: 0 12px; font-size: 17px; line-height: 1.6; white-space: pre-line; text-wrap: balance; }
   #wish .from { margin-top: 12px; font-style: italic; color: #a07090; }
+  #wish .tipline { margin-top: 16px; font-size: 12px; color: #a58394; }
   #wish .x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: none; border-radius: 50%; background: rgba(255, 250, 248, 0.8); color: #a86a86; font-size: 18px; line-height: 32px; padding: 0; cursor: pointer; }
   /* Cử chỉ tay: chỉ hiện nhãn nhỏ của cử chỉ hiện tại (không hiện hình camera) */
   #camvideo { position: fixed; left: -10px; top: -10px; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
@@ -228,7 +241,8 @@
   <div class="card"><img alt=""><div class="cap"><span class="nm"></span><span class="ct"></span></div></div>
   <button class="nav next">›</button>
 </div>
-<div id="wish"><div class="card" role="dialog" aria-label="Lời chúc"><img alt="" hidden><button class="x" title="Đóng">×</button><h2></h2><p class="msg"></p><p class="from"></p></div></div>
+<div id="wish"><div class="card" role="dialog" aria-label="Lời chúc"><img alt="" hidden><button class="x" title="Đóng">×</button><h2></h2><p class="msg"></p><p class="from"></p><p class="tipline">Bấm × để ngắm cây, bấm 💌 để đọc lại</p></div></div>
+<button id="wishbtn" class="first" title="Mở thiệp">💌<span>Có một tấm thiệp cho cậu nè!</span></button>
 <video id="camvideo" playsinline muted></video>
 <div id="cam">
   <div class="lbl">Đang khởi động…</div>
@@ -1461,7 +1475,7 @@ if (!MINI) renderer.domElement.addEventListener('dblclick', () => { if (xmasNow(
 // ================= Thiệp chúc khi mở trang =================
 // Nội dung nằm trong loi-chuc.json: tieuDe, loiNhan, nguoiGui, anh (tên tệp ảnh, để trống nếu không dùng). Để trống cả tieuDe và loiNhan thì không hiện thiệp
 const wish = {
-  el: $('#wish'), data: null, timer: 0,
+  el: $('#wish'), btn: $('#wishbtn'), data: null, timer: 0,
   async load() {
     if (MINI || REC || NO_PHOTO) return;
     try {
@@ -1478,18 +1492,23 @@ const wish = {
       this.data = d;
     } catch (e) { console.warn('Không đọc được loi-chuc.json', e); }
   },
-  open() {
+  // Cây tụ xong: hiện phong bì, không tự mở thiệp để khỏi che cây
+  invite() {
     clearTimeout(this.timer);
-    this.timer = setTimeout(async () => {
-      await this.ready;
-      if (this.data && mode === 'tree' && !viewer.open && !$('#mc.open')) this.el.classList.add('show');
-    }, 1500);                                             // chờ một chút để mọi người ngắm cây trước
+    this.timer = setTimeout(async () => { await this.ready; if (this.data) this.btn.classList.add('show'); }, 1200);
   },
-  close() { clearTimeout(this.timer); this.el.classList.remove('show'); },
+  open() { this.btn.classList.remove('show'); this.el.classList.add('show'); },
+  close() {
+    if (!this.el.classList.contains('show')) return;
+    this.el.classList.remove('show');
+    this.btn.classList.remove('first'); this.btn.classList.add('show');   // đọc rồi thì phong bì thu nhỏ lên góc trái
+  },
+  reset() { this.close(); clearTimeout(this.timer); this.btn.classList.remove('show'); this.btn.classList.add('first'); },
 };
 wish.ready = wish.load();
-addEventListener('pointerdown', () => { if (wish.el.classList.contains('show')) wish.close(); });
-addEventListener('keydown', () => wish.close());
+wish.btn.onclick = () => wish.open();
+wish.el.onclick = (e) => { if (e.target === wish.el || e.target.closest('.x')) wish.close(); };   // bấm vào trong thiệp thì không đóng
+addEventListener('keydown', (e) => { if (e.key === 'Escape') wish.close(); });
 
 // ================= Thao tác của bản mini =================
 if (MINI) {
@@ -1563,7 +1582,7 @@ async function goFace(ci) {
 const nextCat = () => goFace((curCat + 1) % cats.length);
 
 $('#replay').onclick = () => {
-  wish.close();
+  wish.reset();
   viewer.close(); catcard.classList.remove('show');
   mode = 'intro'; startAt = performance.now();
   shared.uTreeRot.value = 0; shared.uForm.value = 0; shared.uFace.value = 0;
@@ -1781,7 +1800,7 @@ function frame() {
       mode = 'tree'; Object.assign(tweens.form, { from: 1, to: 1, t0: now, dur: 1 });
       cats.forEach((c, i) => setTimeout(() => getFace(i), 1500 + i * 500));
       checkFireworks();
-      wish.open();
+      wish.invite();
     }
   } else {
     shared.uReveal.value = 1; blackoutEl.style.opacity = 0;

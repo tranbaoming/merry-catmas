@@ -43,7 +43,7 @@ Dùng bàn phím cũng được: `Space` để tung / tụ hoa, `1`~`9` để xe
 
 ## 💌 Đổi lời chúc khi mở trang
 
-Khi cây vừa tụ xong, một tấm thiệp sẽ hiện ra. Sửa nội dung trong [`loi-chuc.json`](loi-chuc.json):
+Khi cây vừa tụ xong, một phong bì 💌 sẽ hiện ra để người xem bấm mở thiệp. Sửa nội dung trong [`loi-chuc.json`](loi-chuc.json):
 
 - `tieuDe`, `loiNhan` (xuống dòng bằng `\n`), `nguoiGui`
 - `anh`: chép ảnh vào thư mục này rồi điền tên tệp, ví dụ `"anh-giang-sinh.jpg"`. Để trống nếu không dùng ảnh
