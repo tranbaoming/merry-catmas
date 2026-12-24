@@ -51,6 +51,14 @@ Bé mèo mang thư tới ở giây 13,8 của bản nhạc và chữ hiện đ�
 - `\n` là xuống dòng, `\n\n` là sang đoạn mới
 - Giao diện thiệp và bé mèo nằm trong thư mục [`card/`](card). Trang luôn chạy đủ hiệu ứng trên mọi máy; thêm `?nhe` vào link để xem bản ít chuyển động
 
+## 🎆 Màn chúc mừng năm mới 2027
+
+Khi thư đã hiện đủ và người xem tự đóng lần đầu, hoa trên cây bay ra xếp thành số 2027, có pháo hoa và lời chúc năm mới. Mỗi lượt xem chỉ chạy một lần; tải lại trang hoặc bấm “Xem lại từ đầu” thì xem lại được.
+
+- Lời chúc: [`nam-moi/loi-chuc.json`](nam-moi/loi-chuc.json)
+- Mốc thời gian và danh sách pháo hoa: `FULL`, `SHOW` trong [`nam-moi/nam-moi.js`](nam-moi/nam-moi.js)
+- Máy bật chế độ giảm chuyển động sẽ xem bản ngắn và êm hơn
+
 ## 🎁 Hộp quà mở đầu và nhạc
 
 Mở trang sẽ thấy hộp quà; chạm vào thì nhạc và cảnh hoa tụ thành cây bắt đầu cùng lúc. Bản nhạc *We Wish You a Merry Christmas* (Crystal Bells V3) do máy người xem tự tổng hợp bằng Web Audio, không dùng tệp âm thanh.

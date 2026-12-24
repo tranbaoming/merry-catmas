@@ -34,9 +34,10 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
   const pos = new Float32Array(MAX * 3), col = new Float32Array(MAX * 4), misc = new Float32Array(MAX * 3);   // misc: kích thước, hình dạng (0 đốm tròn / 1 cánh hoa), góc xoay
   const P = [], freeList = [];
   for (let i = 0; i < MAX; i++) { P.push({ alive: false, i }); freeList.push(MAX - 1 - i); }
+  let hi = 0;                                                  // chỉ các ô từ 0 tới hi có thể đang dùng, phần sau khỏi duyệt và khỏi gửi lên card đồ hoạ
   const spawn = (o) => {
     if (!freeList.length) return null;
-    const p = P[freeList.pop()];
+    const p = P[freeList.pop()]; if (p.i >= hi) hi = p.i + 1;
     p.alive = true; p.age = 0; p.vx = p.vy = p.vz = 0; p.rot = 0; p.shape = 0; p.a = 1;
     p.size0 = 0; p.drag = 0; p.grav = 0; p.trail = 0; p.seq = null; p.crackle = false; p.petalDrop = 0; p.big = false; p.fl = undefined; p.cn = 0; p.cs = 0;
     return Object.assign(p, o);
@@ -258,7 +259,29 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
     for (let k = 0; k < n; k++) spawn({ kind: 'glitter', x: r.tx, y: r.ty, z: r.z, ...xyz(sphere(r.R * rnd(1.2, 2.8))), life: rnd(1.4, 2.4), size: rnd(0.07, 0.11), c: [1.0, 0.9, 0.7], ph: rnd(0, 6.28) });
   }
 
+  // Pháo năm mới: vị trí, màu, số tia do nam-moi.js đưa vào. kind: 'no' nở ngay tại chỗ, 'ru' tia rủ dài, 'tim' hình trái tim
+  function rocketNY(q) {
+    const at = { kind: 'rocket', type: 'ny', q, z: q.z, tx: q.x, ty: q.y, R: q.R, size: 0.2, c: q.c1 };
+    if (q.kind === 'no') spawn({ ...at, x: q.x, y: q.y, x0: q.x, y0: q.y, life: 0.01 });
+    else { const y0 = q.y - q.R * 2.6, x0 = q.x + rnd(-0.4, 0.4); spawn({ ...at, x: x0, y: y0, x0, y0, life: rnd(0.75, 0.9) }); }
+  }
+  function burstNY(r) {
+    const q = r.q, n = q.less && q.less() ? Math.round(q.n * 0.5) : q.n, seq = [q.c1, q.c1, q.c2];
+    spawn({ kind: 'flash', x: r.tx, y: r.ty, z: r.z, life: 0.3, size: q.R * 0.55, shape: 2, c: q.c2 });
+    if (q.kind === 'tim') {
+      const shape = [];
+      for (let k = 0; k < 64; k++) { const t = k / 64 * Math.PI * 2, s = Math.sin(t); shape.push([s * s * s, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16 + 0.12]); }
+      for (const [x, y] of shape) spark(r, [x * q.R * 4, y * q.R * 4, 0], q.c1, { seq, drag: 4, grav: 0.3, life: rnd(2.2, 2.6), size: 0.24, trail: q.trail });
+      for (const [x, y] of shape) if (Math.random() < 0.6) spark(r, [x * q.R * 3.7, y * q.R * 3.7, 0], q.c2, { drag: 4, grav: 0.3, life: rnd(1.8, 2.4), size: 0.15 });
+      return;
+    }
+    const soft = q.kind === 'ru';
+    for (let k = 0; k < n; k++) spark(r, fib(k, n, q.R * 1.8 * rnd(0.94, 1.02)), q.c1, { seq, drag: 1.8, grav: soft ? 0.7 : 0.35, life: soft ? rnd(2.6, 3.3) : rnd(1.7, 2.3), size: 0.19, trail: q.trail * (soft ? 2.5 : 1) });
+    for (let k = 0; k < n * 0.3; k++) spark(r, fib(k, Math.ceil(n * 0.3), q.R * 0.85), q.c2, { drag: 1.8, grav: 0.3, life: rnd(1.3, 1.8), size: 0.15 });
+  }
+
   function burst(r) {
+    if (r.type === 'ny') { burstNY(r); return; }
     const bigFlash = r.type === 'giga' || r.type === 'wari' || r.type === 'kamuro' || r.type === 'fwari' || r.type === 'fkamuro';
     spawn({ kind: 'flash', x: r.tx, y: r.ty, z: r.z, life: bigFlash ? 0.45 : 0.3, size: (bigFlash ? 4.0 : 2.2) * SC ** 0.5, big: bigFlash, shape: 2, c: [1.0, 0.94, 0.86] });
     const t = r.type, R = r.R;
@@ -340,11 +363,12 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
     }
   }
 
+  let warm = 3;
   function update(dt) {
     T += dt;
-    while (queue.length && queue[0].at <= T) { const q = queue.shift(); rocket(q.type, q.pos); }
+    while (queue.length && queue[0].at <= T) { const q = queue.shift(); if (q.ny) rocketNY(q.ny); else rocket(q.type, q.pos); }
     let any = false;
-    for (let i = 0; i < MAX; i++) {
+    for (let i = 0; i < hi; i++) {                               // hi có thể tăng ngay trong vòng lặp khi pháo nổ ra tia mới
       const p = P[i];
       if (!p.alive) { col[i * 4 + 3] = 0; continue; }
       any = true;
@@ -428,8 +452,13 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
       col[i * 4] = p.c[0]; col[i * 4 + 1] = p.c[1]; col[i * 4 + 2] = p.c[2]; col[i * 4 + 3] = Math.max(p.a, 0);
       misc[i * 3] = p.size; misc[i * 3 + 1] = p.shape; misc[i * 3 + 2] = p.rot;
     }
-    pts.visible = glowPts.visible = flowerPts.visible = any || queue.length > 0;
-    if (pts.visible) { aPos.needsUpdate = true; aCol.needsUpdate = true; aMisc.needsUpdate = true; }
+    while (hi && !P[hi - 1].alive) hi--;
+    if (warm) warm--;                                          // hai khung hình đầu tiên vẽ thử một hạt trong suốt để dựng sẵn shader và bộ nhớ, khỏi khựng lúc quả đầu tiên nổ
+    pts.visible = glowPts.visible = flowerPts.visible = any || queue.length > 0 || warm > 0;
+    if (pts.visible) {
+      const n = Math.max(1, hi); g.setDrawRange(0, n);
+      for (const a of [aPos, aCol, aMisc]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
+    }
   }
 
   // Bắn một màn (khoảng 25 giây): thời gian là lúc đốm sáng bay lên, khoảng 1 giây sau thì nổ
@@ -456,7 +485,8 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
   };
   let shows = 0;
   // launch(): Chương hoa và pháo hoa thật bắn luân phiên (màn đầu là Chương hoa); launch('real') / launch('flower'): chỉ định loại muốn bắn
-  function launch(which) {
+  function launch(which, list) {
+    if (which === 'newyear') { for (const q of list) queue.push({ at: T + q.at, ny: q }); queue.sort((a, b) => a.at - b.at); return; }   // màn năm mới, danh sách quả pháo do nam-moi.js đưa vào
     if (queue.length > 3) return;                              // đang bắn thì không chồng thêm màn nữa
     const name = which || (shows % 2 === 0 ? 'flower' : 'real');
     shows++;
@@ -464,5 +494,11 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
     queue.sort((a, b) => a.at - b.at);
   }
 
-  return { update, launch, get busy() { return queue.length > 0; } };
+  // Ngừng bắn: bỏ các quả đang chờ, tia lửa trên trời tự tắt nốt. all: xoá sạch ngay
+  function stop(all) {
+    queue.length = 0;
+    if (all) for (let i = 0; i < hi; i++) if (P[i].alive) { P[i].alive = false; col[i * 4 + 3] = 0; freeList.push(i); }
+  }
+
+  return { update, launch, stop, get busy() { return queue.length > 0; } };
 }

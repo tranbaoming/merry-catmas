@@ -243,6 +243,7 @@ export function createCard(root, { onClosed } = {}) {
     },
     close() {
       if (!live) return;
+      const paw = anims.at(-1), full = root.classList.contains('yen') || !!(live && paw && paw.currentTime >= paw.effect.getTiming().delay);   // thư đã hiện đủ chữ chưa: chữ ký viết xong, tới lượt dấu chân mèo
       live = false; stop(); reach(false);
       root.querySelectorAll('.print').forEach((p) => p.remove()); cat.classList.remove('hop');
       dim([{ opacity: 0 }], 450); blur(0, 450);
@@ -258,7 +259,7 @@ export function createCard(root, { onClosed } = {}) {
         later(() => { if (!live) { clear(); root.classList.remove('closing', 'san', 'yen'); } }, calm.matches ? 0 : 450);
       }
       if (root.contains(document.activeElement)) document.activeElement.blur();
-      if (onClosed) onClosed();
+      if (onClosed) onClosed(full);
     },
     // Xem lại từ đầu: cất thiệp đang nằm chờ, trả nền về như cũ
     reset() { if (live) api.close(); else if (!leaving && !root.classList.contains('closing')) { clear(); root.classList.remove('san', 'den'); dim([{ opacity: 0 }], 250); } },

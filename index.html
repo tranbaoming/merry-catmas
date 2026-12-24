@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="./qua/hop-qua.css?v=2">
 <link rel="stylesheet" href="./huong-dan/huong-dan.css?v=3">
 <link rel="stylesheet" href="./hanh-trinh/hanh-trinh.css?v=6">
+<link rel="stylesheet" href="./nam-moi/nam-moi.css?v=1">
 <link rel="preload" href="./fonts/great-vibes-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/lora-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
@@ -224,6 +225,7 @@
 </div>
 <div id="halo"></div>
 <div id="nightsky"></div>
+<div id="nm-troi"></div>
 <div id="paper"></div>
 <div id="mist"></div>
 <button id="replay" class="pill" title="Phát lại">↻</button>
@@ -240,6 +242,7 @@
   <div class="card"><img alt=""><div class="cap"><span class="nm"></span><span class="ct"></span></div></div>
   <button class="nav next">›</button>
 </div>
+<div id="nm"></div>
 <div id="wish"></div>
 <div id="dauchan"></div>
 <button id="wishbtn" type="button"></button>
@@ -258,12 +261,13 @@
 import * as THREE from 'three';
 import { loadMyCats, setupPanel, track } from './mycats.js?v=10';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
 import { makeSpec, drawCat, lum } from './qcat.js?v=6';
-import { createFireworks, isXmas } from './fireworks.js?v=20';
-import { createCard } from './card/thiep.js?v=9';
+import { createFireworks, isXmas } from './fireworks.js?v=21';
+import { createCard } from './card/thiep.js?v=10';
 import { music, bindMusicButton } from './nhac/music.js?v=1';
 import { createGuide } from './huong-dan/huong-dan.js?v=4';
 import { createGift, giftWanted, calm as calmMode, sparkle } from './qua/hop-qua.js?v=3';
 import { createJourney, pawTrail, ENVELOPE, spinAt, SPIN_LOW, TL as TL_GIFT } from './hanh-trinh/hanh-trinh.js?v=4';
+import { createNewYear } from './nam-moi/nam-moi.js?v=1';
 
 // ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -312,6 +316,12 @@ const shared = {
   uNight: { value: 0 },      // ban ngày 0 ⇄ 1 ban đêm
   uReveal: { value: 1 },     // mở màn: từng bông hoa sáng dần 0→1
   uYaw: { value: 0 },        // góc xoay trái / phải của mặt mèo
+  // Màn năm mới (nam-moi/nam-moi.js điều khiển, bình thường giữ nguyên các giá trị này)
+  uNy: { value: 0 }, uNyT: { value: 0 },                       // đang trong màn năm mới; số giây từ lúc hoa rời cây
+  uGal: { value: 0 }, uGalR: { value: 8 }, uSwirl: { value: 0 },   // dải ngân hà hoa: mức hình thành, bán kính, góc xoay
+  uYear: { value: 0 }, uYearBox: { value: new THREE.Vector4(0, 1.6, 2.5, 8) },   // ghép số 2027: mức hình thành; tâm x, y, z và bề ngang
+  uWave: { value: 9 },       // dải sáng quét từ ngọn xuống gốc cây
+  uSnow: { value: 1 },       // mật độ tuyết
 };
 
 // ================= Chất liệu hoa =================
@@ -600,18 +610,22 @@ function treeFlowers(list, tex) {
   g.setAttribute('aTint', new THREE.BufferAttribute(TF.tint, 3));
   g.setAttribute('aTintPrev', new THREE.BufferAttribute(TF.tintPrev, 3));
   g.setAttribute('aFaceInfo', new THREE.BufferAttribute(TF.info, 3));
+  g.setAttribute('aYear', new THREE.BufferAttribute(new Float32Array(n * 4), 4));    // chỗ của bông hoa trong số 2027 (x, y, z, cỡ), điền trong nam-moi.js
+  g.setAttribute('aDigit', new THREE.BufferAttribute(new Float32Array(n), 1));       // thuộc chữ số thứ mấy
   treeGeo = g;
   const m = new THREE.ShaderMaterial({
     uniforms: { ...shared, uAtlas: { value: tex }, uSizeMul: { value: 1 } },
     transparent: true, depthWrite: true,
     vertexShader: MOTION + /* glsl */`
       attribute vec3 aFace, aFacePrev, aTint, aTintPrev, aFaceInfo;
-      attribute float aIdx, aSize, aRot;
+      attribute float aIdx, aSize, aRot, aDigit;
+      attribute vec4 aYear;
       #define aFaceIdx aFaceInfo.x
       #define aFaceIdxPrev aFaceInfo.y
       #define aHasFace aFaceInfo.z
-      uniform float uPR, uScale, uSwap, uSizeMul, uYaw, uNight;
-      varying float vIdx, vRot, vShade, vFog, vFlip, vTintAmt, vGlowSeed, vReveal;
+      uniform float uPR, uScale, uSwap, uSizeMul, uYaw, uNight, uNy, uNyT, uGal, uGalR, uSwirl, uYear, uWave;
+      uniform vec4 uYearBox;
+      varying float vIdx, vRot, vShade, vFog, vFlip, vTintAmt, vGlowSeed, vReveal, vBoost;
       varying vec3 vTint;
       void main() {
         float air, e, sky;
@@ -648,6 +662,37 @@ function treeFlowers(list, tex) {
         } else {
           p.z -= uFace * 12.0;                                           // hoa không ghép mặt thì lùi ra xa hơn
         }
+        float ey = 0.0;
+        vBoost = 1.0;
+        if (uNy > 0.5) {
+          // Rời cây: bay lên theo đường cong, mỗi bông lệch một hướng
+          p += air * vec3(sin(aSeed * 23.0) * 1.5, 1.3 + cos(aSeed * 11.0), sin(aSeed * 41.0) * 1.3);
+          // Dải ngân hà: hai cánh tay xoắn, mặt đĩa hơi nghiêng về phía ống kính, vòng trong xoay nhanh hơn vòng ngoài
+          float r1 = fract(aSeed * 57.3), r2 = fract(aSeed * 91.7), rr = clamp(aSky.x / 17.0, 0.0, 1.0);
+          float eg = smoothstep(r1 * 0.3, r1 * 0.3 + 0.7, uGal);
+          float rk = pow(rr, 1.7), tilt = mix(0.8, 0.46, smoothstep(4.5, 8.0, uGalR));   // màn hình dọc thì dựng đĩa cao hơn
+          float ga = step(0.5, r2) * 3.14159 + rk * 4.0 + (r1 - 0.5) * (1.9 - rk * 1.1) + uSwirl * (1.3 - 0.55 * rr) + uSkyRot;
+          float gr = (mix(0.07, 1.0, rk) + (fract(aSeed * 33.1) - 0.5) * 0.16) * uGalR;
+          vec3 gp = vec3(cos(ga) * gr, 2.3 - sin(ga) * gr * tilt + (aSky.z - 3.75) * 0.1 * (1.3 - rr), -1.5 + sin(ga) * gr * 0.6);
+          p = mix(p, gp, eg);
+          size *= mix(1.0, 0.56, eg);
+          vBoost += 0.4 * eg;
+          // Ghép số: chữ số bên trái xong trước, mỗi bông có độ trễ riêng
+          float sy = aDigit * 0.19 + aSeed * 0.1;
+          ey = smoothstep(sy, sy + 0.33, uYear);
+          float fy = sin(ey * 3.14159);
+          vec3 yp = uYearBox.xyz + vec3(aYear.xy * uYearBox.w, aYear.z);
+          p = mix(p, yp, ey) + fy * vec3(sin(aSeed * 31.0) * 0.8, 0.35 + cos(aSeed * 19.0) * 0.6, 0.8);
+          size = mix(size, aYear.w * uYearBox.w * (1.0 + 0.035 * sin(uTime * 1.4 + aSeed * 40.0)), ey);
+          float dn = aDigit * 0.19 + 0.43;                                  // chữ số vừa xong thì sáng lên một nhịp
+          float pulse = smoothstep(dn - 0.04, dn + 0.03, uYear) * (1.0 - smoothstep(dn + 0.03, dn + 0.22, uYear));
+          vBoost = mix(vBoost, 0.5 + 1.3 * pulse, ey);
+          float wv = ((position.y - (${TREE_BOTTOM.toFixed(2)})) / ${TREE_H.toFixed(2)} - uWave) / 0.11;
+          vBoost += 1.5 * exp(-wv * wv) * e * (1.0 - ey);
+        } else if (uWave < 2.0) {
+          float wv = ((position.y - (${TREE_BOTTOM.toFixed(2)})) / ${TREE_H.toFixed(2)} - uWave) / 0.11;
+          vBoost += 1.5 * exp(-wv * wv);
+        }
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         float sm = uSizeMul > 1.5 ? mix(uSizeMul, 2.1, uNight) : uSizeMul;      // ban đêm quầng sáng lớn hơn
@@ -657,10 +702,10 @@ function treeFlowers(list, tex) {
         vIdx = (ef > 0.5 && aFaceInfo.y > 0.5) ? aFaceInfo.x : aIdx;
         vTint = vec3(1.0);
         vTintAmt = 0.0;
-        vRot = aRot + spin(air, sky);
-        vFlip = flip(air, sky);
+        vRot = aRot + (uNy > 0.5 ? (aSeed > 0.5 ? 1.0 : -1.0) * (air * 2.0 + uNyT * (0.12 + aSeed * 0.2)) : spin(air, sky));
+        vFlip = mix(flip(air, sky), 1.0, ey);
         float facing = clamp(p.z / max(length(p.xz), 0.001), -1.0, 1.0);
-        vShade = mix(mix(1.0, 0.82 + 0.18 * facing, e) * mix(1.0, 0.85 + 0.15 * vFlip, max(air, sky)), 1.0, ef);
+        vShade = mix(mix(1.0, 0.82 + 0.18 * facing, e) * mix(1.0, 0.85 + 0.15 * vFlip, max(air, sky)), 1.0, max(ef, ey));
         vFog = smoothstep(26.0, 48.0, -mv.z);
       }
     `,
@@ -668,7 +713,7 @@ function treeFlowers(list, tex) {
       uniform sampler2D uAtlas;
       uniform vec3 uFog;
       uniform float uNight, uTime;
-      varying float vIdx, vRot, vShade, vFog, vFlip, vTintAmt, vGlowSeed;
+      varying float vIdx, vRot, vShade, vFog, vFlip, vTintAmt, vGlowSeed, vBoost;
       varying vec3 vTint;
       void main() {
         vec2 pc = gl_PointCoord - 0.5;
@@ -692,6 +737,7 @@ function treeFlowers(list, tex) {
         float pulse = 0.5 + 0.5 * sin(uTime * (1.0 + vGlowSeed * 1.8) + vGlowSeed * 40.0);
         rgb *= mix(1.0, 0.78 + 0.3 * pulse, uNight);                     // ban đêm: hoa tự sáng, nhấp nhô nhẹ như hơi thở
         rgb += vec3(0.16, 0.06, 0.1) * uNight * pulse;                   // thêm chút ánh hồng
+        rgb *= 1.0 + 0.22 * max(vBoost - 1.0, 0.0);
         float a = 1.0 - vFog;
         if (a < 0.03) discard;
         gl_FragColor = vec4(mix(rgb, uFog, vFog * 0.35), a);
@@ -708,13 +754,13 @@ function treeFlowers(list, tex) {
     vertexShader: m.vertexShader,
     fragmentShader: /* glsl */`
       uniform float uTime, uNight;
-      varying float vGlowSeed, vFog, vShade, vReveal;
+      varying float vGlowSeed, vFog, vShade, vReveal, vBoost;
       void main() {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
         float tw = 0.45 + 0.55 * sin(uTime * (1.1 + vGlowSeed * 2.2) + vGlowSeed * 50.0);
         float front = smoothstep(0.9, 0.98, vShade);                  // ban ngày: chỉ hoa hướng thẳng ống kính mới phát sáng, mép cây không bị loá
-        float k = mix(0.22 * front, 0.17 * mix(0.35, 1.0, front), uNight);   // cường độ quầng sáng (ban ngày / ban đêm)
+        float k = vBoost * mix(0.22 * front, 0.17 * mix(0.35, 1.0, front), uNight);   // cường độ quầng sáng (ban ngày / ban đêm)
         float flash = 1.0 + 2.5 * sin(vReveal * 3.14159);               // sáng hơn ngay khoảnh khắc vừa bừng lên
         float a = pow(1.0 - d * 2.0, 2.4) * k * max(tw, 0.0) * flash * (1.0 - vFog);
         gl_FragColor = vec4(mix(vec3(1.0, 0.9, 0.94), vec3(1.0, 0.72, 0.84), uNight), a);
@@ -865,6 +911,7 @@ function writeFace(fd, fresh) {
 treeGeo.getAttribute('aFace').needsUpdate = true;
 treeGeo.getAttribute('aFacePrev').needsUpdate = true;
 treeGeo.getAttribute('aFaceInfo').needsUpdate = true;
+let petalPts;
 {
   const m = new THREE.ShaderMaterial({
     uniforms: { ...shared, ...petalU },
@@ -930,7 +977,7 @@ treeGeo.getAttribute('aFaceInfo').needsUpdate = true;
       }
     `,
   });
-  const pts = new THREE.Points(petalGeo, m);
+  const pts = petalPts = new THREE.Points(petalGeo, m);
   pts.frustumCulled = false; pts.renderOrder = 3;
   scene.add(pts);
 }
@@ -1043,7 +1090,7 @@ const hoverU = { value: -1 };   // hoa ảnh đang được chỉ vào / rê chu
     transparent: true, depthWrite: true,
     vertexShader: MOTION + /* glsl */`
       attribute float aPhoto, aIdx, aRot;
-      uniform float uPR, uScale, uHover;
+      uniform float uPR, uScale, uHover, uGal;
       varying float vIdx, vRot, vShade, vFog, vFlip, vPhoto;
       void main() {
         float air, e, sky;
@@ -1051,7 +1098,7 @@ const hoverU = { value: -1 };   // hoa ảnh đang được chỉ vào / rê chu
         p.z -= uFace * 12.0;                                       // khi mặt mèo xuất hiện thì lùi ra xa hơn
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        float size = revealAmt() * mix(1.05, aOnTree > 0.5 ? 0.62 : 0.0, e) * (1.0 + 0.2 * air) * (1.0 - 0.6 * uFace) * (abs(aPhoto - uHover) < 0.5 ? 1.45 : 1.0);
+        float size = revealAmt() * mix(1.05, aOnTree > 0.5 ? 0.62 : 0.0, e) * (1.0 + 0.2 * air) * (1.0 - 0.6 * uFace) * (abs(aPhoto - uHover) < 0.5 ? 1.45 : 1.0) * (1.0 - smoothstep(0.0, 0.6, uGal));
         gl_PointSize = size * uPR * uScale / -mv.z;
         vIdx = aIdx; vPhoto = aPhoto;
         vRot = aRot + spin(air, sky) * 0.6;
@@ -1114,7 +1161,7 @@ function photoPos(i, out) {
 }
 const tmpV = new THREE.Vector3();
 function pickPhoto(cx, cy, minRad = 0) {
-  if (shared.uFace.value > 0.3) return -1;
+  if (shared.uFace.value > 0.3 || mode === 'newyear') return -1;
   let best = -1, bestScore = Infinity;
   for (let i = 0; i < NP; i++) {
     const size = photoPos(i, tmpV);
@@ -1332,7 +1379,7 @@ function pickPhoto(cx, cy, minRad = 0) {
     uniforms: shared, transparent: true, depthWrite: false,
     vertexShader: /* glsl */`
       attribute float aSeed;
-      uniform float uTime, uPR, uScale, uDrift;
+      uniform float uTime, uPR, uScale, uDrift, uSnow;
       varying float vSeed;
       void main() {
         vec3 p = position;
@@ -1343,7 +1390,8 @@ function pickPhoto(cx, cy, minRad = 0) {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         float big = step(0.93, aSeed);                                             // một số ít bông tuyết lớn
-        gl_PointSize = (0.05 + aSeed * 0.07 + big * 0.12) * uPR * uScale / -mv.z;
+        float thua = fract(aSeed * 37.7) * 0.9;
+        gl_PointSize = (0.05 + aSeed * 0.07 + big * 0.12) * uPR * uScale / -mv.z * smoothstep(thua, thua + 0.1, uSnow);   // năm mới: tuyết thưa dần
         vSeed = aSeed;
       }
     `,
@@ -1472,12 +1520,12 @@ $('#cbtn').onclick = () => catPanel.open();
 // Từ 18 giờ ngày 24/12 đến hết ngày 25/12: khi cây đã tụ xong thì bắn "Chương hoa", sau đó cứ đầu mỗi giờ bắn "Pháo hoa thật"; nhấp đúp thì hai loại luân phiên; thêm ?fireworks vào địa chỉ để xem trước bất cứ lúc nào
 const fireworks = createFireworks(THREE, scene, camera, shared, { bottom: TREE_BOTTOM, top: TREE_BOTTOM + TREE_H, z: TREE_Z, scale: MINI ? 1 : 1.5, atlas: sharp });
 const xmasNow = () => params.has('fireworks') || isXmas();
-let fwOpened = false, fwHour = '';
+let fwOpened = false, fwHour = '', fwTimer = 0, letterDue = false;   // letterDue: đã mở quà mà chưa đóng thư lần nào
 function checkFireworks() {
-  if (REC || mode !== 'tree' || !xmasNow()) return;
+  if (REC || mode !== 'tree' || !xmasNow() || (wish.data && (letterDue || wish.card.isOpen))) return;   // còn thư chưa đọc xong thì không bắn: cao trào để dành cho màn năm mới
   if (!fwOpened && story.active && story.elapsedTime < TL_GIFT.total) return;   // đang kể chuyện thì chờ, pháo hoa mở màn nổ lúc thư đã hiện đủ
   const d = new Date(), key = d.toDateString() + d.getHours();
-  if (!fwOpened) { fwOpened = true; fwHour = key; setTimeout(() => fireworks.launch(params.get('fireworks') === 'real' ? 'real' : undefined), 1200); }   // ?fireworks=real để xem thẳng pháo hoa thật
+  if (!fwOpened) { fwOpened = true; fwHour = key; fwTimer = setTimeout(() => fireworks.launch(params.get('fireworks') === 'real' ? 'real' : undefined), 1200); }   // ?fireworks=real để xem thẳng pháo hoa thật
   else if (d.getMinutes() === 0 && key !== fwHour) { fwHour = key; fireworks.launch('real'); }
 }
 setInterval(checkFireworks, 5000);
@@ -1488,7 +1536,11 @@ if (!MINI) renderer.domElement.addEventListener('dblclick', () => { if (xmasNow(
 // Giao diện và chuyển động của tấm thiệp nằm trong card/thiep.js, card/thiep.css
 const wish = {
   btn: $('#wishbtn'), data: null, timer: 0,
-  card: createCard($('#wish'), { onClosed: () => { wish.label(true); wish.btn.classList.add('show'); story.explore(); if (guide) guide.hint(toast); } }),   // đóng thư thì phong bì hiện lại để đọc lại
+  card: createCard($('#wish'), { onClosed: (full) => {
+    wish.label(true); story.explore(); letterDue = false;
+    if (ny.on || (full && !wish.resetting && startNewYear())) return;   // thư đã hiện đủ và người xem tự đóng: sang màn năm mới, đọc lại xong thì về cảnh 2027
+    wish.btn.classList.add('show'); if (guide) guide.hint(toast);       // đóng thư thì phong bì hiện lại để đọc lại
+  } }),
   // Nút phong bì: chưa đọc thì "Mở thư ngay" kèm chấm báo, đọc rồi thì "Đọc lại thư"
   label(read) { this.read = read; this.btn.querySelector('.ten').textContent = read ? 'Đọc lại thư' : 'Mở thư ngay'; this.btn.classList.toggle('da-doc', read); },
   async load() {
@@ -1508,7 +1560,7 @@ const wish = {
   // how: 'mang' bé mèo giao thư theo nhạc, 'som' bấm mở sớm, để trống là đọc lại
   open(how, late) { this.btn.classList.remove('show'); this.card.open(how, late); },
   close() { this.card.close(); },
-  reset() { this.card.reset(); clearTimeout(this.timer); this.btn.classList.remove('show'); this.label(false); },
+  reset() { this.resetting = true; this.card.reset(); this.resetting = false; clearTimeout(this.timer); this.btn.classList.remove('show'); this.label(false); },
 };
 wish.btn.innerHTML = ENVELOPE; wish.label(false);
 wish.ready = wish.load();
@@ -1544,8 +1596,10 @@ if (MINI) {
 const blackoutEl = $('#blackout');
 let night = MINI || params.has('night') || (!params.has('day') && (REC || localStorage.getItem('catmas-night') !== '0'));   // bản công khai mặc định là ban đêm
 const DAY_FOG = new THREE.Color('#e6c4c8'), NIGHT_FOG = new THREE.Color('#2b2540');
+let nightForced = false;                                    // màn năm mới luôn là ban đêm, xong thì trả về lựa chọn của người xem
 function applyNight() {
   document.body.classList.toggle('night', night);
+  if (nightForced) document.body.classList.add('night');
   const b = $('#nbtn'); b.textContent = night ? '☀️' : '🌙'; b.title = night ? 'Chuyển sang ban ngày' : 'Chuyển sang ban đêm';
 }
 shared.uNight.value = night ? 1 : 0;
@@ -1561,22 +1615,23 @@ const uOf = { form: shared.uForm, face: shared.uFace, swap: shared.uSwap };
 function tw(name, to, dur) { Object.assign(tweens[name], { from: uOf[name].value, to, t0: clockNow, dur }); }
 
 function goTree() {
-  if (mode === 'intro' || mode === 'tree') return;
+  if (mode === 'intro' || mode === 'tree' || mode === 'newyear') return;
   if (shared.uForm.value < 0.02) assignPhotos();      // khi mọi hoa ảnh đều ở trên trời thì đổi loạt ảnh khác lên cây
   mode = 'tree';
   tw('face', 0, 2.0); tw('form', 1, 2.2);
   catcard.classList.remove('show');
 }
 function goSky() {
-  if (mode === 'intro' || mode === 'sky') return;
+  if (mode === 'intro' || mode === 'sky' || mode === 'newyear') return;
   mode = 'sky';
   tw('face', 0, 2.0); tw('form', 0, 1.8);
   catcard.classList.remove('show');
 }
 async function goFace(ci) {
-  if (mode === 'intro' || !cats.length) return;
+  if (mode === 'intro' || mode === 'newyear' || !cats.length) return;
   if (viewer.open) viewer.close();
   const fd = await getFace(ci);
+  if (mode === 'newyear') return;                          // trong lúc tải khuôn mặt thì người xem đã sang màn năm mới
   const fresh = mode !== 'face';
   writeFace(fd, fresh);
   if (fresh) { shared.uSwap.value = 1; tw('swap', 1, 0.1); tw('face', 1, 2.8); tw('form', 0, 1.8); }
@@ -1605,14 +1660,35 @@ const isFree = () => mode === 'tree' && !viewer.open && !catPanel.isOpen && !(gu
 // Từ lúc mèo sắp tới cho đến khi đóng thư: ẩn chữ dưới cây, cây quay chậm lại
 const letterTime = () => wish.card.isOpen || story.currentPhase === 'CAT_APPROACHING';
 let titleBase = +titleEl.style.opacity || 0, titleK = 1, spinK = 1, replayed = false, storyAt = 0;
-const gift = createGift($('#qua'), { onOpen: () => { story.start(); wish.ready.then(() => wish.card.preload()).then(() => new Promise((r) => setTimeout(r, 500))).then(() => { if (wish.data && story.active && !story.hasOpenedLetter) wish.card.arm(); }); } });
+const gift = createGift($('#qua'), { onOpen: () => { letterDue = true; story.start(); wish.ready.then(() => wish.card.preload()).then(() => new Promise((r) => setTimeout(r, 500))).then(() => { if (wish.data && story.active && !story.hasOpenedLetter) wish.card.arm(); }); } });
 if (gift.waiting) wish.ready.then(() => { if (wish.data) wish.card.warm(); });   // ảnh mèo, phông chữ tải ngay từ màn hình hộp quà
 document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('nghi', document.hidden));
 bindMusicButton($('#mbtn'), () => toast('Chưa tạo được nhạc, bạn thử lại nhé'));
 
+// ================= Món quà thứ hai: đóng thư xong thì hoa trên cây ghép thành số 2027 =================
+// Trình tự và giao diện nằm trong thư mục nam-moi/
+const lookY = () => (MINI ? 1.2 : REC ? (PORTRAIT ? 1.3 : 0.7) : innerWidth < 600 ? 0 : PORTRAIT ? 0.35 : 0.05);   // chừa chỗ cho hai dòng chữ (và phong bì trên điện thoại) dưới cây
+const camBack = () => (!MINI && !REC && innerWidth >= 600 ? (PORTRAIT ? 2.6 : 1.1) : 0);                            // lùi thêm một chút để chữ dưới cây không đè lên hoa
+const camView = { y: 1.5, z: 0, lookY: 0, tan: Math.tan(THREE.MathUtils.degToRad(FOV / 2)), aspect: 1 };
+const ny = createNewYear($('#nm'), {
+  shared, music, fireworks, treeGeo, count: NT, phone: PHONE, calm: calmMode, envelope: ENVELOPE,
+  view: () => Object.assign(camView, { z: fitZ() + camBack(), lookY: lookY(), aspect: innerWidth / innerHeight }),
+  setNight: (on) => { nightForced = on; applyNight(); },
+  openLetter: () => wish.open(), replay: () => $('#replay').onclick(),
+});
+function startNewYear() {
+  if (MINI || REC || mode === 'intro' || !ny.start()) return false;
+  if (mode !== 'tree') goTree();                             // đang tung hoa hay xem mặt mèo thì tụ lại thành cây trước
+  if (viewer.open) viewer.close();
+  clearTimeout(fwTimer); onHover(-1); mode = 'newyear';
+  return true;
+}
+if (!MINI && !REC) setTimeout(() => ny.prepare(), 1500);        // tính sẵn trong lúc còn ở màn hình hộp quà
+
 const nextCat = () => goFace((curCat + 1) % cats.length);
 
 $('#replay').onclick = () => {
+  ny.reset(); clearTimeout(fwTimer);
   wish.reset();
   viewer.close(); catcard.classList.remove('show');
   story.active = false; story.currentPhase = 'IDLE'; hintEl.classList.remove('on'); pawEl.replaceChildren();
@@ -1631,6 +1707,7 @@ addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') viewer.step(1);
     return;
   }
+  if (mode === 'newyear') return;
   if (e.code === 'Space') { e.preventDefault(); mode === 'tree' ? goSky() : goTree(); }
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= cats.length) goFace(n - 1);
@@ -1726,8 +1803,9 @@ $('#gbtn').onclick = async () => {
 };
 
 function onGesture(g) {
-  if (mode === 'intro') return;
+  if (mode === 'intro' || mode === 'newyear') return;
   if (g !== 'None') wish.close();
+  if (mode === 'newyear') return;
   if (viewer.open) {                                    // đang xem ảnh
     if (g === 'Pinch') nextPhoto();                     // chụm lần nữa: ảnh tiếp theo
     else if (g === 'Open_Palm' || g === 'Closed_Fist') viewer.close();
@@ -1850,14 +1928,16 @@ function frame() {
     titleBase = Math.min(1, titleBase + dt * 0.7);   // sau khi mở màn xong thì tiếp tục hiện dần đến khi rõ hẳn
     windTarget = mode === 'sky' ? 0.35 : 0.2;
     for (const name of ['form', 'face', 'swap']) {
+      if (name === 'form' && mode === 'newyear' && ny.ownsForm) continue;   // hoa đã rời cây: nam-moi.js điều khiển
       const w = tweens[name];
       uOf[name].value = lerp(w.from, w.to, Math.min((now - w.t0) / w.dur, 1));
     }
+    if (mode === 'newyear') ny.update(dt);
   }
   updateGestures(now);
   sparkle(mode === 'tree' && !viewer.open);
   const quiet = letterTime();
-  titleK = Math.min(1, Math.max(0, titleK + (quiet ? -dt / 0.7 : dt / 0.9)));
+  titleK = Math.min(1, Math.max(0, titleK + (quiet || ny.clean ? -dt / 0.7 : dt / 0.9)));
   titleEl.style.opacity = Math.max(0.004, titleBase * titleK);   // không về hẳn 0 để chữ được vẽ sẵn, khỏi khựng lúc hiện
   hintEl.classList.toggle('on', story.currentPhase === 'LETTER_HINT' && !!wish.data && !story.waiting && !quiet);
   // Mèo tới theo nhạc thì cây chậm lại theo đúng mốc giờ; còn lại (mở sớm, đóng thư) thì đổi tốc độ từ từ
@@ -1866,16 +1946,16 @@ function frame() {
   windBoost *= 0.96;
   shared.uWind.value += (windTarget + windBoost - shared.uWind.value) * 0.05;
   shared.uDrift.value += dt * (0.15 + shared.uWind.value * 1.4);
-  shared.uStar.value = ss(shared.uForm.value, 0.93, 1.0) * (1 - shared.uFace.value);
+  shared.uStar.value = ss(shared.uForm.value, 0.93, 1.0) * (1 - shared.uFace.value) * (mode === 'newyear' ? ny.star : 1);
   shared.uTreeRot.value += dt * 0.12 * spinK + treeRotVel * dt; treeRotVel *= 0.92;
   skyPush += skyRotVel * dt; skyRotVel *= 0.95; skyPush *= 0.992;
   shared.uSkyRot.value = now * 0.045 + skyPush;
-  shared.uNight.value += ((night ? 1 : 0) - shared.uNight.value) * Math.min(1, dt * 1.6);   // ban ngày ⇄ ban đêm chuyển từ từ
+  shared.uNight.value += ((night || nightForced ? 1 : 0) - shared.uNight.value) * Math.min(1, dt * 1.6);   // ban ngày ⇄ ban đêm chuyển từ từ
   shared.uFog.value.copy(DAY_FOG).lerp(NIGHT_FOG, shared.uNight.value);
   faceYawPush += faceYawVel * dt; faceYawVel *= 0.9; faceYawPush = Math.max(-0.7, Math.min(0.7, faceYawPush)) * 0.996;
   shared.uYaw.value = Math.sin(now * 0.3) * 0.55 + mouse.x * 0.25 + faceYawPush;
   // Tự giảm chất lượng: nếu 2 giây gần nhất trung bình mỗi khung quá 25 mili giây thì giảm độ nét một chút
-  if (story.active && story.elapsedTime > 12) perf.t = perf.n = 0;   // đang giao thư thì giữ nguyên độ nét, đổi lúc này sẽ khựng
+  if ((story.active && story.elapsedTime > 12) || (ny.on && !ny.finished)) perf.t = perf.n = 0;   // đang giao thư thì giữ nguyên độ nét, đổi lúc này sẽ khựng
   perf.t += dt; perf.n++;
   if (perf.t > 2 && !REC) {
     if (perf.t / perf.n > 0.03) document.documentElement.classList.add('yeu');   // máy yếu: bớt mờ nền và hạt trang trí
@@ -1886,16 +1966,17 @@ function frame() {
     perf.t = 0; perf.n = 0;
   }
 
-  if (MINI) { mouse.x = 0; mouse.y = 0; }                // bản mini: khi kéo cửa sổ, hình không lắc theo chuột
+  if (MINI || (PHONE && mode === 'newyear')) { mouse.x = 0; mouse.y = 0; }                // bản mini: khi kéo cửa sổ, hình không lắc theo chuột
   camera.position.x += (mouse.x * 1.0 - camera.position.x) * 0.03;
   camera.position.y += (camY - mouse.y * 0.5 - camera.position.y) * 0.05;
-  if (!MINI && !REC && innerWidth >= 600) camZ += PORTRAIT ? 2.6 : 1.1;   // lùi thêm một chút để chữ dưới cây không đè lên hoa
+  camZ += camBack();
   camera.position.z += (camZ - camera.position.z) * 0.08;
-  camera.lookAt(0, MINI ? 1.2 : REC ? (PORTRAIT ? 1.3 : 0.7) : innerWidth < 600 ? 0 : PORTRAIT ? 0.35 : 0.05, 0);   // chừa chỗ cho hai dòng chữ (và phong bì trên điện thoại) dưới cây
+  camera.lookAt(0, lookY(), 0);
   updateSitCats(now);
   fireworks.update(dt);
 
-  if (!viewer.open || (frameNo++ % 3 === 0)) renderer.render(scene, camera);
+  petalPts.visible = now < 2 || mode === 'face' || shared.uFace.value > 0;   // 36 nghìn cánh hoa mặt mèo: không xem mặt mèo thì khỏi vẽ (2 giây đầu vẽ để dựng sẵn shader)
+  if (!(viewer.open ? frameNo++ % 3 : PHONE && ny.finished ? frameNo++ % 2 : 0)) renderer.render(scene, camera);   // điện thoại đã tới cảnh cuối: vẽ một nửa số khung cho mát máy
   if (!REC) requestAnimationFrame(frame);
 }
 if (REC) {
