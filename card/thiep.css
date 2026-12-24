@@ -88,6 +88,30 @@
   font: italic 400 18px/1.35 "Lora", "Palatino Linotype", "Times New Roman", serif; white-space: nowrap; box-shadow: 0 6px 16px rgba(20, 8, 30, .28); rotate: -3deg; transform-origin: 14% 110%; opacity: 0; pointer-events: none; }
 #wish .noi::after { content: ""; position: absolute; left: 24px; bottom: -7px; width: 13px; height: 13px; background: #fdf0db; border: solid #d9b271; border-width: 0 1px 1px 0; border-radius: 0 0 4px 0; transform: skewX(18deg) rotate(45deg); }
 
+/* Lời nhắc bấm dấu × (.nhac trên #wish): nằm ngoài .card nên đứng yên. Chỗ đặt và hướng đuôi do place() trong thiep.js chọn */
+#wish .nhac-noi { position: absolute; z-index: 5; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: calc(100vw - 20px); padding: clamp(6px, 1.5vh, 11px) clamp(11px, 1.6vw, 16px); border: 1px solid #E8D4B4; border-radius: 17px; background: #FFF9EF; color: #594337;
+  font: 400 clamp(13px, 3.7vw, 15px)/1.42 "Lora", "Palatino Linotype", "Times New Roman", serif; text-align: center; text-wrap: balance; box-shadow: 0 5px 14px rgba(0, 0, 0, .12); scroll-margin-top: env(safe-area-inset-top, 0px);
+  visibility: hidden; opacity: 0; transform: translateY(6px) scale(.94); transform-origin: var(--duoi) 100%; pointer-events: none; }
+#wish .nhac-noi b, #wish .nhac-noi span { display: block; }
+#wish .nhac-noi b { font-weight: 600; }
+#wish .nhac-noi.gon { padding: 5px 9px; font-size: 13px; line-height: 1.3; border-radius: 14px; } #wish .nhac-noi.hep :is(b, span) { display: inline; }
+#wish .nhac-noi i { font: 700 1.2em/1 "Lora", serif; color: #B52D40; }
+#wish .nhac-noi::after { content: ""; position: absolute; left: calc(var(--duoi) - 6px); bottom: -6px; width: 10px; height: 10px; background: #FFF9EF; border: solid #E8D4B4; border-width: 0 1px 1px 0; border-radius: 0 0 3px 0; transform: rotate(45deg); }
+#wish .nhac-noi.phai { transform-origin: 0 var(--ngang); } #wish .nhac-noi.trai { transform-origin: 100% var(--ngang); }
+#wish .nhac-noi.phai::after { left: -6px; bottom: auto; top: var(--ngang); transform: rotate(135deg); }
+#wish .nhac-noi.trai::after { left: auto; right: -6px; bottom: auto; top: var(--ngang); transform: rotate(-45deg); }
+#wish.nhac .nhac-noi { visibility: visible; opacity: 1; transform: none; transition: opacity .5s cubic-bezier(.22, 1, .36, 1), transform .5s cubic-bezier(.22, 1, .36, 1); }
+#wish.nhac.closing .nhac-noi { opacity: 0; transition: opacity .25s ease-in; }
+/* Sau lời nhắc 0,9 giây: dấu × thật nhịp hai lần rồi thôi. ::after giữ vùng chạm 44px khi cả thiệp bị thu nhỏ */
+#wish .x::after { content: ""; position: absolute; inset: calc(22px - 22px / var(--k, 1)); }
+#wish .x::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(circle, rgba(181, 45, 64, .3) 25%, rgba(181, 45, 64, 0) 70%); opacity: 0; pointer-events: none; }
+#wish.nhac.yen:not(.calm) .x svg { animation: w-nhip .95s .9s ease-in-out 2; }
+#wish.nhac.yen:not(.calm) .x::before { animation: w-sang .95s .9s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) {
+  #wish .nhac-noi { transform: none; }
+  #wish.nhac.yen:not(.calm) .x svg, #wish.nhac.yen:not(.calm) .x::before { animation: none; }
+}
+
 /* ---- Mở thiệp ----
    .san    bé mèo giao thư (hoặc Mở thư ngay): thiệp nằm chờ dưới màn hình rồi đi lên; mốc giờ và đường đi nằm trong SCRIPT, path() của thiep.js
    .den    đang đi lên · .yen đã đứng yên, chữ hiện đủ · .nhanh đọc lại thư: chừng nửa giây, chữ có sẵn */
@@ -119,6 +143,8 @@
 @keyframes w-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes w-float { 50% { transform: translateY(-1.25px); } }
 @keyframes w-breath { 50% { transform: translateY(-1.5px); } }
+@keyframes w-nhip { 50% { transform: scale(1.12); } }
+@keyframes w-sang { 50% { opacity: 1; } }
 @keyframes w-star { 0%, 100% { opacity: .9; } 50% { opacity: .35; transform: scale(.82); } }
 @keyframes w-hop { 40% { transform: translateY(-5px) rotate(-2.5deg); } }
 @keyframes w-print { from { opacity: 0; transform: translate(0, 8px) scale(.6) rotate(var(--r)); } 30% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), -46px) scale(1) rotate(var(--r)); } }

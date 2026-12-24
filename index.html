@@ -17,11 +17,11 @@
 <meta name="twitter:title" content="Merry Catmas 🎄">
 <meta name="twitter:description" content="Cho Minh xin 20 giây của cậu nha">
 <meta name="twitter:image" content="https://merry-catmas-steel.vercel.app/xem-truoc-hop-qua.jpg">
-<link rel="stylesheet" href="./card/thiep.css?v=8">
+<link rel="stylesheet" href="./card/thiep.css?v=9">
 <link rel="stylesheet" href="./qua/hop-qua.css?v=2">
 <link rel="stylesheet" href="./huong-dan/huong-dan.css?v=3">
 <link rel="stylesheet" href="./hanh-trinh/hanh-trinh.css?v=6">
-<link rel="stylesheet" href="./nam-moi/nam-moi.css?v=1">
+<link rel="stylesheet" href="./nam-moi/nam-moi.css?v=2">
 <link rel="preload" href="./fonts/great-vibes-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/lora-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
@@ -262,12 +262,12 @@ import * as THREE from 'three';
 import { loadMyCats, setupPanel, track } from './mycats.js?v=10';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
 import { makeSpec, drawCat, lum } from './qcat.js?v=6';
 import { createFireworks, isXmas } from './fireworks.js?v=21';
-import { createCard } from './card/thiep.js?v=10';
+import { createCard } from './card/thiep.js?v=11';
 import { music, bindMusicButton } from './nhac/music.js?v=1';
 import { createGuide } from './huong-dan/huong-dan.js?v=4';
 import { createGift, giftWanted, calm as calmMode, sparkle } from './qua/hop-qua.js?v=3';
 import { createJourney, pawTrail, ENVELOPE, spinAt, SPIN_LOW, TL as TL_GIFT } from './hanh-trinh/hanh-trinh.js?v=4';
-import { createNewYear } from './nam-moi/nam-moi.js?v=1';
+import { createNewYear } from './nam-moi/nam-moi.js?v=2';
 
 // ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1536,7 +1536,7 @@ if (!MINI) renderer.domElement.addEventListener('dblclick', () => { if (xmasNow(
 // Giao diện và chuyển động của tấm thiệp nằm trong card/thiep.js, card/thiep.css
 const wish = {
   btn: $('#wishbtn'), data: null, timer: 0,
-  card: createCard($('#wish'), { onClosed: (full) => {
+  card: createCard($('#wish'), { hint: () => !ny.on && !ny.seen, onClosed: (full) => {
     wish.label(true); story.explore(); letterDue = false;
     if (ny.on || (full && !wish.resetting && startNewYear())) return;   // thư đã hiện đủ và người xem tự đóng: sang màn năm mới, đọc lại xong thì về cảnh 2027
     wish.btn.classList.add('show'); if (guide) guide.hint(toast);       // đóng thư thì phong bì hiện lại để đọc lại

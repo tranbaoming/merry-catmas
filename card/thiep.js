@@ -11,7 +11,8 @@ const calm = { matches: new URLSearchParams(location.search).has('nhe') };
 
 const load = (n) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = SRC(n); });
 
-export function createCard(root, { onClosed } = {}) {
+// hint(): sau thư còn điều bất ngờ không; còn thì thư vừa hiện đủ chữ là bé mèo nhắc bấm dấu ×
+export function createCard(root, { onClosed, hint } = {}) {
   root.innerHTML = `<div class="mo"></div><div class="nen"></div><div class="stage"><div class="float"><div class="card" role="dialog" aria-modal="true" aria-label="Thiệp Giáng sinh">
     <div class="paper" tabindex="-1">
       <div class="deco tl"><img alt="" src="${SRC('branch.svg')}"><i style="left:72%;top:33%"></i><i style="left:31%;top:62%;scale:.8"></i><i style="left:58%;top:50%;scale:.6"></i></div>
@@ -21,10 +22,11 @@ export function createCard(root, { onClosed } = {}) {
       <button class="x" type="button" aria-label="Đóng thiệp" title="Đóng"><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
     </div>
     <button class="cat" type="button" aria-label="Bé mèo đội mũ Noel"><span class="sh l"></span><span class="sh r"></span><span class="peek"><span class="clip"><span class="lift"><span class="breath"><span class="head"><canvas></canvas></span></span></span></span><img class="paws" alt="" src="${SRC('cat-paws.webp')}"></span></button>
-  </div></div></div><div class="noi" aria-hidden="true">Meow! Có thư cho cậu nè!</div>`;
+  </div></div></div><div class="noi" aria-hidden="true">Meow! Có thư cho cậu nè!</div>
+  <div class="nhac-noi"><b>Meow~ Vẫn còn một điều nữa đó!</b> <span>Đọc xong thì bấm dấu <i>×</i> trên thư nhé!</span></div>`;
   const $ = (s) => root.querySelector(s);
   root.classList.toggle('calm', calm.matches);
-  const stage = $('.stage'), cat = $('.cat'), cv = $('.cat canvas'), card = $('.card'), float = $('.float'), noi = $('.noi'), nen = $('.nen'), mo = $('.mo');
+  const stage = $('.stage'), cat = $('.cat'), cv = $('.cat canvas'), card = $('.card'), float = $('.float'), noi = $('.noi'), nen = $('.nen'), mo = $('.mo'), tip = $('.nhac-noi');
   // Thiệp nằm chờ dưới màn hình thì không nhận phím Tab. Không dùng inert vì bật tắt nó bắt trình duyệt tính lại kiểu của cả thiệp, khựng đúng lúc mèo ló lên
   const reach = (on) => { for (const b of [cat, $('.x')]) b.tabIndex = on ? 0 : -1; card.setAttribute('aria-hidden', on ? 'false' : 'true'); };
   reach(false);
@@ -101,7 +103,7 @@ export function createCard(root, { onClosed } = {}) {
     root.style.height = box.h + 'px';                      // khoá chiều cao: thanh địa chỉ của điện thoại ẩn hiện cũng không làm thiệp xê dịch
     stage.style.zoom = 1;
     const cs = getComputedStyle(root), k = Math.max(0.62, Math.min(1, box.h / stage.offsetHeight));
-    stage.style.zoom = k;
+    stage.style.zoom = k; stage.style.setProperty('--k', k);
     box.cat = cat.offsetWidth; box.rot = parseFloat(cs.getPropertyValue('--rot')) || 0;
     box.y0 = (box.h - float.getBoundingClientRect().top) / k;   // đẩy xuống chừng này thì mép giấy trùng mép dưới màn hình
     box.half = card.offsetHeight / 2;
@@ -110,6 +112,28 @@ export function createCard(root, { onClosed } = {}) {
     // Bóng thoại đứng riêng, đo theo chỗ mèo ló đầu nên không bị kéo theo thiệp
     noi.style.bottom = (box.lift + box.cat * (box.small ? 0.6 : 0.42)) * k + (box.small ? 14 : 0) + 'px';
     noi.style.left = box.small ? '50%' : `calc(50% + ${box.cat * k * 0.34}px)`;
+    if (root.classList.contains('nhac')) place();
+  }
+  // Lời nhắc: đủ chỗ thì bên phải mèo, không thì trên đầu mèo; màn hình thấp thì dùng cỡ gọn, chật nữa thì nép vào bên hông còn rộng hơn
+  function place() {
+    const c = cat.getBoundingClientRect(), p = $('.paper').getBoundingClientRect(), y = root.scrollTop, right = innerWidth - c.right - 20, left = c.left - 9;
+    const min = 5 + (parseFloat(getComputedStyle(tip).scrollMarginTop) || 0), hat = c.top + y + c.height * 0.06;   // scroll-margin-top chỉ để đọc phần tai thỏ · đỉnh mũ thấp hơn mép ảnh 6%
+    let w, h, side = '', x, top;
+    for (const gon of ['', ' gon']) {
+      tip.className = 'nhac-noi' + gon; tip.style.width = ''; w = tip.offsetWidth; h = tip.offsetHeight;
+      if (w <= right && h <= p.top + y - 4 - min) side = 'phai'; else if (hat - 8 - h >= min) side = 'tren';
+      if (side) break;
+    }
+    if (!side) { side = left > right ? 'trai' : 'phai'; tip.classList.add('hep'); tip.style.width = (w = Math.min(w, Math.max(left, right))) + 'px'; h = tip.offsetHeight; }
+    if (side === 'tren') { x = Math.max(10, Math.min(innerWidth - w - 10, c.left + c.width * 0.42 - w / 2)); top = hat - 8 - h; }
+    else { x = side === 'trai' ? c.left - 4 - w : c.right + 12; top = Math.min(p.top - 6 - h, c.top + c.height * 0.5 - h / 2) + y; }
+    tip.className += ' ' + side;
+    tip.style.left = x + 'px'; tip.style.top = Math.max(min, top) + 'px'; tip.style.setProperty('--duoi', c.left + c.width * 0.42 - x + 'px');
+    tip.style.setProperty('--ngang', Math.max(12, Math.min(h - 24, c.top + y + c.height * 0.62 - Math.max(min, top))) + 'px');   // đuôi ở hai bên: ngang tầm mặt mèo
+  }
+  function remind() {
+    if (!hint || !hint() || root.classList.contains('nhac')) return;
+    later(() => blink(), 700); later(() => { place(); root.classList.add('nhac'); }, 1500);
   }
   addEventListener('resize', () => {
     if (live && innerWidth === box.w && Math.abs(innerHeight - box.h) < 160 && matchMedia('(pointer: coarse)').matches) return;   // chỉ là thanh địa chỉ
@@ -169,13 +193,13 @@ export function createCard(root, { onClosed } = {}) {
     root.classList.toggle('paused', document.hidden);
     if (!live) return;
     [...anims, dimA, blurA].forEach((a) => { if (a && a.playState !== 'finished') document.hidden ? a.pause() : a.play(); });
-    stop(); if (!document.hidden) later(idle, root.classList.contains('san') ? 3000 : 0);
+    stop(); if (!document.hidden) { later(idle, root.classList.contains('san') ? 3000 : 0); if (root.classList.contains('yen')) remind(); }
   });
 
   let pre = null, leaving = null;
   // Thiệp đã dừng: cho cuộn nếu màn hình thấp. Chữ hiện đủ: trả lại bộ nhớ đồ hoạ, đưa con trỏ đọc vào thiệp
   const arrived = () => { if (live) root.classList.remove('den'); };
-  function settled() { if (!live) return; clear(); root.classList.remove('san', 'den'); root.classList.add('yen'); $('.paper').focus({ preventScroll: true }); }
+  function settled() { if (!live) return; clear(); root.classList.remove('san', 'den'); root.classList.add('yen'); $('.paper').focus({ preventScroll: true }); remind(); }
   card.addEventListener('animationend', (e) => { if (e.target === card && ['w-in', 'w-fade'].includes(e.animationName)) settled(); });
   // Vân giấy trong CSS là SVG có bộ lọc nhiễu, vẽ lần đầu rất nặng: đổi sẵn thành ảnh thường để lúc thiệp đi lên không khựng
   async function flatten() {
@@ -228,7 +252,7 @@ export function createCard(root, { onClosed } = {}) {
       if (!art) await Promise.race([api.preload(), new Promise((r) => setTimeout(r, 1500))]);
       if (!live) return;
       stop(); if (leaving) leaving.cancel();
-      reach(true); root.scrollTop = 0;
+      reach(true); root.scrollTop = 0; root.classList.remove('nhac');
       if (how && !calm.matches) {
         root.classList.remove('closing', 'am', 'yen'); root.classList.add('san', 'den', 'show', how);
         if (!armed || box.w !== innerWidth || box.h !== innerHeight) { fit(); build(how); } else if (how !== 'mang') build(how);
@@ -256,7 +280,7 @@ export function createCard(root, { onClosed } = {}) {
       } else if (root.classList.contains('show')) {
         anims.forEach((a) => a.pause()); if (main) main.cancel();   // chữ đang hiện dở thì giữ nguyên trong lúc thiệp mờ đi
         root.classList.remove('show', 'mang', 'som', 'nhanh'); root.classList.add('closing');
-        later(() => { if (!live) { clear(); root.classList.remove('closing', 'san', 'yen'); } }, calm.matches ? 0 : 450);
+        later(() => { if (!live) { clear(); root.classList.remove('closing', 'san', 'yen', 'nhac'); } }, calm.matches ? 0 : 450);
       }
       if (root.contains(document.activeElement)) document.activeElement.blur();
       if (onClosed) onClosed(full);

@@ -59,6 +59,7 @@ html.nm #mbtn { right: 14px; }
 /* Bóng thoại đứng riêng nên không rung theo mèo */
 #nm .nm-noi { position: absolute; left: 50%; bottom: calc(var(--cat) * .68); padding: 8px 16px 9px; border: 1px solid #d9b271; border-radius: 22px 24px 23px 20px; background: linear-gradient(160deg, #fffaf0, #fdf0db); color: #4b2c25; font: italic 400 clamp(16px, 4.4vw, 18px)/1.35 "Lora", "Times New Roman", serif; white-space: nowrap;
   box-shadow: 0 6px 16px rgba(5, 8, 26, .35); transform: translate(-50%, 5px) rotate(-2deg); opacity: 0; transition: opacity .16s ease-in, transform .16s ease-in; }
+#nm .nm-noi:not(.cuoi) { box-sizing: border-box; width: max-content; max-width: calc(100% - 20px); white-space: normal; text-align: center; text-wrap: balance; }   /* câu dài, máy hẹp thì xuống hàng */
 #nm .nm-noi::after { content: ""; position: absolute; left: calc(50% - 7px); bottom: -7px; width: 12px; height: 12px; background: #fdf0db; border: solid #d9b271; border-width: 0 1px 1px 0; border-radius: 0 0 4px 0; transform: skewX(18deg) rotate(45deg); }
 #nm .nm-noi.on { opacity: 1; transform: translate(-50%, 0) rotate(-2deg); transition: opacity .3s ease-out, transform .3s ease-out; }
 /* Lần cuối: mèo sang trái, bóng thoại nằm trên hai nút */

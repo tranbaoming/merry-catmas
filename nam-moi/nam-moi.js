@@ -10,12 +10,12 @@ const span = (t, [a, b]) => c01((t - a) / (b - a));
 
 // Mốc giờ (giây). boom trùng cao trào ở giây thứ 9 của bản Crystal Bells, nên nhạc vào ở boom − 9
 const FULL = {
-  meo: 0.9, noi1: 1.25, noi2: 2.4, meoDi: 4.0, sao: [3.6, 4.5], song: [4.1, 5.9], roi: [4.4, 7.2], nganHa: [6.1, 8.4], xoay: [6.0, 12.2], vong: 4.4,
+  meo: 0.9, noi: 1.25, noiHet: 3.5, meoDi: 4.4, sao: [3.6, 4.5], song: [4.1, 5.9], roi: [4.4, 7.2], nganHa: [6.1, 8.4], xoay: [6.0, 12.2], vong: 4.4,
   so: [9.1, 12.6], boom: 13.2, chu: 14.0, len: [21.7, 23.3], doan: [23.3, 25.0, 27.1, 29.9, 32.5], ky: 33.9, meoCuoi: 35.4, noiCuoi: 36.1, xong: 36.6, noiTat: 41, nhac: 4.2,
 };
 // Bản ít chuyển động: hoa đi thẳng từ cây sang số, không xoay, ít pháo hoa
 const CALM = {
-  meo: 0.6, noi1: 0.8, noi2: 2.2, meoDi: 3.8, sao: [3.4, 4], song: [90, 91], roi: [4, 5.6], nganHa: [90, 91], xoay: [90, 91], vong: 0,
+  meo: 0.6, noi: 0.8, noiHet: 3.1, meoDi: 4.0, sao: [3.4, 4], song: [90, 91], roi: [4, 5.6], nganHa: [90, 91], xoay: [90, 91], vong: 0,
   so: [4, 6.8], boom: 7.4, chu: 7.8, len: [10.5, 11.7], doan: [11.8, 12.8, 13.9, 15.2, 16.4], ky: 17.2, meoCuoi: 18, noiCuoi: 18.5, xong: 18.8, noiTat: 23.5, nhac: 4,
 };
 const GOLD = [1, 0.843, 0.502], CREAM = [1, 0.945, 0.788], ROSE = [0.949, 0.722, 0.71], SILVER = [0.91, 0.933, 1], BLUE = [0.663, 0.78, 1];
@@ -121,8 +121,8 @@ export function createNewYear(root, { shared, music, fireworks, treeGeo, count, 
   function build() {
     const show = (i) => () => { const p = ps[i]; if (!p) return; p.classList.add('on'); if (thu.classList.contains('cuon')) thu.scrollTo({ top: p.offsetTop + p.offsetHeight - thu.clientHeight + 14, behavior: K === CALM ? 'auto' : 'smooth' }); };
     steps = [
-      [K.meo, () => cat(true)], [K.noi1, () => say('Meow~ Khoan đã...')], [K.noi1 + 0.4, blink], [K.noi2 - 0.15, () => say('')], [K.noi2, () => { say('Vẫn còn một điều nữa!'); meo.classList.add('nhin'); }], [K.noi2 + 0.8, blink],
-      [K.nhac - 0.25, hush], [K.meoDi - 0.1, () => say('')], [K.meoDi, () => cat(false)], [K.nhac, sing],
+      [K.meo, () => cat(true)], [K.noi, () => say('Hihi~ Giờ thì nhìn lên bầu trời nhé! ✨')], [K.noi + 0.4, blink], [K.noiHet, () => { say(''); meo.classList.add('nhin'); }],
+      [K.nhac - 0.25, hush], [K.meoDi, () => cat(false)], [K.nhac, sing],
       [K.roi[0], () => { set('NEWYEAR_RELEASE'); shared.uNy.value = 1; setNight(true); }],
       [K.nganHa[0], () => { set('NEWYEAR_SWIRL'); }], [Math.min(K.nganHa[0], K.roi[0] + 0.2), () => sky.classList.add('on')],
       [K.so[0], () => set('NEWYEAR_FORMING')], [K.boom, () => { set('NEWYEAR_CELEBRATION'); celebrate(); }], [K.chu, () => h2.classList.add('on')],
