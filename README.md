@@ -43,7 +43,7 @@ Dùng bàn phím cũng được: `Space` để tung / tụ hoa, `1`~`9` để xe
 
 ## 💌 Đổi lời chúc khi mở trang
 
-Bé mèo mang thư tới ở giây 13,8 của bản nhạc và chữ hiện đủ trước khi nhạc hết. Từ giây 5 có nút phong bì **Mở thư ngay** ở góc dưới bên phải; đóng thư rồi thì nút thành **Đọc lại thư**. Mọi mốc giờ nằm trong [`hanh-trinh/hanh-trinh.js`](hanh-trinh/hanh-trinh.js). Sửa nội dung trong [`loi-chuc.json`](loi-chuc.json):
+Bé mèo mang thư tới ở giây 13,8 của bản nhạc và chữ hiện đủ trước khi nhạc hết. Đóng thư rồi thì góc dưới bên phải có nút phong bì **Đọc lại thư**. Mọi mốc giờ nằm trong [`hanh-trinh/hanh-trinh.js`](hanh-trinh/hanh-trinh.js). Sửa nội dung trong [`loi-chuc.json`](loi-chuc.json):
 
 - `tieuDe`, `loiNhan` (xuống dòng bằng `\n`), `nguoiGui`
 - `anh`: chép ảnh vào thư mục này rồi điền tên tệp, ví dụ `"anh-giang-sinh.jpg"`. Để trống nếu không dùng ảnh
