@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./card/thiep.css?v=9">
 <link rel="stylesheet" href="./qua/hop-qua.css?v=2">
 <link rel="stylesheet" href="./huong-dan/huong-dan.css?v=3">
-<link rel="stylesheet" href="./hanh-trinh/hanh-trinh.css?v=6">
+<link rel="stylesheet" href="./hanh-trinh/hanh-trinh.css?v=7">
 <link rel="stylesheet" href="./nam-moi/nam-moi.css?v=3">
 <link rel="stylesheet" href="./nam-moi/ket-thuc.css?v=7">
 <link rel="preload" href="./fonts/great-vibes-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -214,6 +214,7 @@
 <script>
   // Chọn trời đêm ngay từ đầu, khỏi loé nền ban ngày trước khi cảnh 3D chạy (cùng điều kiện với biến night bên dưới)
   { const q = new URLSearchParams(location.search); let day = false; try { day = localStorage.getItem('catmas-night') === '0'; } catch (e) {}
+    if (!q.has('pc') && (q.has('dt') || (navigator.userAgentData && navigator.userAgentData.mobile) || /iPhone|iPod|iPad|Android/i.test(navigator.userAgent) || matchMedia('(hover: none) and (pointer: coarse)').matches)) day = false;   // điện thoại luôn mở ở ban đêm (cùng điều kiện với PHONE)
     if (q.has('mini') || window.__TAURI_INTERNALS__ || q.has('night') || (!q.has('day') && (q.has('record') || !day))) document.body.classList.add('night'); }
 </script>
 <div id="clouds">
@@ -1598,7 +1599,7 @@ if (MINI) {
 
 // ================= Ban ngày / ban đêm =================
 const blackoutEl = $('#blackout');
-let night = MINI || params.has('night') || (!params.has('day') && (REC || localStorage.getItem('catmas-night') !== '0'));   // bản công khai mặc định là ban đêm
+let night = MINI || params.has('night') || (!params.has('day') && (REC || PHONE || localStorage.getItem('catmas-night') !== '0'));   // mặc định là ban đêm; điện thoại lần nào mở cũng ban đêm, bấm ☀️ chỉ đổi trong lần xem đó
 const DAY_FOG = new THREE.Color('#e6c4c8'), NIGHT_FOG = new THREE.Color('#2b2540');
 let nightForced = false;                                    // màn năm mới luôn là ban đêm, xong thì trả về lựa chọn của người xem
 function applyNight() {
@@ -1608,7 +1609,7 @@ function applyNight() {
 }
 shared.uNight.value = night ? 1 : 0;
 applyNight();
-$('#nbtn').onclick = () => { night = !night; applyNight(); try { localStorage.setItem('catmas-night', night ? '1' : '0'); } catch (e) {} };
+$('#nbtn').onclick = () => { night = !night; applyNight(); if (!PHONE) try { localStorage.setItem('catmas-night', night ? '1' : '0'); } catch (e) {} };
 let mode = 'intro', startAt = performance.now(), curCat = -1, clockNow = 0;
 const tweens = {
   form: { from: 0, to: 0, t0: 0, dur: 1 },
