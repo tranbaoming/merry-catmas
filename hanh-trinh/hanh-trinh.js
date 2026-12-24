@@ -2,11 +2,17 @@
 // Trang gọi step() mỗi khung hình; mỗi chặng chỉ chạy đúng một lần trong một lượt xem. Không dùng setTimeout nên không lệch, không chồng nhau.
 export const TL = { r0: 1.3, r1: 4.8, f0: 2.85, f1: 8.8, end: 9, button: 5, total: 20 };   // hoa hiện r0→r1, tụ thành cây f0→f1, button: nút Mở thư ngay hiện
 export const PHASES = [
-  ['OPENING_GIFT', 0], ['FORMING_TREE', TL.f0], ['TREE_REVEAL', TL.end], ['LETTER_HINT', 11], ['CAT_APPROACHING', 13],
-  ['CAT_PEEKING', 14], ['LETTER_ENTRANCE', 15], ['LETTER_REVEAL', 16], ['READING', TL.total],
+  ['OPENING_GIFT', 0], ['FORMING_TREE', TL.f0], ['TREE_REVEAL', TL.end], ['LETTER_HINT', 11], ['CAT_APPROACHING', 12.8],
+  ['CAT_PEEKING', 13.8], ['LETTER_ENTRANCE', 15.25], ['LETTER_REVEAL', 15.9], ['READING', TL.total],
 ];
 const HINT = 3, COMING = 4;                                // vị trí hai chặng đầu tiên thuộc về lá thư
-const PAW = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 15c4.600 0 8.500 4.300 8.500 8.200 0 3-2.300 4.300-4.600 3.900-1.500-.3-2.600-.7-3.900-.7s-2.400.4-3.900.7c-2.300.4-4.600-.9-4.600-3.900C7.500 19.300 11.400 15 16 15z"/><ellipse cx="5.500" cy="14.500" rx="3" ry="4" transform="rotate(-24 5.500 14.500)"/><ellipse cx="12" cy="7.800" rx="3.100" ry="4.500" transform="rotate(-7 12 7.800)"/><ellipse cx="20" cy="7.800" rx="3.100" ry="4.500" transform="rotate(7 20 7.800)"/><ellipse cx="26.500" cy="14.500" rx="3" ry="4" transform="rotate(24 26.500 14.500)"/></svg>';
+// Tốc độ quay của cây theo giây của bản nhạc: chậm dần đều tay khi mèo tới, không dừng hẳn
+const SPIN = [[12.8, 1], [13.5, 0.75], [14.5, 0.4], [15.5, 0.15], [16.85, 0.08]];
+export const SPIN_LOW = 0.08;
+export function spinAt(t) {
+  for (let i = 1; i < SPIN.length; i++) if (t < SPIN[i][0]) { const [a, x] = SPIN[i - 1], [b, y] = SPIN[i]; return x + (y - x) * Math.max(0, (t - a) / (b - a)); }
+  return SPIN_LOW;
+}
 
 // music: bộ điều khiển nhạc; onPhase(tên) khi vào chặng mới; onButton() khi tới lúc hiện nút phong bì
 export function createJourney({ music, onPhase, onButton }) {
@@ -53,16 +59,16 @@ export function createJourney({ music, onPhase, onButton }) {
 
 // Dấu chân mèo đi từ góc dưới bên phải, vòng lên rồi về giữa mép dưới, trái phải xen kẽ
 export function pawTrail(root, light) {
-  root.replaceChildren();
-  const N = light ? 4 : 6, P = [[0.93, 0.9], [0.78, 0.76], [0.54, 0.9]], W = innerWidth, H = innerHeight, small = W < 600;
+  const N = light ? 4 : 6, P = [[0.93, 0.9], [0.78, 0.76], [0.54, 0.9]], W = innerWidth, H = innerHeight, small = W < 600, all = [];   // đọc cỡ màn hình trước, ghi sau, khỏi bắt trình duyệt tính lại bố cục
   for (let i = 0; i < N; i++) {
     const u = i / (N - 1), v = 1 - u, at = (k) => v * v * P[0][k] + 2 * v * u * P[1][k] + u * u * P[2][k], to = (k) => 2 * v * (P[1][k] - P[0][k]) + 2 * u * (P[2][k] - P[1][k]);
     const dx = to(0) * W, dy = to(1) * H, len = Math.hypot(dx, dy), side = i % 2 ? 1 : -1, off = small ? 8 : 12;
-    const d = document.createElement('i'); d.innerHTML = PAW;
+    const d = document.createElement('i');   // hình dấu chân là ảnh nền trong hanh-trinh.css
     d.style.cssText = `left:${at(0) * W - dy / len * off * side}px;top:${at(1) * H + dx / len * off * side}px;--r:${Math.atan2(dy, dx) * 180 / Math.PI + 90 + side * 12}deg;animation-delay:${i * (light ? 0.22 : 0.15)}s`;
     d.onanimationend = () => d.remove();
-    root.append(d);
+    all.push(d);
   }
+  root.replaceChildren(...all);
 }
 
 // Phong bì nhỏ ở góc dưới bên phải

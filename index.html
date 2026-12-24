@@ -14,10 +14,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="vi_VN">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="./card/thiep.css?v=6">
+<link rel="stylesheet" href="./card/thiep.css?v=8">
 <link rel="stylesheet" href="./qua/hop-qua.css?v=2">
 <link rel="stylesheet" href="./huong-dan/huong-dan.css?v=3">
-<link rel="stylesheet" href="./hanh-trinh/hanh-trinh.css?v=4">
+<link rel="stylesheet" href="./hanh-trinh/hanh-trinh.css?v=6">
 <link rel="preload" href="./fonts/great-vibes-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/lora-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
@@ -238,7 +238,6 @@
   <button class="nav next">›</button>
 </div>
 <div id="wish"></div>
-<div id="ht-toi"></div>
 <div id="dauchan"></div>
 <button id="wishbtn" type="button"></button>
 <video id="camvideo" playsinline muted></video>
@@ -257,11 +256,11 @@ import * as THREE from 'three';
 import { loadMyCats, setupPanel, track } from './mycats.js?v=10';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
 import { makeSpec, drawCat, lum } from './qcat.js?v=6';
 import { createFireworks, isXmas } from './fireworks.js?v=20';
-import { createCard } from './card/thiep.js?v=6';
+import { createCard } from './card/thiep.js?v=9';
 import { music, bindMusicButton } from './nhac/music.js?v=1';
 import { createGuide } from './huong-dan/huong-dan.js?v=4';
 import { createGift, giftWanted, calm as calmMode, sparkle } from './qua/hop-qua.js?v=3';
-import { createJourney, pawTrail, ENVELOPE, TL as TL_GIFT } from './hanh-trinh/hanh-trinh.js?v=2';
+import { createJourney, pawTrail, ENVELOPE, spinAt, SPIN_LOW, TL as TL_GIFT } from './hanh-trinh/hanh-trinh.js?v=4';
 
 // ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1504,9 +1503,9 @@ const wish = {
     this.timer = setTimeout(async () => { await this.ready; if (this.data) { this.btn.classList.add('show'); this.card.preload(); } }, 1200);
   },
   // how: 'mang' bé mèo giao thư theo nhạc, 'som' bấm mở sớm, để trống là đọc lại
-  open(how) { this.btn.classList.remove('show'); this.card.open(how); },
+  open(how, late) { this.btn.classList.remove('show'); this.card.open(how, late); },
   close() { this.card.close(); },
-  reset() { this.close(); clearTimeout(this.timer); this.btn.classList.remove('show'); this.label(false); },
+  reset() { this.card.reset(); clearTimeout(this.timer); this.btn.classList.remove('show'); this.label(false); },
 };
 wish.btn.innerHTML = ENVELOPE; wish.label(false);
 wish.ready = wish.load();
@@ -1587,15 +1586,14 @@ async function goFace(ci) {
 // Toàn bộ mốc giờ từ lúc mở quà tới lúc đọc thư nằm trong hanh-trinh/hanh-trinh.js
 const guide = PHONE || MINI || REC ? null : createGuide($('#hbtn'), { fireworks: xmasNow() });
 
-const hintEl = $('#title .nhan'), dimEl = $('#ht-toi'), pawEl = $('#dauchan');
+const hintEl = $('#title .nhan'), pawEl = $('#dauchan');
 const story = createJourney({
   music,
   onButton() { wish.btn.classList.add('show'); },
   onPhase(name) {
-    if (name === 'TREE_REVEAL') wish.card.preload();       // phòng khi lần tải trước bị lỗi mạng
-    if (name === 'CAT_APPROACHING') { wish.btn.classList.remove('show'); dimEl.classList.add('on'); if (!calmMode) pawTrail(pawEl, document.documentElement.classList.contains('yeu')); }
-    if (name === 'CAT_PEEKING') wish.open('mang');
-    if (name === 'LETTER_ENTRANCE') dimEl.classList.remove('on');
+    if (name === 'TREE_REVEAL') wish.card.preload().then(() => { if (wish.data && story.active && !wish.read) wish.card.arm(); });       // phòng khi lần tải trước bị lỗi mạng
+    if (name === 'CAT_APPROACHING') { if (!calmMode) pawTrail(pawEl, document.documentElement.classList.contains('yeu')); wish.btn.classList.remove('show'); wish.card.approach(); }
+    if (name === 'CAT_PEEKING') wish.open('mang', Math.max(0, story.elapsedTime - 13.8));
     if (name === 'READING') checkFireworks();
   },
 });
@@ -1604,7 +1602,7 @@ const isFree = () => mode === 'tree' && !viewer.open && !catPanel.isOpen && !(gu
 // Từ lúc mèo sắp tới cho đến khi đóng thư: ẩn chữ dưới cây, cây quay chậm lại
 const letterTime = () => wish.card.isOpen || story.currentPhase === 'CAT_APPROACHING';
 let titleBase = +titleEl.style.opacity || 0, titleK = 1, spinK = 1, replayed = false, storyAt = 0;
-const gift = createGift($('#qua'), { onOpen: () => { story.start(); wish.ready.then(() => wish.card.preload()); } });
+const gift = createGift($('#qua'), { onOpen: () => { story.start(); wish.ready.then(() => wish.card.preload()).then(() => new Promise((r) => setTimeout(r, 500))).then(() => { if (wish.data && story.active && !story.hasOpenedLetter) wish.card.arm(); }); } });
 if (gift.waiting) wish.ready.then(() => { if (wish.data) wish.card.warm(); wish.btn.classList.add('am'); setTimeout(() => wish.btn.classList.remove('am'), 300); });   // ảnh mèo, phông chữ tải ngay từ màn hình hộp quà
 document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('nghi', document.hidden));
 bindMusicButton($('#mbtn'), () => toast('Chưa tạo được nhạc, bạn thử lại nhé'));
@@ -1614,7 +1612,7 @@ const nextCat = () => goFace((curCat + 1) % cats.length);
 $('#replay').onclick = () => {
   wish.reset();
   viewer.close(); catcard.classList.remove('show');
-  story.active = false; story.currentPhase = 'IDLE'; hintEl.classList.remove('on'); dimEl.classList.remove('on'); pawEl.replaceChildren();
+  story.active = false; story.currentPhase = 'IDLE'; hintEl.classList.remove('on'); pawEl.replaceChildren();
   mode = 'intro'; startAt = performance.now(); titleBase = 0; replayed = true;
   shared.uTreeRot.value = 0; shared.uForm.value = 0; shared.uFace.value = 0;
   tw('face', 0, 0.1);
@@ -1859,7 +1857,9 @@ function frame() {
   titleK = Math.min(1, Math.max(0, titleK + (quiet ? -dt / 0.7 : dt / 0.9)));
   titleEl.style.opacity = Math.max(0.004, titleBase * titleK);   // không về hẳn 0 để chữ được vẽ sẵn, khỏi khựng lúc hiện
   hintEl.classList.toggle('on', story.currentPhase === 'LETTER_HINT' && !!wish.data && !story.waiting && !quiet);
-  spinK += ((quiet ? 0.25 : 1) - spinK) * Math.min(1, dt * 2.4);
+  // Mèo tới theo nhạc thì cây chậm lại theo đúng mốc giờ; còn lại (mở sớm, đóng thư) thì đổi tốc độ từ từ
+  if (story.active && quiet && !story.isOpeningEarly) spinK = Math.min(spinK, spinAt(story.elapsedTime));
+  else spinK += ((quiet ? SPIN_LOW : 1) - spinK) * (1 - Math.exp(-dt * 1.6));
   windBoost *= 0.96;
   shared.uWind.value += (windTarget + windBoost - shared.uWind.value) * 0.05;
   shared.uDrift.value += dt * (0.15 + shared.uWind.value * 1.4);
@@ -1872,6 +1872,7 @@ function frame() {
   faceYawPush += faceYawVel * dt; faceYawVel *= 0.9; faceYawPush = Math.max(-0.7, Math.min(0.7, faceYawPush)) * 0.996;
   shared.uYaw.value = Math.sin(now * 0.3) * 0.55 + mouse.x * 0.25 + faceYawPush;
   // Tự giảm chất lượng: nếu 2 giây gần nhất trung bình mỗi khung quá 25 mili giây thì giảm độ nét một chút
+  if (story.active && story.elapsedTime > 12) perf.t = perf.n = 0;   // đang giao thư thì giữ nguyên độ nét, đổi lúc này sẽ khựng
   perf.t += dt; perf.n++;
   if (perf.t > 2 && !REC) {
     if (perf.t / perf.n > 0.03) document.documentElement.classList.add('yeu');   // máy yếu: bớt mờ nền và hạt trang trí
