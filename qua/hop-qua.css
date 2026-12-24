@@ -30,6 +30,19 @@ body:not(.night) #qua .nhan-gui { color: #6d1c33; text-shadow: 0 0 6px #fff8f4, 
 #qua.san .nhan-gui { animation: q-nhan .6s .7s ease-out both; }
 #qua .nhan-gui span { white-space: nowrap; }
 #qua .nhan-gui svg { width: 15px; height: 15px; margin: 0 0 -1px 7px; fill: currentColor; opacity: .75; transform: rotate(14deg); }
+/* Dòng nhắc bật âm thanh. Lề âm của .chu trừ đúng phần cao thêm nên mèo và hộp quà không xê dịch */
+#qua { --co-am: clamp(15px, 1.15vw, 17px); --cach-am: 11px; }
+#qua .chu { margin-bottom: calc(var(--co-am) * -1.4 - var(--cach-am)); }
+#qua .am-thanh { margin: var(--cach-am) 0 0; padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)); font: italic 400 var(--co-am)/1.4 "Lora", "Palatino Linotype", "Times New Roman", serif; color: #fff1d6; text-shadow: 0 1px 3px rgba(20, 10, 40, .8), 0 0 12px rgba(20, 10, 40, .6); text-wrap: balance; pointer-events: none; }
+#qua .am-thanh svg { width: 1.2em; height: 1.2em; margin: 0 6px 0 0; vertical-align: -.24em; fill: none; stroke: #ffd780; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#qua .am-thanh .loa { fill: #ffd780; }
+#qua.san .am-thanh { animation: q-am .7s 1s ease-out both; }
+#qua.san .am-thanh .song { animation: q-song .9s 1.7s ease-in-out 3; transform-origin: 12px 12px; } #qua.san .am-thanh .song + .song { animation-delay: 1.88s; }
+#qua.cho .am-thanh, #qua.cho .am-thanh .song, #qua.mo-ra .am-thanh, #qua.mo-ra .am-thanh .song { animation-play-state: paused; }   /* đã chạm mở quà: chưa hiện thì thôi luôn, đang hiện thì mờ theo cụm chữ */
+body:not(.night) #qua .am-thanh { color: #6d1c33; text-shadow: 0 0 6px #fff8f4, 0 0 14px #fff8f4; } body:not(.night) #qua .am-thanh svg { stroke: #a8631f; } body:not(.night) #qua .am-thanh .loa { fill: #a8631f; }
+@media (max-width: 599px) { #qua { --co-am: clamp(13px, 3.7vw, 15px); } }
+@media (max-width: 339px) { #qua .chu { margin-bottom: calc(var(--co-am) * -2.8 - var(--cach-am)); } }   /* máy rất hẹp: dòng nhắc xuống hai hàng */
+@media (max-height: 480px) { #qua { --co-am: 13px; --cach-am: 3px; } }
 @media (max-width: 599px) { #qua .nhan-gui { font-size: clamp(14px, 4vw, 16px); } #qua .nhan-gui span { display: block; } }
 @media (max-height: 480px) { #qua { --g: min(66vw, 34vh); } #qua .huong { margin-top: 2px; } #qua .nhan-gui { margin-top: 5px; font-size: 14px; } }
 @media (hover: hover) { #qua .mo:hover .qua-hop { transform: scale(1.025) rotate(-.6deg); } }
@@ -51,6 +64,8 @@ body:not(.night) #qua .nhan-gui { color: #6d1c33; text-shadow: 0 0 6px #fff8f4, 
 
 @keyframes q-hien { from { opacity: 0; } }
 @keyframes q-nhan { from { opacity: 0; transform: translateY(6px); } }
+@keyframes q-am { from { opacity: 0; transform: translateY(5px); } }
+@keyframes q-song { 40% { opacity: .15; transform: scale(.86); } }
 @keyframes q-tan { to { opacity: 0; } }
 @keyframes q-noi { 50% { transform: translateY(-7px); } }
 @keyframes q-bui { 0%, 100% { opacity: .15; transform: translate(0, 0); } 50% { opacity: .95; transform: translate(var(--x), -16px); } }
@@ -67,6 +82,8 @@ body:not(.night) #qua .nhan-gui { color: #6d1c33; text-shadow: 0 0 6px #fff8f4, 
 /* Máy bật chế độ giảm chuyển động: chỉ mờ dần */
 #qua.calm *, #qua.calm { animation: none !important; transition: none !important; }
 #qua.calm.mo-ra { animation: q-tan .8s 1.4s ease-in both !important; }
+
+@media (prefers-reduced-motion: reduce) { #qua.san .am-thanh { animation-name: q-hien; } #qua.san .am-thanh .song { animation: none; } }
 
 /* ---- Nút nhạc ---- */
 #mbtn { right: 182px; }

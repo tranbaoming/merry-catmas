@@ -25,6 +25,7 @@ export function createGift(root, { onOpen }) {
         <img alt="" src="${at('hop.svg')}"><span class="sang"></span><img class="nap" alt="" src="${at('nap.svg')}">
         <span class="meo-cua"><img class="meo" alt="" src="${at('../card/christmas-cat.webp')}"></span><img class="no" alt="" src="${at('no.svg')}"></span></span></button>
       <div class="chu"><p class="huong" aria-live="polite">Chạm để mở món quà</p>
+        <p class="am-thanh"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="loa" d="M4 9.500h3.200L12 5.500v13l-4.800-4H4z"/><path class="song" d="M15 9.300a4 4 0 0 1 0 5.400"/><path class="song" d="M17.700 6.700a7.600 7.600 0 0 1 0 10.600"/></svg>Meow~ Nhớ bật âm thanh trước khi mở quà nha!</p>
         <p class="nhan-gui">Nhớ xem đến cuối nha, <span>Minh còn có thứ này cho cậu nữa đó!<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 15c4.600 0 8.500 4.300 8.500 8.200 0 3-2.300 4.300-4.600 3.900-1.500-.3-2.600-.7-3.900-.7s-2.400.4-3.900.7c-2.300.4-4.600-.9-4.600-3.900C7.500 19.300 11.400 15 16 15z"/><ellipse cx="5.500" cy="14.500" rx="3" ry="4" transform="rotate(-24 5.500 14.500)"/><ellipse cx="12" cy="7.800" rx="3.100" ry="4.500" transform="rotate(-7 12 7.800)"/><ellipse cx="20" cy="7.800" rx="3.100" ry="4.500" transform="rotate(7 20 7.800)"/><ellipse cx="26.500" cy="14.500" rx="3" ry="4" transform="rotate(24 26.500 14.500)"/></svg></span></p></div>`;
     const box = root.querySelector('.qua-hop');
     root.classList.toggle('calm', calm);
