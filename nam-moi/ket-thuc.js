@@ -32,7 +32,7 @@ export function createEnding(root, sky, { phone, canvas, fireworks, shared, blin
   const tight = (el) => { range.selectNodeContents(el); return range.getBoundingClientRect(); };
   function texts() { const v = $('.nm-thu').getBoundingClientRect(); return [...root.querySelectorAll('.nm-thu p')].map(tight).filter((r) => r.width && r.bottom > v.top && r.top < v.bottom); }
   const rects = (...a) => a.map($).filter(Boolean).map((e) => e.getBoundingClientRect());
-  const quiet = () => [...texts(), ...rects('.nm-meo', '.nm-noi.on')];   // chạm vào đây thì không bắn
+  const quiet = () => [...texts(), ...rects('.nm-meo', '.nm-noi.on', '.nm-dem.on')];   // chạm vào đây thì không bắn
   const solid = () => [...quiet(), ...rects('h2', '.nm-so', '.nm-doc', '.nm-lai')];
   const clear = (x, y, r, list) => list.every((b) => { const dx = Math.max(b.left - x, 0, x - b.right), dy = Math.max(b.top - y, 0, y - b.bottom); return dx * dx + dy * dy >= r * r; });
   const floor = () => innerHeight * (phone ? 0.9 : 0.8);                   // thấp hơn nữa là cánh đồng hoa

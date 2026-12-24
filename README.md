@@ -27,7 +27,7 @@ Trên Mac / Linux, dùng `python3` thay cho `python`. Sau đó mở <http://loca
 - ❄️ **Tuyết rơi trong vườn**: tuyết bay, tuyết đọng trên hoa, những bụi hoa phía xa và ánh trăng
 - 🌙 / ☀️ Hai phong cách **ban đêm và ban ngày**, chuyển ở góc trên bên phải
 - 🐱 **Thêm mèo của bạn**: chọn một giống, dưới gốc cây sẽ có **phiên bản chibi của bé** (vẫy đuôi, chớp mắt, thỉnh thoảng nhảy lên). Ảnh trở thành những “bông hoa ảnh” bay trong không trung và treo trên cây; ảnh chính diện còn được ghép thành **mặt mèo bằng cánh hoa** nổi khối
-- 🎆 **Pháo hoa Giáng Sinh**: tự bắn từ 18 giờ ngày 24/12 đến hết ngày 25/12. Thêm `?fireworks` vào địa chỉ để xem trước bất cứ lúc nào
+- 🎆 **Pháo hoa Giáng Sinh**: đã tắt ở cảnh cây thông, pháo hoa chỉ bắn ở màn 2027. Thêm `?fireworks` vào địa chỉ nếu muốn xem lại
 - ✋ **Điều khiển bằng tay** (qua camera máy tính):
 
 | Cử chỉ | Hiệu ứng |
@@ -55,7 +55,7 @@ Bé mèo mang thư tới ở giây 13,8 của bản nhạc và chữ hiện đ�
 
 Khi thư đã hiện đủ và người xem tự đóng lần đầu, hoa trên cây bay ra xếp thành số 2027, có pháo hoa và lời chúc năm mới. Mỗi lượt xem chỉ chạy một lần; tải lại trang hoặc bấm “Xem lại từ đầu” thì xem lại được.
 
-Khi lời chúc hiện hết, màn hình cuối trở thành đêm giao thừa: chạm vào bầu trời để tự bắn pháo hoa, thỉnh thoảng có pháo hoa nhỏ và sao băng, đom đóm bay trên cánh đồng hoa. Phần này nằm riêng trong `nam-moi/ket-thuc.js` và `nam-moi/ket-thuc.css`.
+Khi lời chúc hiện hết, màn hình cuối trở thành đêm giao thừa: chạm vào bầu trời để tự bắn pháo hoa, thỉnh thoảng có pháo hoa nhỏ và sao băng, đom đóm bay trên cánh đồng hoa. Phần này nằm riêng trong `nam-moi/ket-thuc.js` và `nam-moi/ket-thuc.css`. Chữ ký hiện xong thì bộ đếm ngược tới 0 giờ ngày 1/1/2027 giờ Việt Nam hiện vào chỗ đã chừa sẵn giữa số 2027 và lời chúc (`nam-moi/dem-nguoc.js`). Mở sau giao thừa thì không có bộ đếm và không chừa chỗ.
 
 - Lời chúc: [`nam-moi/loi-chuc.json`](nam-moi/loi-chuc.json)
 - Mốc thời gian và danh sách pháo hoa: `FULL`, `SHOW` trong [`nam-moi/nam-moi.js`](nam-moi/nam-moi.js)

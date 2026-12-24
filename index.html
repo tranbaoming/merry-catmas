@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="./huong-dan/huong-dan.css?v=3">
 <link rel="stylesheet" href="./hanh-trinh/hanh-trinh.css?v=6">
 <link rel="stylesheet" href="./nam-moi/nam-moi.css?v=3">
-<link rel="stylesheet" href="./nam-moi/ket-thuc.css?v=1">
+<link rel="stylesheet" href="./nam-moi/ket-thuc.css?v=7">
 <link rel="preload" href="./fonts/great-vibes-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/lora-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
@@ -262,13 +262,13 @@
 import * as THREE from 'three';
 import { loadMyCats, setupPanel, track } from './mycats.js?v=10';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
 import { makeSpec, drawCat, lum } from './qcat.js?v=6';
-import { createFireworks, isXmas } from './fireworks.js?v=25';
+import { createFireworks } from './fireworks.js?v=25';
 import { createCard } from './card/thiep.js?v=11';
 import { music, bindMusicButton } from './nhac/music.js?v=6';
 import { createGuide } from './huong-dan/huong-dan.js?v=4';
 import { createGift, giftWanted, calm as calmMode, sparkle } from './qua/hop-qua.js?v=8';
 import { createJourney, pawTrail, ENVELOPE, spinAt, SPIN_LOW, TL as TL_GIFT } from './hanh-trinh/hanh-trinh.js?v=4';
-import { createNewYear } from './nam-moi/nam-moi.js?v=13';
+import { createNewYear } from './nam-moi/nam-moi.js?v=18';
 
 // ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1519,9 +1519,9 @@ if (!REC) track('view');
 $('#cbtn').onclick = () => catPanel.open();
 
 // ================= Bất ngờ Giáng Sinh: pháo hoa cánh hoa =================
-// Từ 18 giờ ngày 24/12 đến hết ngày 25/12: khi cây đã tụ xong thì bắn "Chương hoa", sau đó cứ đầu mỗi giờ bắn "Pháo hoa thật"; nhấp đúp thì hai loại luân phiên; thêm ?fireworks vào địa chỉ để xem trước bất cứ lúc nào
+// Đã tắt: cảnh cây thông không bắn pháo hoa, kể cả đêm Giáng sinh; pháo hoa để dành cho màn 2027. Chỉ khi thêm ?fireworks vào địa chỉ mới bắn: khi cây đã tụ xong thì bắn "Chương hoa", sau đó cứ đầu mỗi giờ bắn "Pháo hoa thật"; nhấp đúp thì hai loại luân phiên
 const fireworks = createFireworks(THREE, scene, camera, shared, { bottom: TREE_BOTTOM, top: TREE_BOTTOM + TREE_H, z: TREE_Z, scale: MINI ? 1 : 1.5, atlas: sharp });
-const xmasNow = () => params.has('fireworks') || isXmas();
+const xmasNow = () => params.has('fireworks');
 let fwOpened = false, fwHour = '', fwTimer = 0, letterDue = false;   // letterDue: đã mở quà mà chưa đóng thư lần nào
 function checkFireworks() {
   if (REC || mode !== 'tree' || !xmasNow() || (wish.data && (letterDue || wish.card.isOpen))) return;   // còn thư chưa đọc xong thì không bắn: cao trào để dành cho màn năm mới
