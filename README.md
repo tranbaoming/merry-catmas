@@ -55,6 +55,8 @@ Bé mèo mang thư tới ở giây 13,8 của bản nhạc và chữ hiện đ�
 
 Khi thư đã hiện đủ và người xem tự đóng lần đầu, hoa trên cây bay ra xếp thành số 2027, có pháo hoa và lời chúc năm mới. Mỗi lượt xem chỉ chạy một lần; tải lại trang hoặc bấm “Xem lại từ đầu” thì xem lại được.
 
+Khi lời chúc hiện hết, màn hình cuối trở thành đêm giao thừa: chạm vào bầu trời để tự bắn pháo hoa, thỉnh thoảng có pháo hoa nhỏ và sao băng, đom đóm bay trên cánh đồng hoa. Phần này nằm riêng trong `nam-moi/ket-thuc.js` và `nam-moi/ket-thuc.css`.
+
 - Lời chúc: [`nam-moi/loi-chuc.json`](nam-moi/loi-chuc.json)
 - Mốc thời gian và danh sách pháo hoa: `FULL`, `SHOW` trong [`nam-moi/nam-moi.js`](nam-moi/nam-moi.js)
 - Máy bật chế độ giảm chuyển động sẽ xem bản ngắn và êm hơn

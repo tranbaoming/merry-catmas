@@ -39,7 +39,7 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
     if (!freeList.length) return null;
     const p = P[freeList.pop()]; if (p.i >= hi) hi = p.i + 1;
     p.alive = true; p.age = 0; p.vx = p.vy = p.vz = 0; p.rot = 0; p.shape = 0; p.a = 1;
-    p.size0 = 0; p.drag = 0; p.grav = 0; p.trail = 0; p.seq = null; p.crackle = false; p.petalDrop = 0; p.big = false; p.fl = undefined; p.cn = 0; p.cs = 0;
+    p.size0 = 0; p.drag = 0; p.grav = 0; p.trail = 0; p.seq = null; p.crackle = false; p.petalDrop = 0; p.big = false; p.fl = undefined; p.cn = 0; p.cs = 0; p.dim = 1; p.cc = null; p.kn = 0;
     return Object.assign(p, o);
   };
 
@@ -261,23 +261,43 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
 
   // Pháo năm mới: vị trí, màu, số tia do nam-moi.js đưa vào. kind: 'no' nở ngay tại chỗ, 'ru' tia rủ dài, 'tim' hình trái tim
   function rocketNY(q) {
-    const at = { kind: 'rocket', type: 'ny', q, z: q.z, tx: q.x, ty: q.y, R: q.R, size: 0.2, c: q.c1 };
+    const at = { kind: 'rocket', type: 'ny', q, z: q.z, tx: q.x, ty: q.y, R: q.R, size: 0.2 * (q.size || 1), c: q.c1, dim: q.dim || 1 };
     if (q.kind === 'no') spawn({ ...at, x: q.x, y: q.y, x0: q.x, y0: q.y, life: 0.01 });
-    else { const y0 = q.y - q.R * 2.6, x0 = q.x + rnd(-0.4, 0.4); spawn({ ...at, x: x0, y: y0, x0, y0, life: rnd(0.75, 0.9) }); }
+    else { const y0 = q.y - (q.rise || q.R * 2.6), x0 = q.x + rnd(-0.4, 0.4); spawn({ ...at, x: x0, y: y0, x0, y0, life: q.life || rnd(0.75, 0.9) }); }
   }
   function burstNY(r) {
-    const q = r.q, n = q.less && q.less() ? Math.round(q.n * 0.5) : q.n, seq = [q.c1, q.c1, q.c2];
-    spawn({ kind: 'flash', x: r.tx, y: r.ty, z: r.z, life: 0.3, size: q.R * 0.55, shape: 2, c: q.c2 });
+    const q = r.q, n = q.less && q.less() ? Math.round(q.n * 0.5) : q.n, seq = [q.c1, q.c1, q.c2], z = (q.size || 1) * 1.25, dim = q.dim || 1;   // size, dim: quả nhỏ và mờ hơn cho cảnh cuối
+    spawn({ kind: 'flash', x: r.tx, y: r.ty, z: r.z, life: 0.3, size: q.R * 0.55, shape: 2, c: q.c2, dim });
     if (q.kind === 'tim') {
       const shape = [];
       for (let k = 0; k < 64; k++) { const t = k / 64 * Math.PI * 2, s = Math.sin(t); shape.push([s * s * s, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16 + 0.12]); }
-      for (const [x, y] of shape) spark(r, [x * q.R * 4, y * q.R * 4, 0], q.c1, { seq, drag: 4, grav: 0.3, life: rnd(2.2, 2.6), size: 0.24, trail: q.trail });
-      for (const [x, y] of shape) if (Math.random() < 0.6) spark(r, [x * q.R * 3.7, y * q.R * 3.7, 0], q.c2, { drag: 4, grav: 0.3, life: rnd(1.8, 2.4), size: 0.15 });
+      for (const [x, y] of shape) spark(r, [x * q.R * 4, y * q.R * 4, 0], q.c1, { seq, drag: 4, grav: 0.3, life: rnd(2.2, 2.6), size: 0.24 * z, dim, trail: q.trail });
+      for (const [x, y] of shape) if (Math.random() < 0.6) spark(r, [x * q.R * 3.7, y * q.R * 3.7, 0], q.c2, { drag: 4, grav: 0.3, life: rnd(1.8, 2.4), size: 0.15 * z, dim });
       return;
     }
-    const soft = q.kind === 'ru';
-    for (let k = 0; k < n; k++) spark(r, fib(k, n, q.R * 1.8 * rnd(0.94, 1.02)), q.c1, { seq, drag: 1.8, grav: soft ? 0.7 : 0.35, life: soft ? rnd(2.6, 3.3) : rnd(1.7, 2.3), size: 0.19, trail: q.trail * (soft ? 2.5 : 1) });
-    for (let k = 0; k < n * 0.3; k++) spark(r, fib(k, Math.ceil(n * 0.3), q.R * 0.85), q.c2, { drag: 1.8, grav: 0.3, life: rnd(1.3, 1.8), size: 0.15 });
+    const R = q.R, tr = q.trail, more = (seq2, frac, k0, size, life) => { for (let k = 0; k < k0; k++) spark(r, fib(k, k0, R * 1.8 * frac * rnd(0.98, 1.02)), seq2[0], { seq: seq2, drag: 1.8, grav: 0.3, life: rnd(life, life + 0.5), size: size * z, dim, trail: tr }); };
+    if (q.kind === 'no' || q.kind === 'cau') {                 // đại cầu ba lớp đồng tâm, mỗi lớp đổi màu lần lượt
+      const c3 = q.c3 || q.c2;
+      more([q.c1, c3, q.c2], 1, n * 0.58 | 0, 0.18, 2.4); more([c3, q.c2], 0.64, n * 0.28 | 0, 0.16, 2.2); more([q.c2, q.c1], 0.32, n * 0.14 | 0, 0.15, 2);
+    } else if (q.kind === 'thac') {                            // thác vàng: kéo đuôi dài, từ từ rủ xuống
+      for (let k = 0; k < n; k++) spark(r, fib(k, n, R * 1.65 * rnd(0.9, 1)), k % 4 ? q.c1 : q.c2, { trail: tr * 3.5, drag: 1.6, grav: 0.75, life: rnd(2.8, 3.6), size: 0.16 * z, dim, crackle: Math.random() < 0.25 });
+    } else if (q.kind === 'nghin') {                           // nghìn đoá: nhiều mồi nhỏ, mỗi mồi nở thành một bông
+      const m = Math.max(6, Math.min(15, n / 16 | 0));
+      for (let k = 0; k < m; k++) spawn({ kind: 'carrier', x: r.tx, y: r.ty, z: r.z, ...xyz(fib(k, m, R * 1.7)), drag: 2, grav: 0.3, life: rnd(0.45, 0.8), size: 0.07, c: q.c2, R: R * 0.3, cc: k % 2 ? q.c1 : q.c2, kn: Math.max(9, n / m | 0), dim });
+    } else if (q.kind === 'lach') {                            // lách tách: tia tắt thì nổ thêm chùm chớp trắng
+      for (let k = 0; k < n; k++) spark(r, fib(k, n, R * 1.8 * rnd(0.8, 1.02)), k % 3 ? q.c1 : q.c2, { drag: 1.8, grav: 0.4, life: rnd(1.1, 1.8), size: 0.17 * z, dim, trail: tr * 1.5, crackle: true });
+    } else if (q.kind === 'hoa') {                             // hoa thật trên cây bung ra rồi rơi, giữa là nhuỵ sáng
+      const set = pick(BOUQUETS), m = n * 0.45 | 0;
+      for (let k = 0; k < m; k++) bloom(r, fib(k, m, R * 1.8 * rnd(0.72, 1.02)), pick(set), { size: rnd(0.26, 0.36) * z, life: rnd(2.6, 3.4), trail: tr, dim });
+      more([q.c1, q.c2], 0.5, n * 0.3 | 0, 0.14, 1.8);
+    } else if (q.kind === 'dai') {                             // quả chốt màn: tia bạc và vàng, trộn hoa, tắt thì lách tách cả vùng
+      for (let k = 0; k < n; k++) spark(r, fib(k, n, R * 1.7 * rnd(0.88, 1.02)), k % 5 < 3 ? q.c1 : q.c2, { drag: 1.7, grav: 0.5, life: rnd(2.1, 3.2), size: 0.19 * z, dim, trail: tr * 2, crackle: Math.random() < 0.5 });
+      const m = n * 0.3 | 0; for (let k = 0; k < m; k++) bloom(r, fib(k, m, R * 1.7 * rnd(0.6, 0.95)), gigaPick(), { drag: 1.7, grav: 0.45, life: rnd(2.4, 3.1), trail: 0, size: rnd(0.28, 0.38) * z, dim });
+    } else {
+      const soft = q.kind === 'ru';
+      for (let k = 0; k < n; k++) spark(r, fib(k, n, R * 1.8 * rnd(0.94, 1.02)), q.c1, { seq, drag: 1.8, grav: soft ? 0.7 : 0.35, life: soft ? rnd(2.6, 3.3) : rnd(1.7, 2.3), size: 0.19 * z, dim, trail: tr * (soft ? 2.5 : 1) });
+      more([q.c2], 0.47, n * 0.3 | 0, 0.15, 1.3);
+    }
   }
 
   function burst(r) {
@@ -380,13 +400,13 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
         if (p.petalDrop && Math.random() < p.petalDrop) spawn({ kind: 'petal', x: p.x, y: p.y, z: p.z, vx: rnd(-0.1, 0.1), vy: -0.2, life: rnd(3.0, 4.5),
           size: rnd(0.2, 0.3), shape: 1, rot: rnd(0, 6.28), rv: rnd(-2, 2), c: p.base.slice(), base: p.base, ph: rnd(0, 6.28), sw: rnd(0.25, 0.5), age: 0.6 });
         if (p.kind === 'carrier') {   // mồi lửa nhỏ của senrin: nở thành một bông hoa nhỏ
-          const c = C[pick(SPARK_COLORS)];
+          const c = p.cc || C[pick(SPARK_COLORS)], kn = p.kn || 36;
           if (p.fl !== undefined) for (let j = 0; j < 22; j++) bloom({ tx: p.x, ty: p.y, z: p.z }, fib(j, 22, p.R * 1.8), p.fl, { size: rnd(0.26, 0.34) * SC ** 0.5, life: rnd(2.4, 3.0) });
           spawn({ kind: 'flash', x: p.x, y: p.y, z: p.z, life: 0.2, size: 0.45 * SC ** 0.5, shape: 2, c: [1.0, 0.94, 0.86] });
-          if (p.fl === undefined) for (let j = 0; j < 36; j++) spark({ tx: p.x, ty: p.y, z: p.z }, fib(j, 36, p.R * 1.6), c, { life: rnd(1.0, 1.4), size: 0.09 * SC ** 0.3 });
+          if (p.fl === undefined) for (let j = 0; j < kn; j++) spark({ tx: p.x, ty: p.y, z: p.z }, fib(j, kn, p.R * 1.6), c, { life: rnd(1.0, 1.4), size: (p.cc ? 0.13 : 0.09) * SC ** 0.3, dim: p.dim });
         }
         if (p.crackle) { const cs = p.cs || 1, cn = p.cn || 3;   // lách tách: khi tắt nổ ra vài đốm trắng nhấp nháy (quả chốt màn thì nhiều và lớn hơn)
-          for (let j = 0; j < cn; j++) spawn({ kind: 'strobe', x: p.x, y: p.y, z: p.z, vx: rnd(-0.5, 0.5) * cs, vy: rnd(-0.5, 0.5) * cs, life: rnd(0.25, 0.55) * cs, size: rnd(0.08, 0.13) * cs, c: [1, 1, 0.95], ph: rnd(0, 6.28) }); }
+          for (let j = 0; j < cn; j++) spawn({ kind: 'strobe', x: p.x, y: p.y, z: p.z, vx: rnd(-0.5, 0.5) * cs, vy: rnd(-0.5, 0.5) * cs, life: rnd(0.25, 0.55) * cs, size: rnd(0.08, 0.13) * cs, c: [1, 1, 0.95], dim: p.dim, ph: rnd(0, 6.28) }); }
         freeList.push(i);                                          // đợi các tia lửa mới do nó nổ ra được tạo xong rồi mới trả lại chỗ
         continue;
       }
@@ -394,7 +414,7 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
         const e = 1 - Math.pow(1 - k, 2.2);                      // bay lên nhanh trước, chậm sau
         p.y = p.y0 + (p.ty - p.y0) * e; p.x = p.x0 + (p.tx - p.x0) * e;
         p.a = 0.9 + 0.1 * Math.sin(p.age * 40);
-        for (let j = 0; j < 2; j++) spawn({ kind: 'ember', x: p.x + rnd(-0.03, 0.03), y: p.y - 0.05, z: p.z, vx: rnd(-0.15, 0.15), vy: rnd(-0.6, -0.2), life: rnd(0.4, 0.7), size: rnd(0.08, 0.12), c: [1.0, 0.82, 0.6] });
+        for (let j = 0; j < 2; j++) spawn({ kind: 'ember', x: p.x + rnd(-0.03, 0.03), y: p.y - 0.05, z: p.z, vx: rnd(-0.15, 0.15), vy: rnd(-0.6, -0.2), life: rnd(0.4, 0.7), size: rnd(0.08, 0.12), c: [1.0, 0.82, 0.6], dim: p.dim });
       } else if (p.kind === 'flash') {
         if (!p.size0) p.size0 = p.size;
         p.a = 0.8 * Math.pow(1 - k, 2); p.size = p.size0 * (1 + k * 0.5);
@@ -449,7 +469,7 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
         p.size = p.size0 * (1 - 0.35 * toSnow);
       }
       pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
-      col[i * 4] = p.c[0]; col[i * 4 + 1] = p.c[1]; col[i * 4 + 2] = p.c[2]; col[i * 4 + 3] = Math.max(p.a, 0);
+      col[i * 4] = p.c[0]; col[i * 4 + 1] = p.c[1]; col[i * 4 + 2] = p.c[2]; col[i * 4 + 3] = Math.max(p.a, 0) * p.dim;
       misc[i * 3] = p.size; misc[i * 3 + 1] = p.shape; misc[i * 3 + 2] = p.rot;
     }
     while (hi && !P[hi - 1].alive) hi--;
@@ -500,5 +520,12 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
     if (all) for (let i = 0; i < hi; i++) if (P[i].alive) { P[i].alive = false; col[i * 4 + 3] = 0; freeList.push(i); }
   }
 
-  return { update, launch, stop, get busy() { return queue.length > 0; } };
+  // Điểm trên màn hình (−1…1) nằm ở đâu trong cảnh, tại mặt phẳng sâu z; tính theo đúng ống kính lúc này
+  const eye = new THREE.Vector3();
+  function at(nx, ny, z) {
+    camera.getWorldPosition(eye); v3.set(nx, ny, 0.5).unproject(camera).sub(eye);
+    const k = (z - eye.z) / v3.z; return { x: eye.x + v3.x * k, y: eye.y + v3.y * k };
+  }
+
+  return { update, launch, stop, at, get busy() { return queue.length > 0; } };
 }
