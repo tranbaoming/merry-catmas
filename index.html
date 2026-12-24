@@ -208,7 +208,7 @@
 <script type="importmap">
   { "imports": { "three": "./lib/three.module.js" } }
 </script>
-<script type="module" src="./qua/hop-qua.js?v=4"></script>   <!-- chạy trước cảnh 3D để tổng hợp nhạc song song -->
+<script type="module" src="./qua/hop-qua.js?v=8"></script>   <!-- chạy trước cảnh 3D để tổng hợp nhạc song song -->
 </head>
 <body>
 <script>
@@ -262,13 +262,13 @@
 import * as THREE from 'three';
 import { loadMyCats, setupPanel, track } from './mycats.js?v=10';   // ?v= là số phiên bản: đổi số sau mỗi lần cập nhật để trình duyệt không dùng cache cũ
 import { makeSpec, drawCat, lum } from './qcat.js?v=6';
-import { createFireworks, isXmas } from './fireworks.js?v=23';
+import { createFireworks, isXmas } from './fireworks.js?v=25';
 import { createCard } from './card/thiep.js?v=11';
-import { music, bindMusicButton } from './nhac/music.js?v=2';
+import { music, bindMusicButton } from './nhac/music.js?v=6';
 import { createGuide } from './huong-dan/huong-dan.js?v=4';
-import { createGift, giftWanted, calm as calmMode, sparkle } from './qua/hop-qua.js?v=4';
+import { createGift, giftWanted, calm as calmMode, sparkle } from './qua/hop-qua.js?v=8';
 import { createJourney, pawTrail, ENVELOPE, spinAt, SPIN_LOW, TL as TL_GIFT } from './hanh-trinh/hanh-trinh.js?v=4';
-import { createNewYear } from './nam-moi/nam-moi.js?v=6';
+import { createNewYear } from './nam-moi/nam-moi.js?v=13';
 
 // ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });

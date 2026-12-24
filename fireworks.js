@@ -17,6 +17,9 @@ const C = {
   pink: [1.0, 0.46, 0.72], peach: [1.0, 0.70, 0.60], lavender: [0.78, 0.64, 1.0], pearl: [1.0, 0.95, 0.92],
 };
 const SPARK_COLORS = ['red', 'orange', 'gold', 'silver', 'blue', 'cyan', 'green', 'violet', 'pink'];
+// Bảng màu rực cho pháo hoa năm mới (nam-moi.js, ket-thuc.js dùng chung); RAINBOW xếp theo vòng màu
+export const VIVID = { ruby: [1, 0.14, 0.24], orange: [1, 0.46, 0.08], gold: [1, 0.76, 0.24], lime: [0.62, 1, 0.2], emerald: [0.1, 1, 0.46], cyan: [0.08, 0.88, 1], blue: [0.2, 0.42, 1], violet: [0.6, 0.24, 1], magenta: [1, 0.18, 0.76] };
+const RAINBOW = Object.values(VIVID);
 // Pháo hoa cánh hoa: dùng màu hoa sẵn có trên cây (hồng phấn thạch anh, hồng đậm, hồng tím nhạt, cát tường trắng, cát tường xanh, màu sâm panh)
 const FLOWER = [[0.98, 0.72, 0.80], [0.95, 0.54, 0.68], [0.80, 0.70, 0.96], [1.0, 0.97, 0.95], [0.76, 0.92, 0.74], [0.98, 0.86, 0.66]];
 // Thứ tự đổi màu của đại cầu warimono (lớp ngoài → lớp giữa → lõi, mỗi lớp lần lượt đổi màu)
@@ -39,7 +42,7 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
     if (!freeList.length) return null;
     const p = P[freeList.pop()]; if (p.i >= hi) hi = p.i + 1;
     p.alive = true; p.age = 0; p.vx = p.vy = p.vz = 0; p.rot = 0; p.shape = 0; p.a = 1;
-    p.size0 = 0; p.drag = 0; p.grav = 0; p.trail = 0; p.seq = null; p.crackle = false; p.petalDrop = 0; p.big = false; p.fl = undefined; p.cn = 0; p.cs = 0; p.dim = 1; p.cc = null; p.kn = 0;
+    p.size0 = 0; p.drag = 0; p.grav = 0; p.trail = 0; p.seq = null; p.crackle = false; p.petalDrop = 0; p.big = false; p.fl = undefined; p.cn = 0; p.cs = 0; p.dim = 1; p.cc = null; p.kn = 0; p.cx = null;
     return Object.assign(p, o);
   };
 
@@ -49,8 +52,9 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
   const aMisc = new THREE.BufferAttribute(misc, 3).setUsage(THREE.DynamicDrawUsage);
   g.setAttribute('position', aPos); g.setAttribute('aCol', aCol); g.setAttribute('aMisc', aMisc);
   // Vẽ hai lớp: một lớp đốm sáng và cánh hoa màu đặc (nhìn rõ cả trên nền sáng), một lớp ánh sáng mềm cộng dồn (phát sáng trên nền tối)
+  const uVivid = { value: 0 };                                 // 1: pháo năm mới, màu đậm và rực hơn; 0: pháo ở cảnh cây hoa
   const mat = (glow) => new THREE.ShaderMaterial({
-    uniforms: shared, transparent: true, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending,
+    uniforms: { ...shared, uVivid }, transparent: true, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending,
     vertexShader: /* glsl */`
       attribute vec4 aCol;
       attribute vec3 aMisc;
@@ -65,6 +69,7 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
       }
     `,
     fragmentShader: /* glsl */`
+      uniform float uVivid;
       varying vec4 vCol;
       varying vec2 vMisc;
       void main() {
@@ -83,8 +88,8 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
         }
         if (a < 0.01) discard;
         ${glow
-          ? 'gl_FragColor = vec4(vCol.rgb, a * a * min(vCol.a, 1.0) * 0.24);'
-          : 'gl_FragColor = vec4(min(mix(vCol.rgb, vec3(1.0), (1.0 - vMisc.x) * a * a * 0.55) * (0.85 + 0.3 * a), 1.0), min(a * 1.3, 1.0) * min(vCol.a, 1.0));'}
+          ? 'gl_FragColor = vec4(vCol.rgb, a * a * min(vCol.a, 1.0) * mix(0.24, 0.36, uVivid));'
+          : 'gl_FragColor = vec4(min(mix(vCol.rgb, vec3(1.0), (1.0 - vMisc.x) * a * a * mix(0.55, 0.32, uVivid)) * (0.85 + 0.3 * a), 1.0), min(a * 1.3, 1.0) * min(vCol.a, 1.0));'}
       }
     `,
   });
@@ -265,8 +270,10 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
     if (q.kind === 'no') spawn({ ...at, x: q.x, y: q.y, x0: q.x, y0: q.y, life: 0.01 });
     else { const y0 = q.y - (q.rise || q.R * 2.6), x0 = q.x + rnd(-0.4, 0.4); spawn({ ...at, x: x0, y: y0, x0, y0, life: q.life || rnd(0.75, 0.9) }); }
   }
+  // Màu cầu vồng theo hướng bay: mỗi phía một màu, chuyển dần sang màu bên cạnh
+  const hue = (v, turn = 0) => { const n = RAINBOW.length; return RAINBOW[Math.floor(((Math.atan2(v[1], v[0]) / 6.2832 + 1 + turn) % 1) * n) % n]; };
   function burstNY(r) {
-    const q = r.q, n = q.less && q.less() ? Math.round(q.n * 0.5) : q.n, seq = [q.c1, q.c1, q.c2], z = (q.size || 1) * 1.25, dim = q.dim || 1;   // size, dim: quả nhỏ và mờ hơn cho cảnh cuối
+    const q = r.q, n = q.less && q.less() ? Math.round(q.n * 0.5) : q.n, seq = [q.c1, q.c1, q.c2], z = (q.size || 1) * 1.45, dim = q.dim || 1;   // size, dim: quả nhỏ và mờ hơn cho cảnh cuối
     spawn({ kind: 'flash', x: r.tx, y: r.ty, z: r.z, life: 0.3, size: q.R * 0.55, shape: 2, c: q.c2, dim });
     if (q.kind === 'tim') {
       const shape = [];
@@ -276,22 +283,29 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
       return;
     }
     const R = q.R, tr = q.trail, more = (seq2, frac, k0, size, life) => { for (let k = 0; k < k0; k++) spark(r, fib(k, k0, R * 1.8 * frac * rnd(0.98, 1.02)), seq2[0], { seq: seq2, drag: 1.8, grav: 0.3, life: rnd(life, life + 0.5), size: size * z, dim, trail: tr }); };
-    if (q.kind === 'no' || q.kind === 'cau') {                 // đại cầu ba lớp đồng tâm, mỗi lớp đổi màu lần lượt
+    if (q.kind === 'sac') {                                    // cầu vồng: mỗi phía một màu, lớp trong lệch nửa vòng màu nên hai lớp luôn khác nhau
+      const turn = Math.random();
+      for (const [f, m, s, t0, l] of [[1, 0.66, 0.19, 0, 2.3], [0.55, 0.34, 0.16, 0.5, 2]]) for (let k = 0, N = n * m | 0; k < N; k++) {
+        const v = fib(k, N, R * 1.8 * f * rnd(0.97, 1.02)), a = hue(v, turn + t0), b = hue(v, turn + t0 + 0.22);
+        spark(r, v, a, { seq: [a, a, b], drag: 1.8, grav: 0.32, life: rnd(l, l + 0.5), size: s * z, dim, trail: tr });
+      }
+    } else if (q.kind === 'no' || q.kind === 'cau') {                 // đại cầu ba lớp đồng tâm, mỗi lớp đổi màu lần lượt
       const c3 = q.c3 || q.c2;
       more([q.c1, c3, q.c2], 1, n * 0.58 | 0, 0.18, 2.4); more([c3, q.c2], 0.64, n * 0.28 | 0, 0.16, 2.2); more([q.c2, q.c1], 0.32, n * 0.14 | 0, 0.15, 2);
     } else if (q.kind === 'thac') {                            // thác vàng: kéo đuôi dài, từ từ rủ xuống
-      for (let k = 0; k < n; k++) spark(r, fib(k, n, R * 1.65 * rnd(0.9, 1)), k % 4 ? q.c1 : q.c2, { trail: tr * 3.5, drag: 1.6, grav: 0.75, life: rnd(2.8, 3.6), size: 0.16 * z, dim, crackle: Math.random() < 0.25 });
+      for (let k = 0; k < n; k++) spark(r, fib(k, n, R * 1.65 * rnd(0.9, 1)), k % 3 ? q.c1 : q.c2, { seq: k % 3 ? [q.c1, q.c1, q.c2] : [q.c2, q.c1], trail: tr * 3.5, drag: 1.6, grav: 0.75, life: rnd(2.8, 3.6), size: 0.16 * z, dim, crackle: Math.random() < 0.25 });
     } else if (q.kind === 'nghin') {                           // nghìn đoá: nhiều mồi nhỏ, mỗi mồi nở thành một bông
       const m = Math.max(6, Math.min(15, n / 16 | 0));
-      for (let k = 0; k < m; k++) spawn({ kind: 'carrier', x: r.tx, y: r.ty, z: r.z, ...xyz(fib(k, m, R * 1.7)), drag: 2, grav: 0.3, life: rnd(0.45, 0.8), size: 0.07, c: q.c2, R: R * 0.3, cc: k % 2 ? q.c1 : q.c2, kn: Math.max(9, n / m | 0), dim });
-    } else if (q.kind === 'lach') {                            // lách tách: tia tắt thì nổ thêm chùm chớp trắng
-      for (let k = 0; k < n; k++) spark(r, fib(k, n, R * 1.8 * rnd(0.8, 1.02)), k % 3 ? q.c1 : q.c2, { drag: 1.8, grav: 0.4, life: rnd(1.1, 1.8), size: 0.17 * z, dim, trail: tr * 1.5, crackle: true });
+      for (let k = 0; k < m; k++) spawn({ kind: 'carrier', x: r.tx, y: r.ty, z: r.z, ...xyz(fib(k, m, R * 1.7)), drag: 2, grav: 0.3, life: rnd(0.45, 0.8), size: 0.07, c: q.c2, R: R * 0.3, cc: q.many ? RAINBOW[(k * 4 + 1) % RAINBOW.length] : k % 2 ? q.c1 : q.c2, kn: Math.max(9, n / m | 0), dim });
+    } else if (q.kind === 'lach') {                            // lách tách: tia tắt thì nổ thêm chùm chớp, nửa trắng nửa màu
+      for (let k = 0; k < n; k++) spark(r, fib(k, n, R * 1.8 * rnd(0.8, 1.02)), k % 3 ? q.c1 : q.c2, { drag: 1.8, grav: 0.4, life: rnd(1.1, 1.8), size: 0.17 * z, dim, trail: tr * 1.5, crackle: true, cx: k % 2 ? q.c3 || q.c2 : null });
     } else if (q.kind === 'hoa') {                             // hoa thật trên cây bung ra rồi rơi, giữa là nhuỵ sáng
-      const set = pick(BOUQUETS), m = n * 0.45 | 0;
+      const set = pick([[3, 1], [3, 4], [1, 3, 4]]), m = n * 0.45 | 0;
       for (let k = 0; k < m; k++) bloom(r, fib(k, m, R * 1.8 * rnd(0.72, 1.02)), pick(set), { size: rnd(0.26, 0.36) * z, life: rnd(2.6, 3.4), trail: tr, dim });
       more([q.c1, q.c2], 0.5, n * 0.3 | 0, 0.14, 1.8);
-    } else if (q.kind === 'dai') {                             // quả chốt màn: tia bạc và vàng, trộn hoa, tắt thì lách tách cả vùng
-      for (let k = 0; k < n; k++) spark(r, fib(k, n, R * 1.7 * rnd(0.88, 1.02)), k % 5 < 3 ? q.c1 : q.c2, { drag: 1.7, grav: 0.5, life: rnd(2.1, 3.2), size: 0.19 * z, dim, trail: tr * 2, crackle: Math.random() < 0.5 });
+    } else if (q.kind === 'dai') {                             // quả chốt màn: tia cầu vồng ngả dần về một màu, trộn hoa, tắt thì lách tách cả vùng
+      const turn = Math.random();
+      for (let k = 0; k < n; k++) { const v = fib(k, n, R * 1.7 * rnd(0.88, 1.02)), a = k % 5 ? hue(v, turn) : q.c1; spark(r, v, a, { seq: [a, a, q.c2], cx: a, drag: 1.7, grav: 0.5, life: rnd(2.1, 3.2), size: 0.19 * z, dim, trail: tr * 2, crackle: Math.random() < 0.5 }); }
       const m = n * 0.3 | 0; for (let k = 0; k < m; k++) bloom(r, fib(k, m, R * 1.7 * rnd(0.6, 0.95)), gigaPick(), { drag: 1.7, grav: 0.45, life: rnd(2.4, 3.1), trail: 0, size: rnd(0.28, 0.38) * z, dim });
     } else {
       const soft = q.kind === 'ru';
@@ -406,7 +420,7 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
           if (p.fl === undefined) for (let j = 0; j < kn; j++) spark({ tx: p.x, ty: p.y, z: p.z }, fib(j, kn, p.R * 1.6), c, { life: rnd(1.0, 1.4), size: (p.cc ? 0.13 : 0.09) * SC ** 0.3, dim: p.dim });
         }
         if (p.crackle) { const cs = p.cs || 1, cn = p.cn || 3;   // lách tách: khi tắt nổ ra vài đốm trắng nhấp nháy (quả chốt màn thì nhiều và lớn hơn)
-          for (let j = 0; j < cn; j++) spawn({ kind: 'strobe', x: p.x, y: p.y, z: p.z, vx: rnd(-0.5, 0.5) * cs, vy: rnd(-0.5, 0.5) * cs, life: rnd(0.25, 0.55) * cs, size: rnd(0.08, 0.13) * cs, c: [1, 1, 0.95], dim: p.dim, ph: rnd(0, 6.28) }); }
+          for (let j = 0; j < cn; j++) spawn({ kind: 'strobe', x: p.x, y: p.y, z: p.z, vx: rnd(-0.5, 0.5) * cs, vy: rnd(-0.5, 0.5) * cs, life: rnd(0.25, 0.55) * cs, size: rnd(0.08, 0.13) * cs, c: p.cx || [1, 1, 0.95], dim: p.dim, ph: rnd(0, 6.28) }); }
         freeList.push(i);                                          // đợi các tia lửa mới do nó nổ ra được tạo xong rồi mới trả lại chỗ
         continue;
       }
@@ -506,6 +520,7 @@ export function createFireworks(THREE, scene, camera, shared, tree) {
   let shows = 0;
   // launch(): Chương hoa và pháo hoa thật bắn luân phiên (màn đầu là Chương hoa); launch('real') / launch('flower'): chỉ định loại muốn bắn
   function launch(which, list) {
+    uVivid.value = which === 'newyear' ? 1 : 0;
     if (which === 'newyear') { for (const q of list) queue.push({ at: T + q.at, ny: q }); queue.sort((a, b) => a.at - b.at); return; }   // màn năm mới, danh sách quả pháo do nam-moi.js đưa vào
     if (queue.length > 3) return;                              // đang bắn thì không chồng thêm màn nữa
     const name = which || (shows % 2 === 0 ? 'flower' : 'real');

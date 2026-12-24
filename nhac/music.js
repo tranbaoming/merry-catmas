@@ -3,13 +3,13 @@
 import { createCrystalBellsBuffer, sampleRate, duration } from './CrystalBellsV3.js';
 export const MUSIC_VOLUME = 0.65;                          // âm lượng chung, chỉnh ở đây
 const FADE_OUT = 0.12, FADE_IN = 0.1;
-const NY = { url: new URL('./happy-new-year.mp3?v=1', import.meta.url).href, end: 24.6, fadeIn: 1, fadeOut: 2 };   // end: tiếng nhạc trong tệp ngân hết ở giây 24,6, phần còn lại là khoảng lặng
+const NY = { url: new URL('./happy-new-year.mp3?v=1', import.meta.url).href, end: 24.6, fadeIn: 0.6, fadeOut: 2 };   // end: tiếng nhạc trong tệp ngân hết ở giây 24,6, phần còn lại là khoảng lặng
 
 export function createMusic() {
   let ctx = null, master = null, buffer = null, channels = null, prep = null, worker = null;
   let src = null, fading = null, startedAt = 0, offset = 0, volume = MUSIC_VOLUME;
   let state = 'idle', want = false, autoPaused = false;    // state: idle | loading | playing | paused | ended
-  let ny = false, nyBuffer = null, nyBytes = null, nyLoad = null, nyFrom = null, duckNode = null, duckTo = 1, duckEnd = 0;   // ny: đang ở bài năm mới; nyFrom: hàm cho biết lần phát đầu bắt đầu ở giây nào của bài
+  let ny = false, nyBuffer = null, nyBytes = null, nyLoad = null, nyFrom = null, nyHold = false, duckNode = null, duckTo = 1, duckEnd = 0;   // ny: đang ở bài năm mới; nyFrom: hàm cho biết lần phát đầu bắt đầu ở giây nào của bài; nyHold: chưa tới mốc vào nhạc, bật nút cũng chỉ là hẹn trước
   const len = () => (ny ? NY.end : duration), loaded = () => (ny ? !!nyBuffer : !!(buffer || channels));
   const subs = new Set();
   const set = (s) => { if (s !== state) { state = s; subs.forEach((f) => f(s)); } };
@@ -85,19 +85,22 @@ export function createMusic() {
       })().finally(() => { nyLoad = null; }));
     },
     // Sang bài năm mới: nhạc Giáng sinh nhỏ dần trong sec giây. Trả về true nếu tới lúc thì được phát (người xem không tự tắt nhạc);
-    // khi đó trạng thái là 'loading' cho tới lúc gọi play(), bấm nút nhạc trong lúc này là tắt
+    // khi đó trạng thái là 'loading' cho tới lúc gọi startNewYear(), bấm nút nhạc trong lúc này là tắt, bấm lần nữa là hẹn lại
     enterNewYear(sec, from) {
-      const heard = state === 'playing' || state === 'ended' || (state === 'paused' && autoPaused);
+      const heard = state === 'playing' || state === 'loading' || state === 'ended' || (state === 'paused' && autoPaused);
       if (state === 'loading') { want = false; set('idle'); }
       if (state === 'playing') api.pause(sec);
-      ny = true; nyFrom = from; offset = 0; autoPaused = false; api.duck(1);
+      ny = nyHold = true; nyFrom = from; offset = 0; autoPaused = false; api.duck(1);
       if (heard) { api.initialize(); set('loading'); api.preloadNewYear().catch(() => {}); }
       return heard;
     },
+    // Tới mốc vào nhạc: phát nếu người xem đang bật nhạc
+    startNewYear() { if (!ny || !nyHold) return; nyHold = false; if (state === 'loading') api.play().catch(() => {}); },
+    arm() { set('loading'); api.preloadNewYear().catch(() => {}); return true; },
     // Trở lại nhạc Giáng sinh. Người xem đang tự tắt nhạc thì vẫn để tắt
     leaveNewYear() {
       if (!ny) return;
-      want = autoPaused = false; kill(src); kill(fading); src = fading = null; ny = false; nyFrom = null; offset = 0; api.duck(1);
+      want = autoPaused = false; kill(src); kill(fading); src = fading = null; ny = nyHold = false; nyFrom = null; offset = 0; api.duck(1);
       if (state !== 'paused') set('idle');
     },
     // Đưa âm lượng bài năm mới tới to (0–1, so với MUSIC_VOLUME) trong sec giây, theo đường cong êm hai đầu
@@ -111,6 +114,7 @@ export function createMusic() {
     async play() {
       api.initialize(); autoPaused = false;
       if (src) return true;
+      if (nyHold) return api.arm();
       if (state === 'paused') return api.resume();
       if (state === 'ended') offset = 0;
       const mine = ny; want = true;
@@ -137,6 +141,7 @@ export function createMusic() {
     async resume() {
       api.initialize(); autoPaused = false;
       if (src) return true;
+      if (nyHold) return api.arm();
       if (state === 'paused' && api.ready) { want = true; start(first(offset)); return true; }
       if (state === 'paused') state = 'idle';
       return api.play();

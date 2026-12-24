@@ -1,5 +1,5 @@
 // Màn hình mở quà: chạm vào hộp để bắt đầu nhạc và mở màn. Chế độ quay, bản mini và các tham số kiểm tra thì bỏ qua.
-import { music } from '../nhac/music.js?v=2';
+import { music } from '../nhac/music.js?v=6';
 const q = new URLSearchParams(location.search);
 export const giftWanted = !q.has('record') && !q.has('mini') && !window.__TAURI_INTERNALS__ && !['nophoto', 'sky', 'face', 'noqua'].some((k) => q.has(k));
 export const calm = q.has('nhe');                        // luôn chạy đủ chuyển động; ?nhe: bản ít chuyển động

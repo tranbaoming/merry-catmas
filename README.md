@@ -66,7 +66,7 @@ Khi lời chúc hiện hết, màn hình cuối trở thành đêm giao thừa: 
 Mở trang sẽ thấy hộp quà; chạm vào thì nhạc và cảnh hoa tụ thành cây bắt đầu cùng lúc. Bản nhạc *We Wish You a Merry Christmas* (Crystal Bells V3) do máy người xem tự tổng hợp bằng Web Audio, không dùng tệp âm thanh.
 
 - Âm lượng: `MUSIC_VOLUME` trong [`nhac/music.js`](nhac/music.js)
-- Màn năm mới dùng bài riêng [`nhac/happy-new-year.mp3`](nhac/happy-new-year.mp3): vào bài khi bé mèo nói xong, nhỏ còn 30% lúc hiện lời chúc rồi tắt dần. Chỗ cao trào khớp với pháo hoa: `BUNG` trong [`nam-moi/nam-moi.js`](nam-moi/nam-moi.js)
+- Màn năm mới dùng bài riêng [`nhac/happy-new-year.mp3`](nhac/happy-new-year.mp3): đóng thư thì nhạc Giáng sinh tắt nhanh rồi im lặng, bài mới vào khi hoa bắt đầu xoay, nhỏ còn 30% lúc hiện lời chúc rồi tắt dần. Mốc vào bài: `vaoNhac` trong [`nam-moi/nam-moi.js`](nam-moi/nam-moi.js)
 - Mốc thời gian mở màn: `TL_GIFT` trong `index.html`
 - `?noqua` trong link: bỏ qua hộp quà
 

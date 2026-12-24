@@ -1,13 +1,14 @@
 // Cảnh cuối của màn năm mới: chạm bầu trời để bắn pháo hoa, pháo nền thưa, sao băng, đom đóm, quầng sáng.
 // Không có đồng hồ riêng: nam-moi.js gọi update(dt) mỗi khung hình khi đã tới cảnh cuối và không đọc thư, nên ẩn tab hay mở thư là tất cả đứng yên.
-const GOLD = [1, 0.843, 0.502], CREAM = [1, 0.945, 0.788], ROSE = [0.949, 0.722, 0.71], SILVER = [0.91, 0.933, 1], BLUE = [0.663, 0.78, 1];
-const PAIRS = [[GOLD, CREAM], [ROSE, CREAM], [SILVER, BLUE], [BLUE, SILVER], [GOLD, ROSE]];
+import { VIVID as V } from '../fireworks.js?v=25';
+// Màu đầu, màu sau, màu lớp giữa
+const PAIRS = [[V.magenta, V.gold, V.cyan], [V.emerald, V.violet, V.gold], [V.cyan, V.magenta, V.lime], [V.orange, V.ruby, V.cyan], [V.violet, V.cyan, V.magenta], [V.ruby, V.gold, V.blue], [V.blue, V.emerald, V.orange]];
 const Z = -1.5;                                            // pháo nổ phía sau số 2027
 const rnd = (a, b) => a + Math.random() * (b - a), pick = (a) => a[(Math.random() * a.length) | 0];
 
 // Theo mức chất lượng 0 đủ · 1 vừa · 2 nhẹ: nghỉ giữa hai lần chạm (giây), số quả cùng lúc, số tia
 const TOUCH = { pc: [[0.38, 3, 300], [0.5, 2, 150], [1, 1, 45]], dt: [[0.7, 2, 150], [0.8, 1, 80], [1, 1, 36]] };
-const KINDS = ['cau', 'thac', 'nghin', 'lach', 'hoa', 'tim', 'ru'];   // xáo như bộ bài: bảy lần chạm ra đủ bảy kiểu
+const KINDS = ['cau', 'thac', 'nghin', 'lach', 'hoa', 'tim', 'ru', 'sac'];   // xáo như bộ bài: tám lần chạm ra đủ tám kiểu
 
 export function createEnding(root, sky, { phone, canvas, fireworks, shared, blink, onTouch }) {
   const $ = (s) => root.querySelector(s);
@@ -24,7 +25,7 @@ export function createEnding(root, sky, { phone, canvas, fireworks, shared, blin
 
   let bag = [], last = '', on = false, calm = false, k = 0, muc = 0, cool = 0, idle = 0, nextFw = 0, nextStar = 0, nextBlink = 0, busy = 0, meter = null, down = null, touched = false;
   const live = [];                                         // thời gian còn lại của từng quả do người xem bắn
-  const each = (t) => (phone ? rnd(8, 12) : rnd(5, 8)) * (muc ? 1.6 : 1) * t;
+  const each = (t) => (phone ? rnd(5, 8) : rnd(3, 5)) * (muc ? 1.6 : 1) * t;
 
   // ---- Chỗ không được che: chữ, số, mèo, nút (điểm ảnh). Chỉ đo lúc sắp bắn
   const range = document.createRange();
@@ -38,10 +39,10 @@ export function createEnding(root, sky, { phone, canvas, fireworks, shared, blin
   const inside = (x, y, r) => x > r * 0.7 && x < innerWidth - r * 0.7 && y > r * 0.75 && y < floor();
 
   function shoot(x, y, r, o) {
-    const z = y > innerHeight * 0.6 ? 3.5 : Z, at = (px, py, d = z) => fireworks.at(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, d), c = at(x, y), [c1, c2] = pick(PAIRS);
+    const z = y > innerHeight * 0.6 ? 3.5 : Z, at = (px, py, d = z) => fireworks.at(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, d), c = at(x, y), [c1, c2, c3] = pick(PAIRS);
     const R = Math.abs(at(x + r, y).x - c.x), rise = c.y - at(x, Math.min(innerHeight * 1.02, y + innerHeight * 0.42)).y;
     const near = z === Z ? 1 : R / Math.abs(at(x + r, y, Z).x - at(x, y, Z).x);   // bắn thấp thì đưa ra trước bụi hoa cho khỏi bị che, thu hạt lại cho đúng cỡ
-    fireworks.launch('newyear', [{ at: 0, x: c.x, y: c.y, z, R, rise, c1, c2, c3: pick([ROSE, GOLD, BLUE]), trail: 0, ...o, size: o.size * near }]);
+    fireworks.launch('newyear', [{ at: 0, x: c.x, y: c.y, z, R, rise, c1, c2, c3, many: true, trail: 0, ...o, size: o.size * near }]);
     busy = 4.6;
   }
 
@@ -61,7 +62,7 @@ export function createEnding(root, sky, { phone, canvas, fireworks, shared, blin
     }
     to = to || [Math.max(20, Math.min(innerWidth - 20, x)), Math.min(y, floor()), big * 0.5];   // không còn chỗ trống: quả nhỏ nổ sau lưng chữ
     if (!bag.length) { bag = KINDS.map((k) => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map((a) => a[1]); if (bag.at(-1) === last) bag.reverse(); }
-    const kind = last = bag.pop(), own = kind === 'thac' ? { c1: GOLD, c2: CREAM } : {};
+    const kind = last = bag.pop(), own = kind === 'thac' ? { c1: V.gold, c2: pick([V.ruby, V.magenta, V.emerald]) } : kind === 'tim' ? { c1: V.ruby, c2: V.magenta } : {};
     shoot(...to, { n, kind: muc > 1 && kind !== 'tim' ? pick(['', 'ru']) : kind, life: 0.55, size: kind === 'tim' ? 0.6 : 0.85, trail: muc ? 0 : phone ? 0.045 : 0.1, ...own });
     cool = gap; live.push(2.9); idle = 0; nextFw = Math.max(nextFw, each(0.7));
     if (!touched) { touched = true; onTouch(); }
@@ -74,7 +75,7 @@ export function createEnding(root, sky, { phone, canvas, fireworks, shared, blin
     for (let i = 0; i < 24; i++) {
       const x = innerWidth * (Math.random() < 0.5 ? rnd(0.04, 0.32) : rnd(0.68, 0.96)), y = innerHeight * rnd(0.08, phone ? 0.78 : 0.62);
       if (!inside(x, y, r) || !clear(x, y, r + 8, list)) continue;
-      shoot(x, y, r, { n: phone ? 44 : 90, kind: muc ? '' : pick(['', 'cau', 'lach']), life: 0.9, size: 0.62, dim: 0.5 }); return;
+      shoot(x, y, r, { n: phone ? 44 : 90, kind: muc ? '' : pick(['sac', 'cau', 'lach', 'nghin']), life: 0.9, size: 0.62, dim: 0.62 }); return;
     }
   }
   function meteor() {
