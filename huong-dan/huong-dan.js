@@ -23,7 +23,7 @@ export function createGuide(btn, { fireworks }) {
     ])}
     <h3>Thêm ảnh mèo 🐱</h3>
     <p>Bấm nút 🐱 rồi chọn ảnh, ảnh sẽ thành hoa trên cây. Ảnh chỉ lưu trong trình duyệt này, người khác không thấy.</p>
-    <h3>Các nút khác</h3>${rows([['💌', 'Đọc lại thiệp'], ['☀️ / 🌙', 'Đổi ngày và đêm'], ['↻', 'Xem lại cảnh hoa tụ thành cây'], ['Nút nhạc', 'Dừng, phát tiếp hoặc phát lại']])}
+    <h3>Các nút khác</h3>${rows([['Phong bì', 'Mở thư, đọc lại thư'], ['☀️ / 🌙', 'Đổi ngày và đêm'], ['↻', 'Xem lại cảnh hoa tụ thành cây'], ['Nút nhạc', 'Dừng, phát tiếp hoặc phát lại']])}
     <p class="ky">Bảo Minh làm tặng bạn</p>`;
   document.body.append(el);
   const set = (on) => { el.classList.toggle('show', on); btn.setAttribute('aria-expanded', on); btn.classList.remove('moi'); if (on) document.querySelector('#toast').classList.remove('show'); };

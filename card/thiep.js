@@ -17,10 +17,11 @@ export function createCard(root, { onClosed } = {}) {
       <div class="deco tl"><img alt="" src="${SRC('branch.svg')}"><i style="left:72%;top:33%"></i><i style="left:31%;top:62%;scale:.8"></i><i style="left:58%;top:50%;scale:.6"></i></div>
       <div class="deco br"><img alt="" src="${SRC('branch.svg')}"><i style="right:72%;bottom:33%"></i><i style="right:31%;bottom:62%;scale:.8"></i><i style="right:46%;bottom:58%;scale:.6"></i></div>
       <h2></h2><div class="rule"><img alt="" src="${SRC('tree.svg')}"></div><img class="photo" alt="" hidden><div class="msg"></div>
-      <div class="from"><span></span>${PAW.replace('CLS', 'paw')}</div>
+      <div class="from"><span></span>${PAW.replace('CLS', 'paw')}<i class="lap" style="--i:0;left:6%;top:-8%"></i><i class="lap" style="--i:1;right:16%;top:-16%;scale:.8"></i><i class="lap" style="--i:2;right:-6%;top:-2%"></i><i class="lap" style="--i:3;right:4%;bottom:-14%;scale:.7"></i></div>
       <button class="x" type="button" aria-label="Đóng thiệp" title="Đóng"><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
     </div>
     <button class="cat" type="button" aria-label="Bé mèo đội mũ Noel"><span class="sh l"></span><span class="sh r"></span><span class="peek"><span class="clip"><span class="lift"><span class="breath"><span class="head"><canvas></canvas></span></span></span></span><img class="paws" alt="" src="${SRC('cat-paws.webp')}"></span></button>
+    <div class="noi" aria-hidden="true">Meow! Có thư cho cậu nè!</div>
   </div></div></div>`;
   const $ = (s) => root.querySelector(s);
   root.classList.toggle('calm', calm.matches);
@@ -92,11 +93,12 @@ export function createCard(root, { onClosed } = {}) {
 
   // Màn hình thấp: thu cả khối thiệp + mèo cho vừa; vẫn không vừa thì cuộn được
   function fit() {
-    if (!root.classList.contains('show') && !root.classList.contains('mang')) return;
+    if (!root.classList.contains('show') && !root.classList.contains('am')) return;
     stage.style.zoom = 1;
     const k = Math.max(0.62, Math.min(1, innerHeight / stage.offsetHeight));
     stage.style.zoom = k; draw();
-    root.style.setProperty('--day', (innerHeight - $('.float').getBoundingClientRect().top) / k + 'px');   // đẩy xuống chừng này thì mép giấy trùng mép dưới màn hình
+    // .card thu còn 0,94 quanh tâm thì mép giấy tụt xuống 3% chiều cao, trừ đi để mép giấy trùng mép dưới màn hình
+    root.style.setProperty('--y0', (innerHeight - $('.float').getBoundingClientRect().top) / k - $('.card').offsetHeight * 0.03 + 'px');
   }
   addEventListener('resize', fit);
   document.addEventListener('visibilitychange', () => {
@@ -105,8 +107,24 @@ export function createCard(root, { onClosed } = {}) {
     stop(); if (!document.hidden) idle();
   });
 
-  let pre = null, coming = false;                          // coming: mèo đang ngó nghiêng, thiệp chưa lên
-  function reveal() { coming = false; root.classList.remove('closing'); root.classList.add('show'); root.scrollTop = 0; fit(); $('.paper').focus({ preventScroll: true }); }
+  let pre = null, leaving = null;
+  const card = $('.card'), float = $('.float');
+  // Thiệp đã vào chỗ: cho cuộn trở lại nếu màn hình thấp, đưa con trỏ đọc vào thiệp
+  const arrived = () => { if (!live) return; root.classList.remove('den'); $('.paper').focus({ preventScroll: true }); };
+  card.addEventListener('animationend', (e) => { if (e.target === card && ['w-mang', 'w-som', 'w-in', 'w-fade'].includes(e.animationName)) arrived(); });
+  // Vân giấy trong CSS là SVG có bộ lọc nhiễu, vẽ lần đầu rất nặng: đổi sẵn thành ảnh thường để lúc thiệp đi lên không khựng
+  async function flatten() {
+    const p = $('.paper'), bg = getComputedStyle(p).backgroundImage, k = Math.min(2, Math.max(1, devicePixelRatio || 1));
+    const urls = bg.match(/url\("data:image\/svg[^"]*"\)/g) || [], out = [];
+    for (const u of urls) {
+      const im = new Image(); im.src = u.slice(5, -2); await im.decode();
+      const c = document.createElement('canvas'); c.width = im.naturalWidth * k; c.height = im.naturalHeight * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r)); if (!blob) return;
+      const url = URL.createObjectURL(blob), im2 = new Image(); im2.src = url; await im2.decode(); out.push([u, url, im.naturalWidth]);
+    }
+    let css = bg; for (const [u, url] of out) css = css.replace(u, () => `url("${url}")`);
+    p.style.backgroundImage = css; p.style.backgroundSize = [...out.map((o) => o[2] + 'px'), 'auto'].join(', ');
+  }
   const api = {
     set(d) {
       $('h2').textContent = d.tieuDe || '';
@@ -121,42 +139,54 @@ export function createCard(root, { onClosed } = {}) {
     // Tải trước ảnh mèo và phông chữ để lúc mở không bị giật
     preload() {
       return pre || (pre = Promise.all([
+        flatten().catch(() => {}),
+        ...[...root.querySelectorAll('img[src]')].map((i) => i.decode().catch(() => {})),
         Promise.all([load('cat-head.webp'), load('cat-eyes.webp'), load('cat-ear.webp')]).then(([head, eyes, earImg]) => { art = { head, eyes, ear: earImg }; draw(); }),
-        ...['400 60px "Great Vibes"', '400 34px "Allura"', '400 20px "Lora"'].map((f) => document.fonts.load(f, 'Aảơđ')),
+        ...['400 60px "Great Vibes"', '400 34px "Allura"', '400 20px "Lora"', 'italic 400 18px "Lora"'].map((f) => document.fonts.load(f, 'Aảơđ')),
       ]).catch((e) => { pre = null; console.warn('Thiếu ảnh hoặc phông của thiệp', e); }));
     },
-    // carried: bé mèo ngó nghiêng rồi tự kéo thiệp lên (dùng khi thiệp tự mở); không có thì thiệp mở ngay
-    async open(carried) {
+    // how: 'mang' bé mèo giao thư theo nhạc, 'som' bản rút gọn khi bấm Mở thư ngay, để trống là đọc lại (mở ngay, chữ có sẵn)
+    async open(how) {
       if (live) return;
       live = true;
-      await Promise.race([api.preload(), new Promise((r) => setTimeout(r, 1500))]);
+      if (!art) await Promise.race([api.preload(), new Promise((r) => setTimeout(r, 1500))]);
       if (!live) return;
-      stop();
-      if (carried && !calm.matches) {
-        coming = true; root.classList.remove('closing'); root.classList.add('mang'); fit();
-        later(() => blink(), 780); later(twitch, 1150); later(() => blink(true), 1500);
-        later(reveal, 3900); later(() => blink(), 4900); later(idle, 6400);
-        return;
-      }
-      reveal();
-      later(() => blink(), 1230); later(idle, 2400);
+      stop(); if (leaving) leaving.cancel();
+      root.classList.remove('closing', 'mang', 'som', 'den', 'am'); void card.offsetWidth;
+      root.scrollTop = 0; if (how && !calm.matches) root.classList.add(how, 'den');
+      root.classList.add('show'); fit();
+      if (how === 'mang') { later(() => blink(), 660); later(twitch, 780); later(() => blink(), 5450); later(idle, 6200); }
+      else if (how) { later(() => blink(), 420); later(idle, 3000); }
+      else later(idle, 900);
     },
     close() {
       if (!live) return;
-      live = false; coming = false; stop(); root.classList.remove('mang');
+      live = false; stop();
       root.querySelectorAll('.print').forEach((p) => p.remove()); cat.classList.remove('hop');
-      if (root.classList.contains('show')) {
-        root.classList.remove('show'); root.classList.add('closing');
+      if (root.classList.contains('den')) {                // đóng khi thiệp còn đang đi lên: cả khối tụt xuống từ đúng chỗ đang đứng
+        const a = leaving = float.animate([{ transform: 'none' }, { transform: `translateY(${innerHeight * 1.2}px)` }], { duration: 420, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'forwards' });
+        const done = () => { if (leaving !== a) return; leaving = null; if (!live) root.classList.remove('show', 'mang', 'som', 'den'); };
+        a.onfinish = () => { done(); a.cancel(); }; a.oncancel = done;
+        root.style.pointerEvents = 'none'; setTimeout(() => { root.style.pointerEvents = ''; }, 0);
+      } else if (root.classList.contains('show')) {
+        root.classList.remove('show', 'mang', 'som'); root.classList.add('closing');
         later(() => root.classList.remove('closing'), calm.matches ? 0 : 450);
       }
       if (root.contains(document.activeElement)) document.activeElement.blur();
       if (onClosed) onClosed();
     },
     get isOpen() { return live; },
+    // Vẽ sẵn thiệp ở mức gần như trong suốt trong lúc chờ mở quà: ảnh, nét chữ, bóng đổ nằm sẵn trong bộ nhớ, tới lúc mèo lên không bị khựng
+    async warm() {
+      await api.preload();
+      if (live || root.classList.contains('closing')) return;
+      root.classList.add('am'); fit();
+      for (let i = 0; i < 8 && !live; i++) await new Promise((r) => requestAnimationFrame(r));
+      root.classList.remove('am');
+    },
     blink, twitch,
   };
-  // Bấm lúc mèo còn đang ngó nghiêng: khỏi chờ, mở thiệp luôn
-  root.addEventListener('click', (e) => { if (coming) { e.stopPropagation(); live = false; coming = false; stop(); root.classList.remove('mang'); api.open(); } }, true);
-  root.addEventListener('click', (e) => { if (e.target.closest('.x') || !e.target.closest('.paper, .cat')) api.close(); });   // bấm vào trong thiệp thì không đóng
+  // Bấm vào trong thiệp thì không đóng; lúc thiệp còn đang đi lên thì chạm ra ngoài cũng không đóng, kẻo lỡ tay mất thư
+  root.addEventListener('click', (e) => { if (e.target.closest('.x') || (!e.target.closest('.paper, .cat') && !root.classList.contains('den'))) api.close(); });
   return api;
 }

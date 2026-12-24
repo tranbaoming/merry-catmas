@@ -13,14 +13,17 @@
   --w: clamp(520px, 55vw, 720px); --cat: clamp(180px, 14.5vw, 210px); --rot: 2deg; --deco: 176px;
   --out: cubic-bezier(.2, .8, .3, 1);
   position: fixed; inset: 0; z-index: 9; display: flex; overflow: hidden auto;
-  visibility: hidden; pointer-events: none; background: rgba(15, 10, 30, 0); transition: background .3s ease;
+  visibility: hidden; pointer-events: none;
 }
-#wish.show { visibility: visible; pointer-events: auto; background: rgba(15, 10, 30, .22); }
-#wish.closing { visibility: visible; background: rgba(15, 10, 30, 0); transition-duration: .45s; }
-@media (min-width: 1025px) and (hover: hover) { #wish.show { backdrop-filter: blur(1.5px); } }
+#wish::before { content: ""; position: fixed; inset: 0; background: rgba(15, 10, 30, .3); opacity: 0; transition: opacity .3s ease; }   /* nền tối, mờ dần bằng opacity cho nhẹ */
+#wish.show { visibility: visible; pointer-events: auto; }
+#wish.show::before { opacity: 1; }
+#wish.closing { visibility: visible; }
+#wish.closing::before { transition-duration: .45s; }
+@media (min-width: 1025px) and (hover: hover) { #wish.show::before { backdrop-filter: blur(1.5px); } }
 
 /* Mỗi chuyển động một lớp riêng để không giẫm lên nhau: .stage cỡ, .float lơ lửng, .card vào/ra */
-#wish .stage { margin: auto; padding: calc(var(--cat) * .6 + 16px) 0 20px; }
+#wish .stage { position: relative; margin: auto; padding: calc(var(--cat) * .6 + 16px) 0 20px; }
 #wish .float { position: relative; }
 #wish .card { position: relative; width: var(--w); transform: rotate(var(--rot)); }
 #wish .paper {
@@ -34,6 +37,7 @@
     0 30px 80px rgba(15, 8, 30, .30), 0 12px 30px rgba(35, 15, 25, .18), 0 3px 8px rgba(40, 20, 15, .12);
 }
 #wish .paper::before, #wish .paper::after { content: ""; position: absolute; pointer-events: none; }
+#wish .from .lap { position: absolute; width: 12px; height: 12px; background: var(--gold-highlight); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; pointer-events: none; }
 #wish .paper::before { inset: 10px; border: 1.5px solid var(--gold-border); border-radius: 10px; opacity: .85; }
 #wish .paper::after { inset: 15.5px; border: .8px solid var(--gold-highlight); border-radius: 7px; }
 
@@ -77,43 +81,64 @@
 #wish .cat .sh.l { left: 1.8%; } #wish .cat .sh.r { left: 57.5%; top: 96%; }
 #wish .print { position: absolute; z-index: 5; top: 20%; width: 15px; height: 15px; fill: var(--gold-highlight); pointer-events: none; animation: w-print .7s ease-out both; }
 
-/* ---- Mở thiệp ---- */
-#wish.show .card { animation: w-in .6s .2s var(--out) both; }
-#wish.show .peek { animation: w-peek .6s .6s var(--out) both; }
-#wish.show .paws, #wish.show .sh { animation: w-paws .22s .98s ease-out both; }
-#wish.show h2 { animation: w-up .45s .85s ease-out both; }
-#wish.show .rule, #wish.show .photo, #wish.show .deco { animation: w-fade .4s 1.1s ease-out both; }
-#wish.show .msg p { animation: w-up .32s calc(1.3s + var(--i, 0) * .18s) ease-out both; }
-#wish.show .from span { animation: w-write .6s 1.6s linear both; }
-#wish.show .from svg { animation: w-fade .15s 2.15s ease-out both; }
-#wish.show .float { animation: w-float 8s 2.4s ease-in-out infinite; }
-#wish.show .breath { animation: w-breath 5s 2.4s ease-in-out infinite; }
+/* Bóng thoại của bé mèo: nằm trong .card nên đi cùng mèo */
+#wish .noi { position: absolute; z-index: 5; left: calc(50% + var(--cat) * .3); bottom: calc(100% + var(--cat) * .5); padding: 9px 17px 10px; border: 1px solid #d9b271; border-radius: 22px 24px 23px 20px; background: linear-gradient(160deg, #fffaf0, #fdf0db); color: #4B2C25;
+  font: italic 400 18px/1.35 "Lora", "Palatino Linotype", "Times New Roman", serif; white-space: nowrap; box-shadow: 0 6px 16px rgba(20, 8, 30, .28); rotate: -3deg; transform-origin: 14% 110%; opacity: 0; pointer-events: none; }
+#wish .noi::after { content: ""; position: absolute; left: 24px; bottom: -7px; width: 13px; height: 13px; background: #fdf0db; border: solid #d9b271; border-width: 0 1px 1px 0; border-radius: 0 0 4px 0; transform: skewX(18deg) rotate(45deg); }
+
+/* ---- Mở thiệp ----
+   .show        mở nhanh (đọc lại thư): chữ có sẵn, chừng nửa giây
+   .show.mang   bé mèo giao thư, bắt đầu ở giây 14 của bản nhạc. Mốc trong ngoặc là giây của bản nhạc
+   .show.som    người xem bấm Mở thư ngay: cùng chuyển động, rút gọn
+   Mèo và thiệp là một khối .card nên bàn chân luôn bám mép giấy. --y0: đẩy xuống chừng này thì mép giấy trùng mép dưới màn hình (thiep.js đo) */
+#wish.show .card { animation: w-in .55s var(--out) both; }
+#wish.show .float { animation: w-float 8s 3s ease-in-out infinite; }
+#wish.show .breath { animation: w-breath 5s 3s ease-in-out infinite; }
 #wish.show .deco i { animation: w-star var(--t, 4s) var(--d, 0s) ease-in-out infinite; }
 #wish .cat.hop .head { animation: w-hop .5s ease-in-out; }
 @media (hover: hover) { #wish .cat:hover .lift { transform: translateY(-3px); } }
-/* ---- Bé mèo mang thư tới ----
-   Cả khối thiệp + mèo nằm dưới mép màn hình (--day), nên lúc đầu chỉ thấy đầu mèo: ló lên, ngó nghiêng, trốn, rồi kéo thiệp lên bằng hai nhịp */
-#wish.mang { visibility: visible; pointer-events: auto; overflow: hidden; cursor: pointer; }
-#wish.mang.show { cursor: auto; }
-#wish.mang .card, #wish.mang.show .card { animation: w-mang 4.8s linear both; }
-#wish.mang .paper, #wish.mang.show .paper { animation: w-giay 4.8s step-end both; }   /* giấu giấy tới lúc mèo kéo lên */
-#wish.mang.show .peek, #wish.mang.show .paws, #wish.mang.show .sh { animation: none; }
-#wish.mang:not(.show) .paper > * { opacity: 0; }
-@keyframes w-giay { from { opacity: 0; } 52% { opacity: 1; } to { opacity: 1; } }
+
+#wish.am { visibility: visible; opacity: .004; }
+#wish.den { overflow: hidden; }                            /* đang tới: khối thiệp còn nằm dưới màn hình, đừng tạo thanh cuộn */
+#wish.mang .card { animation: w-mang 2.5s linear both; will-change: transform; }
+#wish.som .card { animation: w-som 1.75s linear both; will-change: transform; }
+#wish.mang::before { transition: opacity 1.1s 1.2s ease; }  /* (15,2) nền tối dần cùng lúc thiệp đi lên */
+#wish.som::before { transition: opacity .8s .5s ease; }
+#wish.mang .noi { animation: w-noi 1.55s .4s ease-out both; }   /* (14,4 → 15,95) */
+#wish.mang h2 { animation: w-up .55s 1.8s ease-out both; }     /* (15,8) thiệp gần tới nơi là chữ bắt đầu hiện, khỏi có lúc giấy trắng trơn */
+#wish.mang .deco, #wish.mang .x { animation: w-fade .55s 1.8s ease-out both; }
+#wish.mang .rule, #wish.mang .photo { animation: w-fade .55s 2.15s ease-out both; }   /* (16,15) */
+#wish.mang .msg p { animation: w-up .65s calc(2.4s + var(--i, 0) * .45s) ease-out both; }   /* (16,4 · 16,85 · 17,3) */
+#wish.mang .from span { animation: w-write 1.4s 4.1s cubic-bezier(.4, .1, .5, 1) both; }   /* (18,1 → 19,5) */
+#wish.mang .from svg { animation: w-dau .5s 5.3s ease-out both; }   /* (19,3) */
+#wish.mang .from .lap { animation: w-lap .9s calc(5.1s + var(--i) * .16s) ease-in-out both; }
+#wish.som h2 { animation: w-up .4s 1.2s ease-out both; }
+#wish.som .deco, #wish.som .x, #wish.som .rule, #wish.som .photo { animation: w-fade .4s 1.3s ease-out both; }
+#wish.som .msg p { animation: w-up .4s calc(1.45s + var(--i, 0) * .12s) ease-out both; }
+#wish.som .from span { animation: w-write .8s 1.9s ease-out both; }
+#wish.som .from svg { animation: w-dau .4s 2.5s ease-out both; }
+
+/* Mỗi đoạn bắt đầu và kết thúc bằng vận tốc gần 0 nên nối nhau không khựng */
 @keyframes w-mang {
-  0% { transform: translateY(calc(var(--day) + var(--cat) * .75)); animation-timing-function: cubic-bezier(.2, .9, .3, 1.15); }
-  13% { transform: translateY(var(--day)); animation-timing-function: ease-in-out; }
-  19% { transform: translateY(var(--day)); animation-timing-function: ease-in-out; }
-  27% { transform: translate(-14px, calc(var(--day) + 5px)) rotate(-1.2deg); animation-timing-function: ease-in-out; }
-  37% { transform: translate(14px, calc(var(--day) + 5px)) rotate(1.2deg); animation-timing-function: ease-in-out; }
-  42% { transform: translateY(var(--day)); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
-  48% { transform: translateY(calc(var(--day) + var(--cat) * .75)); }
-  62% { transform: translateY(calc(var(--day) + var(--cat) * .75)); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  72% { transform: translateY(calc(var(--day) * .72)) rotate(-2deg); animation-timing-function: ease-in-out; }
-  78% { transform: translateY(calc(var(--day) * .78)) rotate(-1deg); animation-timing-function: cubic-bezier(.3, .1, .2, 1); }
-  95% { transform: translateY(-9px) rotate(calc(var(--rot) + .8deg)); animation-timing-function: ease-in-out; }
+  0% { transform: translateY(calc(var(--y0) + var(--cat) * .76)) scale(.94); animation-timing-function: cubic-bezier(.3, .2, .4, 1); }
+  12% { transform: translateY(calc(var(--y0) + var(--cat) * .4)) scale(.94); animation-timing-function: cubic-bezier(.35, 0, .3, 1); }   /* (14,3) tai và mũ */
+  27% { transform: translateY(calc(var(--y0) - 3px)) scale(.94); animation-timing-function: ease-in-out; }   /* (14,65) cả đầu */
+  33% { transform: translateY(var(--y0)) scale(.94); animation-timing-function: ease-in-out; }
+  39% { transform: translateY(var(--y0)) scale(.94); animation-timing-function: ease-in-out; }
+  46% { transform: translateY(calc(var(--y0) + 9px)) scale(.94) rotate(-3deg); animation-timing-function: cubic-bezier(.4, .02, .2, 1); }   /* (15,15) nhún lấy đà */
+  90% { transform: translateY(-4px) rotate(calc(var(--rot) + .25deg)); animation-timing-function: ease-in-out; }   /* (16,25) */
   100% { transform: rotate(var(--rot)); }
 }
+@keyframes w-som {
+  0% { transform: translateY(calc(var(--y0) + var(--cat) * .76)) scale(.94); animation-timing-function: cubic-bezier(.3, .2, .3, 1); }
+  25% { transform: translateY(var(--y0)) scale(.94); animation-timing-function: ease-in-out; }
+  34% { transform: translateY(calc(var(--y0) + 8px)) scale(.94) rotate(-3deg); animation-timing-function: cubic-bezier(.4, .02, .2, 1); }
+  88% { transform: translateY(-4px) rotate(calc(var(--rot) + .25deg)); animation-timing-function: ease-in-out; }
+  100% { transform: rotate(var(--rot)); }
+}
+@keyframes w-noi { 0% { opacity: 0; transform: scale(.7); } 16% { opacity: 1; transform: scale(1.03); } 22% { transform: none; } 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.96); } }
+@keyframes w-dau { from { opacity: 0; transform: rotate(16deg) scale(.4); } to { opacity: .85; transform: rotate(16deg); } }
+@keyframes w-lap { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: none; } }
 /* ---- Đóng thiệp ---- */
 #wish.closing .card { animation: w-out .45s ease-in both; }
 #wish.closing .peek { animation: w-duck .38s ease-in both; }
@@ -123,9 +148,7 @@
 @keyframes w-in { from { opacity: 0; transform: translateY(45px) scale(.88) rotate(-4deg); } 60% { opacity: 1; } to { opacity: 1; transform: rotate(var(--rot)); } }
 @keyframes w-out { from { opacity: 1; transform: rotate(var(--rot)); } 35% { opacity: 1; } to { opacity: 0; transform: translateY(14px) scale(.94) rotate(var(--rot)); } }
 /* .peek: cửa sổ đứng yên tính theo mép giấy, mèo trượt bên trong nên trông như nấp sau thiệp */
-@keyframes w-peek { from { transform: translateY(95%); clip-path: inset(-40% -20% 104.6% -20%); } 80% { clip-path: inset(-40% -20% 9.6% -20%); } to { transform: none; clip-path: inset(-40% -20% -20% -20%); } }
 @keyframes w-duck { from { transform: none; clip-path: inset(-40% -20% 9.6% -20%); } to { transform: translateY(95%); clip-path: inset(-40% -20% 104.6% -20%); } }
-@keyframes w-paws { from { opacity: 0; transform: translateY(9%); } to { opacity: 1; transform: none; } }
 @keyframes w-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes w-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes w-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
@@ -146,8 +169,10 @@
   #wish .rule img { width: 28px; }
   #wish .x { top: 14px; right: 12px; }
   #wish .deco i { width: 8px; height: 8px; }
+  #wish .noi { left: 50%; bottom: calc(100% + var(--cat) * .68); translate: -50%; font-size: 16px; padding: 7px 14px 8px; transform-origin: 50% 120%; }
+  #wish .noi::after { left: calc(50% - 7px); }
 }
-/* Lớp .calm do thiep.js gắn khi máy bật chế độ giảm chuyển động */
+/* Lớp .calm do thiep.js gắn khi link có ?nhe */
 #wish.calm.show *, #wish.calm.closing * { animation: none !important; }
 #wish.calm.show .card { animation: w-fade .25s both !important; }
 #wish.calm .cat .lift { transition: none; transform: none !important; }

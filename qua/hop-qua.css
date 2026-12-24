@@ -6,6 +6,7 @@ html.co-qua .pill, html.co-qua #title, html.co-qua #sitcats { opacity: 0 !import
   color: var(--chu); font-family: "Lora", "Palatino Linotype", "Times New Roman", serif; text-shadow: var(--bong); animation: q-hien 1s ease-out both; user-select: none; -webkit-user-select: none;
 }
 body:not(.night) #qua { --chu: #6d1c33; --bong: 0 1px 10px rgba(255, 250, 245, .9); }
+#qua.xong { display: none; }
 #qua:not(.san) { visibility: hidden; animation: none; }   /* chờ phông chữ và ảnh rồi mới hiện, khỏi thấy chữ đổi kiểu */
 #qua .loi { margin: 0; padding: 0 16px; font: 400 clamp(36px, min(10vw, 7vh), 62px)/1.2 "Great Vibes", cursive; }
 #qua button { border: none; background: none; color: inherit; font: inherit; text-shadow: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -24,6 +25,13 @@ body:not(.night) #qua { --chu: #6d1c33; --bong: 0 1px 10px rgba(255, 250, 245, .
 #qua .bui { width: 5px; height: 5px; border-radius: 50%; background: #ffe6ac; box-shadow: 0 0 7px 1px rgba(255, 214, 140, .7); animation: q-bui var(--t) var(--d) ease-in-out infinite; }
 #qua .canh { left: 50%; top: 48%; width: 34px; height: 34px; margin: -17px; opacity: 0; background: url(../flowers/atlas.png) var(--bx) var(--by) / 400% 300%; }
 #qua .huong { margin: 10px 0 0; font-size: clamp(17px, 2.3vh, 20px); letter-spacing: .02em; }
+#qua .nhan-gui { margin: 13px 0 0; padding: 0 18px; font: italic 400 clamp(16px, 1.3vw, 18px)/1.5 "Lora", "Palatino Linotype", "Times New Roman", serif; color: #FFF4DC; opacity: .92; text-shadow: 0 1px 3px rgba(20, 10, 40, .8), 0 0 14px rgba(20, 10, 40, .65); }
+body:not(.night) #qua .nhan-gui { color: #6d1c33; text-shadow: 0 0 6px #fff8f4, 0 0 14px #fff8f4; }
+#qua.san .nhan-gui { animation: q-nhan .6s .7s ease-out both; }
+#qua .nhan-gui span { white-space: nowrap; }
+#qua .nhan-gui svg { width: 15px; height: 15px; margin: 0 0 -1px 7px; fill: currentColor; opacity: .75; transform: rotate(14deg); }
+@media (max-width: 599px) { #qua .nhan-gui { font-size: clamp(14px, 4vw, 16px); } #qua .nhan-gui span { display: block; } }
+@media (max-height: 480px) { #qua { --g: min(66vw, 34vh); } #qua .huong { margin-top: 2px; } #qua .nhan-gui { margin-top: 5px; font-size: 14px; } }
 @media (hover: hover) { #qua .mo:hover .qua-hop { transform: scale(1.025) rotate(-.6deg); } }
 
 #qua.cho .no { animation: q-no .9s ease-in-out infinite; }
@@ -31,7 +39,7 @@ body:not(.night) #qua { --chu: #6d1c33; --bong: 0 1px 10px rgba(255, 250, 245, .
 /* ---- Mở quà ---- */
 #qua.mo-ra { pointer-events: none; animation: q-tan .75s 2.1s ease-in both; }
 #qua.mo-ra .noi { animation-play-state: paused; }
-#qua.mo-ra .loi, #qua.mo-ra .chu { transition: opacity .5s; opacity: 0; }
+#qua.mo-ra .loi, #qua.mo-ra .chu { transition: opacity .35s; opacity: 0; }
 #qua.mo-ra .qua-hop { animation: q-nhun .42s ease-in-out both, q-mo .8s 1.75s ease-in both; }
 #qua.mo-ra .no { animation: q-no .42s ease-in-out both; }
 #qua.mo-ra .meo-cua { animation: q-cua .1s .06s linear both; }
@@ -42,12 +50,13 @@ body:not(.night) #qua { --chu: #6d1c33; --bong: 0 1px 10px rgba(255, 250, 245, .
 #qua.mo-ra .bui { animation: q-bay 1.5s var(--d2) ease-out both; }
 
 @keyframes q-hien { from { opacity: 0; } }
+@keyframes q-nhan { from { opacity: 0; transform: translateY(6px); } }
 @keyframes q-tan { to { opacity: 0; } }
 @keyframes q-noi { 50% { transform: translateY(-7px); } }
 @keyframes q-bui { 0%, 100% { opacity: .15; transform: translate(0, 0); } 50% { opacity: .95; transform: translate(var(--x), -16px); } }
 @keyframes q-no { 0%, 100% { transform: none; } 30% { transform: rotate(-3.5deg) scale(1.05, .95); } 65% { transform: rotate(3deg) scale(.98, 1.03); } }
 @keyframes q-tho { 50% { opacity: .5; } }
-@keyframes q-nhun { 45% { transform: scale(1.035, .93); } 80% { transform: scale(.99, 1.02); } }
+@keyframes q-nhun { 45% { transform: translateY(4px) scale(1.03, .95); } 80% { transform: scale(.99, 1.02); } }
 @keyframes q-cua { to { clip-path: inset(-20% 0 0 0); } }
 @keyframes q-tron { to { transform: translateY(112%); } }
 @keyframes q-nap { 25% { transform: translate(1%, -9%) rotate(2deg); } to { transform: translate(24%, -40%) rotate(33deg); opacity: .96; } }
