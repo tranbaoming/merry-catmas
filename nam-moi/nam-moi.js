@@ -3,13 +3,14 @@
 // Trang chính chỉ cần biết: start() khi đóng thư, update() mỗi khung hình lúc mode === 'newyear', reset() khi xem lại từ đầu.
 import { yearTargets, ASPECT } from './tao-so.js?v=1';
 import { createEnding } from './ket-thuc.js?v=3';
-import { MUSIC_VOLUME } from '../nhac/music.js?v=1';
 
 const at = (n) => new URL(n, import.meta.url).href, c01 = (x) => Math.min(1, Math.max(0, x));
 const S3 = (u) => u * u * (3 - 2 * u), S5 = (u) => u * u * u * (u * (6 * u - 15) + 10);
 const span = (t, [a, b]) => c01((t - a) / (b - a));
 
-// Mốc giờ (giây). boom trùng cao trào ở giây thứ 9 của bản Crystal Bells, nên nhạc vào ở boom − 9
+// Bài happy-new-year.mp3: giây 8,5 ngân nốt cao nhất, ngắt một nhịp rồi bung lại ở giây 9,69. Chỗ bung này luôn rơi đúng lúc pháo nổ (boom)
+const BUNG = 9.69;
+// Mốc giờ (giây)
 const FULL = {
   meo: 0.9, noi: 1.25, noiHet: 3.5, meoDi: 4.4, sao: [3.6, 4.5], song: [4.1, 5.9], roi: [4.4, 7.2], nganHa: [6.1, 8.4], xoay: [6.0, 12.2], vong: 4.4,
   so: [9.1, 12.6], boom: 13.2, chu: 14.0, len: [21.7, 23.3], doan: [23.3, 25.0, 27.1, 29.9, 32.5], ky: 33.9, meoCuoi: 35.4, noiCuoi: 36.1, xong: 36.6, nhac: 4.2,
@@ -44,7 +45,7 @@ export function createNewYear(root, { shared, music, fireworks, treeGeo, count, 
   $('.nm-doc').onclick = () => { if (state === 'NEWYEAR_FINISHED') openLetter(); };
   $('.nm-lai').onclick = () => { if (state === 'NEWYEAR_FINISHED') replay(); };
 
-  let state = 'CHRISTMAS', T = 0, K = FULL, step = 0, steps = [], ps = [], data = null, seen = false, moved = -1, song = 0, fade = 0;
+  let state = 'CHRISTMAS', T = 0, K = FULL, step = 0, steps = [], ps = [], data = null, seen = false, moved = -1, song = false;
   const perf = { t: 0, n: 0, lite: false };
 
   // ---- Chuẩn bị trước, lúc người xem còn ở màn hình hộp quà: chỗ đứng của hoa, lời chúc, ảnh mèo
@@ -105,14 +106,10 @@ export function createNewYear(root, { shared, music, fireworks, treeGeo, count, 
   // ---- Cảnh cuối: chạm bầu trời, pháo nền, sao băng, đom đóm
   const ending = createEnding(root, sky, { phone, canvas, fireworks, shared, blink: () => blink(), onTouch: () => say('') });
 
-  // ---- Nhạc: chơi lại đúng bản Crystal Bells cho màn này. Người xem đã tắt nhạc thì để yên
-  function hush() { song = music.state === 'ended' || music.state === 'playing' ? 1 : 0; if (music.state === 'playing') { music.pause(); song = 2; } }
-  function sing() {
-    if (!song || (song === 1 && music.state !== 'ended') || (song === 2 && music.state !== 'paused')) { song = 0; return; }
-    song = 3; fade = 0; music.setVolume(0);
-    try { music.replay().catch(() => {}); } catch (e) { song = 0; }
-  }
-  const quietBack = () => { fade = 1; music.setVolume(MUSIC_VOLUME); };
+  // ---- Nhạc: đóng thư thì nhạc Giáng sinh nhỏ dần rồi tắt, tới K.nhac thì vào bài năm mới. Người xem đã tắt nhạc thì để yên
+  const songAt = () => T - K.boom + BUNG;                  // giây của bài hát khớp với T
+  const songFrom = () => { const s = songAt(); return s > 0 && s < 18 ? s : 0; };   // bật nhạc giữa chừng: vào đúng chỗ đang diễn; muộn quá thì nghe từ đầu
+  function sing() { if (!song || music.state !== 'loading') { song = false; return; } music.play().catch(() => {}); }   // không còn 'loading': người xem vừa bấm tắt
 
   // ---- Pháo hoa: máy yếu thì ít tia và bỏ bớt quả phụ
   function celebrate() {
@@ -130,11 +127,11 @@ export function createNewYear(root, { shared, music, fireworks, treeGeo, count, 
     const show = (i) => () => { const p = ps[i]; if (!p) return; p.classList.add('on'); if (thu.classList.contains('cuon')) thu.scrollTo({ top: p.offsetTop + p.offsetHeight - thu.clientHeight + 14, behavior: K === CALM ? 'auto' : 'smooth' }); };
     steps = [
       [K.meo, () => cat(true)], [K.noi, () => say('Hihi~ Giờ thì nhìn lên bầu trời nhé! ✨')], [K.noi + 0.4, blink], [K.noiHet, () => { say(''); meo.classList.add('nhin'); }],
-      [K.nhac - 0.25, hush], [K.meoDi, () => cat(false)], [K.nhac, sing],
+      [K.meoDi, () => cat(false)], [K.nhac, sing],
       [K.roi[0], () => { set('NEWYEAR_RELEASE'); shared.uNy.value = 1; setNight(true); }],
       [K.nganHa[0], () => { set('NEWYEAR_SWIRL'); }], [Math.min(K.nganHa[0], K.roi[0] + 0.2), () => sky.classList.add('on')],
       [K.so[0], () => set('NEWYEAR_FORMING')], [K.boom, () => { set('NEWYEAR_CELEBRATION'); celebrate(); }], [K.chu, () => h2.classList.add('on')],
-      [K.len[0], () => $('.nm-toi').classList.add('on')], ...K.doan.map((t, i) => [t, show(i)]), [K.ky, show(5)],
+      [K.doan[0], () => music.duck(0.3, 3)], [K.len[0], () => $('.nm-toi').classList.add('on')], ...K.doan.map((t, i) => [t, show(i)]), [K.ky, show(5)],
       [K.meoCuoi, () => cat(true, true)], [K.noiCuoi, () => { say('Meow~ Lần này là hết thật rồi đó!'); meo.classList.add('nhun'); }], [K.noiCuoi + 0.7, blink],
       [K.xong, () => { set('NEWYEAR_FINISHED'); bo.classList.add('xong'); ending.enter(perf.lite || html.classList.contains('yeu'), K === CALM); }],
       [K.noiCuoi + 4, () => say('')], [K.noiCuoi + 4.4, () => { if (!ending.touched) say('À mà... thử chạm vào bầu trời xem! ✨'); }], [K.noiCuoi + 14.4, () => say('')],
@@ -161,7 +158,8 @@ export function createNewYear(root, { shared, music, fireworks, treeGeo, count, 
     prepare,
     start() {
       if (state !== 'CHRISTMAS' || seen) return false;
-      seen = true; T = 0; step = 0; K = calm || reduce.matches ? CALM : FULL; perf.t = perf.n = 0; perf.lite = false; song = 0; fade = 1;
+      seen = true; T = 0; step = 0; K = calm || reduce.matches ? CALM : FULL; perf.t = perf.n = 0; perf.lite = false;
+      try { song = music.enterNewYear(1.2, songFrom); } catch (e) { song = false; }
       set('NEWYEAR_INTRO'); prepare(); fireworks.stop();
       root.classList.toggle('it', K === CALM); root.classList.add('on'); html.classList.add('nm'); build(); layout();
       return true;
@@ -172,9 +170,8 @@ export function createNewYear(root, { shared, music, fireworks, treeGeo, count, 
       const last = steps.length ? steps.at(-1)[0] + 0.5 : 0;
       if (T > last && moved === 1 && step >= steps.length) return;   // đã xong hết: để nguyên cảnh cuối, không tính gì thêm
       T += dt;
-      if (song === 3 && music.running) {                   // nhạc đang phát: bám theo đồng hồ của nhạc, không bao giờ lùi
-        const m = K.nhac + music.getCurrentTime(); if (m > T && m - T < 0.6) T = m;
-        if (fade < 1) { fade = c01(fade + dt / 0.9); music.setVolume(MUSIC_VOLUME * fade); }
+      if (song && music.running) {                   // nhạc đang phát: bám theo đồng hồ của nhạc, không bao giờ lùi
+        const m = K.boom - BUNG + music.getCurrentTime(); if (m > T && m - T < 0.6) T = m;
       }
       while (step < steps.length && T >= steps[step][0]) steps[step++][1]();
       paint();
@@ -186,7 +183,7 @@ export function createNewYear(root, { shared, music, fireworks, treeGeo, count, 
     reset() {
       seen = false; if (state === 'CHRISTMAS') return;
       set('CHRISTMAS'); T = 0; step = 0; steps = []; moved = -1; cancelAnimationFrame(rsz);
-      if (song === 3) quietBack(); song = 0;
+      song = false; music.leaveNewYear();
       ending.exit(); fireworks.stop(true); setNight(false);
       const u = shared; u.uNy.value = u.uNyT.value = u.uGal.value = u.uSwirl.value = u.uYear.value = 0; u.uWave.value = 9; u.uSnow.value = 1;
       root.classList.remove('on', 'it'); html.classList.remove('nm'); sky.classList.remove('on'); $('.nm-toi').classList.remove('on'); bo.classList.remove('xong');

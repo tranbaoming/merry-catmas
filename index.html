@@ -208,7 +208,7 @@
 <script type="importmap">
   { "imports": { "three": "./lib/three.module.js" } }
 </script>
-<script type="module" src="./qua/hop-qua.js?v=3"></script>   <!-- chạy trước cảnh 3D để tổng hợp nhạc song song -->
+<script type="module" src="./qua/hop-qua.js?v=4"></script>   <!-- chạy trước cảnh 3D để tổng hợp nhạc song song -->
 </head>
 <body>
 <script>
@@ -264,11 +264,11 @@ import { loadMyCats, setupPanel, track } from './mycats.js?v=10';   // ?v= là s
 import { makeSpec, drawCat, lum } from './qcat.js?v=6';
 import { createFireworks, isXmas } from './fireworks.js?v=23';
 import { createCard } from './card/thiep.js?v=11';
-import { music, bindMusicButton } from './nhac/music.js?v=1';
+import { music, bindMusicButton } from './nhac/music.js?v=2';
 import { createGuide } from './huong-dan/huong-dan.js?v=4';
-import { createGift, giftWanted, calm as calmMode, sparkle } from './qua/hop-qua.js?v=3';
+import { createGift, giftWanted, calm as calmMode, sparkle } from './qua/hop-qua.js?v=4';
 import { createJourney, pawTrail, ENVELOPE, spinAt, SPIN_LOW, TL as TL_GIFT } from './hanh-trinh/hanh-trinh.js?v=4';
-import { createNewYear } from './nam-moi/nam-moi.js?v=5';
+import { createNewYear } from './nam-moi/nam-moi.js?v=6';
 
 // ================= Cảnh cơ bản =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1560,7 +1560,9 @@ const wish = {
     this.timer = setTimeout(async () => { await this.ready; if (this.data) { this.btn.classList.add('show'); this.card.preload(); } }, 1200);
   },
   // how: 'mang' bé mèo giao thư theo nhạc, 'som' bấm mở sớm, để trống là đọc lại
-  open(how, late) { this.btn.classList.remove('show'); this.card.open(how, late); },
+  open(how, late) { this.btn.classList.remove('show'); this.card.open(how, late); this.song(); },
+  // Thư đang hiện thì tải sẵn bài hát của màn năm mới, đợi thư bay lên xong cho khỏi khựng. Người xem đã tắt nhạc thì khỏi tải
+  song() { setTimeout(() => { if (!ny.seen && /playing|ended/.test(music.state)) music.preloadNewYear().catch(() => {}); }, 3000); },
   close() { this.card.close(); },
   reset() { this.resetting = true; this.card.reset(); this.resetting = false; clearTimeout(this.timer); this.btn.classList.remove('show'); this.label(false); },
 };
